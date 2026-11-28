@@ -473,8 +473,8 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
         val subtotal = _cartSummary.value.totalPrice.toDouble()
         val taxCalculator = sessionManager?.let { TaxCalculator(it) }
         val taxInfo = taxCalculator?.calculateTax(subtotal)
-        val calculatedGst = taxInfo?.taxAmount ?: (subtotal * 0.05)
-        val calculatedGrandTotal = taxInfo?.grandTotal ?: (subtotal * 1.05)
+        val calculatedGst = taxInfo?.taxAmount ?: 0.0
+        val calculatedGrandTotal = taxInfo?.grandTotal ?: subtotal
 
         val orderData = OrderDataModel(
             orderId = finalOrderId, 

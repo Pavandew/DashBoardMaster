@@ -274,8 +274,10 @@ class OrderTakingRepository {
                 "items" to orderData.items.map { item ->
                     mapOf(
                         "itemId" to item.itemId,
-                        "catalogItemId" to item.catalogItemId,
+                        "catalogItemId" to if (item.catalogItemId.isNotEmpty()) item.catalogItemId else item.itemId,
                         "categoryId" to item.categoryId,
+                        "itemName" to item.itemName,
+                        "price" to item.price,
                         "addonIds" to item.addonIds,
                         "variantName" to item.variantName,
                         "quantity" to item.quantity
