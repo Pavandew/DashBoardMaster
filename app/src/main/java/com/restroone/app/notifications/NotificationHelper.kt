@@ -51,10 +51,19 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        // Decode full-color App Logo for Large Icon on the right side of notification card
+        val appLogoBitmap = try {
+            android.graphics.BitmapFactory.decodeResource(context.resources, R.drawable.app_logo_without_bg)
+        } catch (e: Exception) {
+            null
+        }
+
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notifications_24dp)
+            .setSmallIcon(R.drawable.app_logo_without_bg)
+            .setLargeIcon(appLogoBitmap)
             .setContentTitle(title)
             .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setAutoCancel(true)

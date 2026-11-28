@@ -38,7 +38,12 @@ class OrderDetailExpansionFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: OrderDetailViewModel by viewModels {
-        OrderDetailViewModel.OrderDetailViewModelFactory(OrderDetailRepository())
+        object : androidx.lifecycle.ViewModelProvider.Factory {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                @Suppress("UNCHECKED_CAST")
+                return OrderDetailViewModel(OrderDetailRepository(requireContext())) as T
+            }
+        }
     }
 
     private lateinit var rowAdapter: OrderDetailRowAdapter
@@ -186,8 +191,9 @@ class OrderDetailExpansionFragment : Fragment() {
 
                         // Financial totals
                         binding.tvExpandedSubtotal.text = "${getString(R.string.currency_symbol)} ${state.subtotal}"
-                        binding.tvExpandedGst.text = "${getString(R.string.currency_symbol)} ${String.format("%.2f", state.gstAmount)}"
-                        binding.tvExpandedGrandTotal.text = "${getString(R.string.currency_symbol)} ${String.format("%.2f", state.grandTotal)}"
+                        binding.tvExpandedGstLabel.text = state.taxLabel
+                        binding.tvExpandedGst.text = "${getString(R.string.currency_symbol)} ${String.format(java.util.Locale.US, "%.2f", state.gstAmount)}"
+                        binding.tvExpandedGrandTotal.text = "${getString(R.string.currency_symbol)} ${String.format(java.util.Locale.US, "%.2f", state.grandTotal)}"
 
                         // Mark as Served Action
                         binding.btnMarkAsServed.setOnClickListener {
@@ -254,11 +260,23 @@ class OrderDetailExpansionFragment : Fragment() {
                         }
 
                         // Top Right Cancel Order Toolbar Icon
-                        // Production Rule: Waiters/Staff can ONLY cancel an order when it is in PENDING state (before kitchen starts cooking).
-                        // Managers and Owners retain administrative PIN override capability.
+                        // Real-world POS Cancellation Rules:
+                        // 1. PAID, BILLING, and SERVED orders CANNOT be cancelled or deleted (Hidden for everyone).
+                        // 2. PENDING orders can be cancelled by Waiters, Managers, and Owners (before cooking starts).
+                        // 3. PREPARING and READY orders can ONLY be cancelled by Managers/Owners with PIN verification.
                         val sessionRole = SessionManager(requireContext()).getRole().lowercase().trim()
                         val isManagerOrOwner = sessionRole == "manager" || sessionRole == "owner_single" || sessionRole == "owner_multi"
-                        val canCancelOrder = state.status == ActiveOrderStatus.PENDING || isManagerOrOwner
+
+                        val isFinalizedState = state.status == ActiveOrderStatus.PAID || 
+                                               state.status == ActiveOrderStatus.BILLING || 
+                                               state.status == ActiveOrderStatus.SERVED
+
+                        val canCancelOrder = when {
+                            isFinalizedState -> false
+                            state.status == ActiveOrderStatus.PENDING -> true
+                            state.status == ActiveOrderStatus.PREPARING || state.status == ActiveOrderStatus.READY -> isManagerOrOwner
+                            else -> false
+                        }
 
                         if (canCancelOrder) {
                             binding.orderDetailToolbar.toolbarImgNotification.visibility = View.VISIBLE

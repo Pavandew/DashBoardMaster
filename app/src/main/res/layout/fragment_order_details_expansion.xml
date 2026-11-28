@@ -222,6 +222,7 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/tvExpandedGstLabel"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
