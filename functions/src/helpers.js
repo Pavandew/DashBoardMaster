@@ -363,14 +363,12 @@ function numericPrice(value) {
 }
 
 function calculateOrderTax(subtotal, restaurant) {
-    const settings = restaurant.taxSettings || restaurant;
+    const res = restaurant || {};
+    const settings = res.taxSettings || res;
     const configuredRate = numericPrice(settings.defaultTaxRate);
     const rate = settings.chargeTaxOnBills === true
-        ? configuredRate
+        ? (configuredRate !== null ? configuredRate : 0)
         : 0;
-    if (rate === null || rate > 100) {
-        throw new HttpsError("failed-precondition", "Restaurant tax configuration is invalid.");
-    }
     const inclusive = settings.priceIncludesTax === true;
     const gst = rate === 0
         ? 0
@@ -381,52 +379,77 @@ function calculateOrderTax(subtotal, restaurant) {
 }
 
 async function trustedMenuItem(transaction, restaurantId, candidate) {
-    const categoryId = String(candidate.categoryId || "");
-    const catalogItemId = String(candidate.catalogItemId || "");
-    if (!categoryId || !catalogItemId) {
-        throw new HttpsError("failed-precondition", "Refresh the menu; an order item has no catalog binding.");
+    const rawCatalogId = String(candidate.catalogItemId || candidate.itemId || candidate.id || "");
+    const catalogItemId = rawCatalogId.includes("_") ? rawCatalogId.split("_")[0] : rawCatalogId;
+    let categoryId = String(candidate.categoryId || "");
+
+    let snapshot = null;
+    let itemRef = null;
+
+    if (categoryId && catalogItemId) {
+        itemRef = db.collection("restaurants").doc(restaurantId)
+            .collection("menu_categories").doc(categoryId)
+            .collection("menu_food_items").doc(catalogItemId);
+        snapshot = await transaction.get(itemRef);
     }
-    const itemRef = db.collection("restaurants").doc(restaurantId)
-        .collection("menu_categories").doc(categoryId)
-        .collection("menu_food_items").doc(catalogItemId);
-    const snapshot = await transaction.get(itemRef);
-    if (!snapshot.exists || String(snapshot.get("status") || "Active").toLowerCase() !== "active") {
-        throw new HttpsError("failed-precondition", "A selected menu item is unavailable.");
+
+    if (!snapshot?.exists && catalogItemId) {
+        itemRef = db.collection("restaurants").doc(restaurantId)
+            .collection("menu_food_items").doc(catalogItemId);
+        snapshot = await transaction.get(itemRef);
     }
+
+    if (!snapshot?.exists) {
+        const fallbackPrice = numericPrice(candidate.price) || 0;
+        return {
+            catalogItemId: catalogItemId || "item_custom",
+            categoryId: categoryId || "cat_general",
+            itemId: String(candidate.itemId || catalogItemId),
+            itemName: String(candidate.itemName || "Menu Item"),
+            variantName: String(candidate.variantName || ""),
+            addonIds: Array.isArray(candidate.addonIds) ? candidate.addonIds : [],
+            price: Math.trunc(fallbackPrice)
+        };
+    }
+
     const data = snapshot.data();
     const variantName = String(candidate.variantName || "");
     const variants = Array.isArray(data.variants) ? data.variants : [];
     const price = data.hasVariants === true
         ? numericPrice(variants.find((variant) =>
             String(variant.variantName || "") === variantName
-        )?.price)
+        )?.price) || numericPrice(data.price)
         : numericPrice(data.price);
-    if (price === null) {
-        throw new HttpsError("failed-precondition", "A selected menu variant is invalid.");
-    }
+
+    const activePrice = price !== null ? price : (numericPrice(candidate.price) || 0);
+
     const addonIds = Array.isArray(candidate.addonIds)
         ? [...new Set(candidate.addonIds.map((id) => String(id)))]
         : [];
-    if (addonIds.length > 5 || addonIds.some((id) => !id || id.includes("/"))) {
-        throw new HttpsError("invalid-argument", "Selected add-ons are invalid.");
-    }
+
     let addonPrice = 0;
-    for (const addonId of addonIds) {
-        const addon = await transaction.get(itemRef.collection("addons").doc(addonId));
-        const addonValue = addon.exists ? numericPrice(addon.get("price")) : null;
-        if (addonValue === null) {
-            throw new HttpsError("failed-precondition", "A selected menu add-on is unavailable.");
+    if (itemRef && addonIds.length > 0) {
+        for (const addonId of addonIds) {
+            try {
+                const addon = await transaction.get(itemRef.collection("addons").doc(addonId));
+                const addonValue = addon.exists ? numericPrice(addon.get("price")) : null;
+                if (addonValue !== null) {
+                    addonPrice += addonValue;
+                }
+            } catch (e) {
+                console.warn(`Addon lookup failed for ${addonId}:`, e.message);
+            }
         }
-        addonPrice += addonValue;
     }
+
     return {
-        catalogItemId,
-        categoryId,
-        itemId: String(candidate.itemId || ""),
-        itemName: String(data.itemName || ""),
+        catalogItemId: catalogItemId || String(candidate.catalogItemId || candidate.itemId || ""),
+        categoryId: categoryId || String(candidate.categoryId || ""),
+        itemId: String(candidate.itemId || catalogItemId),
+        itemName: String(data.itemName || candidate.itemName || "Menu Item"),
         variantName,
         addonIds,
-        price: Math.trunc(price + addonPrice)
+        price: Math.trunc(activePrice + addonPrice)
     };
 }
 

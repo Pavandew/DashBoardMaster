@@ -136,6 +136,8 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         }
         const order = orderSnapshot.data();
         const orderId = String(order.orderId || orderRef.id);
+        const valLastDigits = orderId.slice(-4);
+        const displayOrderId = orderId.startsWith("#") ? orderId : `#${valLastDigits}`;
         const tableName = String(order.tableName || "Order");
         const notificationId = `order_${Date.now()}_${orderId.slice(-6)}`;
         if (event === "KITCHEN_NEW_ORDER" || event === "BILL_REQUEST") {
@@ -150,10 +152,10 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
             }
             notificationSpecs = [{
                 id: notificationId,
-                title: event === "KITCHEN_NEW_ORDER" ? "New Order Received" : `Bill Requested: ${tableName}`,
+                title: event === "KITCHEN_NEW_ORDER" ? `New Order Received (${displayOrderId})` : `Bill Requested: ${tableName} (${displayOrderId})`,
                 message: event === "KITCHEN_NEW_ORDER"
-                    ? `New order for ${tableName} (#${orderId.slice(-4)}).`
-                    : `Bill requested for ${tableName}.`,
+                    ? `New order for ${tableName} (${displayOrderId}).`
+                    : `Bill requested for ${tableName} (${displayOrderId}).`,
                 type: "ACTIONABLE_REQUEST",
                 targetRole: event === "KITCHEN_NEW_ORDER" ? "kitchen" : "billing",
                 targetStaffId: "",
@@ -175,8 +177,8 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
             }
             notificationSpecs = [{
                 id: notificationId,
-                title: "Order Ready!",
-                message: `Order for ${tableName} is ready for pick-up.`,
+                title: `Order Ready! (${displayOrderId})`,
+                message: `Order for ${tableName} (${displayOrderId}) is ready for pick-up.`,
                 type: "INFORMATIONAL",
                 targetRole: "waiter",
                 targetStaffId: waiterSnapshot.get("staffDocId"),
@@ -201,8 +203,8 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
                 : "";
             notificationSpecs = [{
                 id: `${notificationId}_manager`,
-                title: `Payment Received: ${tableName}`,
-                message: `Bill of ${String(order.grandTotal || 0)} for ${tableName} has been paid.`,
+                title: `Payment Received: ${tableName} (${displayOrderId})`,
+                message: `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) has been paid.`,
                 type: "INFORMATIONAL",
                 targetRole: "manager",
                 targetStaffId: "",
