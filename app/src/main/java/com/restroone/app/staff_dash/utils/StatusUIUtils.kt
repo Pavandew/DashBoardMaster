@@ -20,8 +20,13 @@ object StatusUIUtils {
         context: Context,
         textView: TextView,
         status: ActiveOrderStatus,
+        tableName: String = "",
         cardView: MaterialCardView? = null
     ) {
+        val isCounter = tableName.contains("Counter", ignoreCase = true) ||
+                tableName.contains("Takeaway", ignoreCase = true) ||
+                tableName.contains("Express", ignoreCase = true)
+
         val label: String
         val bgColor: Int
         val textColor: Int
@@ -38,14 +43,14 @@ object StatusUIUtils {
                 textColor = R.color.status_reserved    // Orange
             }
             ActiveOrderStatus.READY -> {
-                label = "• Ready"
+                label = if (isCounter) "• Ready for Pickup" else "• Ready"
                 bgColor = R.color.status_free_bg          
                 textColor = R.color.status_free           
             }
             ActiveOrderStatus.SERVED -> {
-                label = "• Served"
-                bgColor = R.color.bg_light_purple           
-                textColor = R.color.accent_purple       
+                label = if (isCounter) "• Handed Over" else "• Served"
+                bgColor = if (isCounter) R.color.light_green else R.color.bg_light_purple           
+                textColor = if (isCounter) R.color.dark_green else R.color.accent_purple       
             }
             ActiveOrderStatus.BILLING -> {
                 label = "• Billing"
@@ -94,33 +99,42 @@ object StatusUIUtils {
         context: Context,
         textView: TextView,
         statusStr: String?,
+        tableName: String = "",
         cardView: MaterialCardView? = null
     ) {
+        val isCounter = tableName.contains("Counter", ignoreCase = true) ||
+                tableName.contains("Takeaway", ignoreCase = true) ||
+                tableName.contains("Express", ignoreCase = true)
+
         val normalized = statusStr?.uppercase()?.trim() ?: ""
         
         // Handle custom cashier/kitchen statuses first
-        when (normalized) {
-            "COMPLETED" -> {
-                applyUI(context, textView, "COMPLETED", R.color.light_green, R.color.dark_green, cardView)
+        when {
+            normalized == "COMPLETED" -> {
+                applyUI(context, textView, if (isCounter) "HANDED OVER" else "COMPLETED", R.color.light_green, R.color.dark_green, cardView)
                 return
             }
-            "HANDED_OVER", "HANDED OVER" -> {
+            normalized == "HANDED_OVER" || normalized == "HANDED OVER" -> {
                 applyUI(context, textView, "HANDED OVER", R.color.light_green, R.color.dark_green, cardView)
                 return
             }
-            "PAID" -> {
+            normalized == "PAID" -> {
                 applyUI(context, textView, "PAID", R.color.light_green, R.color.dark_green, cardView)
                 return
             }
-            "BILLING", "BILLING_REQUESTED" -> {
+            normalized == "BILLING" || normalized == "BILLING_REQUESTED" -> {
                 applyUI(context, textView, "READY FOR BILL", R.color.status_reserved_bg, R.color.status_reserved, cardView)
                 return
             }
-            "SERVED" -> {
+            normalized == "SERVED" && isCounter -> {
+                applyUI(context, textView, "HANDED OVER", R.color.light_green, R.color.dark_green, cardView)
+                return
+            }
+            normalized == "SERVED" -> {
                 applyUI(context, textView, "SERVED", R.color.bg_light_purple, R.color.accent_purple, cardView)
                 return
             }
-            "RUNNING", "ACTIVE" -> {
+            normalized == "RUNNING" || normalized == "ACTIVE" -> {
                 applyUI(context, textView, "RUNNING BILL", R.color.bg_light_blue, R.color.primary_blue, cardView)
                 return
             }
@@ -134,7 +148,25 @@ object StatusUIUtils {
             "PAID", "SUCCESS" -> ActiveOrderStatus.PAID
             else -> ActiveOrderStatus.PENDING
         }
-        applyStatusUI(context, textView, statusEnum, cardView)
+        applyStatusUI(context, textView, statusEnum, tableName, cardView)
+    }
+
+    fun applyStatusUI(
+        context: Context,
+        textView: TextView,
+        status: ActiveOrderStatus,
+        cardView: MaterialCardView?
+    ) {
+        applyStatusUI(context, textView, status, "", cardView)
+    }
+
+    fun applyStatusUI(
+        context: Context,
+        textView: TextView,
+        statusStr: String?,
+        cardView: MaterialCardView?
+    ) {
+        applyStatusUI(context, textView, statusStr, "", cardView)
     }
 
     /**
@@ -182,7 +214,8 @@ object StatusUIUtils {
         textView: TextView,
         status: String,
         isNewAddition: Boolean = false,
-        delta: Int = 0
+        delta: Int = 0,
+        isCounter: Boolean = false
     ) {
         val colorRes: Int
         val label: String
@@ -198,13 +231,13 @@ object StatusUIUtils {
                 colorRes = R.color.status_occupied
                 textView.visibility = View.VISIBLE
             }
-            status.equals("SERVED", true) -> {
-                // If served, hide the label to keep the UI clean (Background color handles it)
-                textView.visibility = View.GONE
-                return
+            status.equals("SERVED", true) || status.equals("HANDED_OVER", true) -> {
+                label = if (isCounter) "• Handed Over" else "• Served"
+                colorRes = R.color.accent_purple
+                textView.visibility = View.VISIBLE
             }
             status.equals("READY", true) -> {
-                label = "• Ready to Serve"
+                label = if (isCounter) "• Ready for Pickup" else "• Ready to Serve"
                 colorRes = R.color.status_free
                 textView.visibility = View.VISIBLE
             }

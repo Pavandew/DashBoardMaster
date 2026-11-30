@@ -17,6 +17,7 @@ import com.restroone.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.SessionManager
 import com.restroone.app.manager_single_res_dash.SingleResOwnerHomeActivity
+import com.restroone.app.utils.AppRoleConstants
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlin.jvm.java
@@ -95,7 +96,7 @@ class SplashActivity : AppCompatActivity() {
             if (isLoggedIn) {
                 Log.d(TAG, "SESSION ACTIVE: User logged in")
                 val cleanRole = role.lowercase().trim()
-                if (cleanRole == AppConstants.ROLE_OWNER_SINGLE && sessionManager.isRestaurantSetup()) {
+                if (cleanRole == AppRoleConstants.ROLE_OWNER_SINGLE && sessionManager.isRestaurantSetup()) {
                     val resId = sessionManager.getRestaurantId()
                     if (resId.isNotEmpty()) {
                         try {
@@ -126,39 +127,32 @@ class SplashActivity : AppCompatActivity() {
         // Normalizing the role string eliminates bugs caused by case mismatch (e.g., "Waiter" vs "waiter")
         val cleanRole = role.lowercase().trim()
 
-        val nextIntent = when (cleanRole) {
-            AppConstants.ROLE_OWNER_MULTI -> {
+        val nextIntent = when {
+            cleanRole == AppRoleConstants.ROLE_OWNER_MULTI -> {
                 Intent(this, MasterHomeActivity::class.java)
             }
-            AppConstants.ROLE_OWNER_SINGLE -> {
+            cleanRole == AppRoleConstants.ROLE_OWNER_SINGLE -> {
                 if (sessionManager.isRestaurantSetup()) {
                     Intent(this, ManagerHomeActivity::class.java)
                 } else {
                     Intent(this, SingleResOwnerHomeActivity::class.java)
                 }
             }
-            AppConstants.ROLE_MANAGER -> {
+            cleanRole == AppRoleConstants.ROLE_MANAGER -> {
                 Intent(this, ManagerHomeActivity::class.java)
             }
-
-            // Match the exact "Waiter" or general staff roles to your bottom nav activity
-            "waiter", "staff", AppConstants.ROLE_STAFF -> {
-                Log.d(TAG, "Routing to Waiter Workspace Workspace")
+            AppRoleConstants.isWaiterRole(cleanRole) -> {
+                Log.d(TAG, "Routing to Waiter Workspace")
                 Intent(this, WaiterHomeActivity::class.java)
             }
-
-            // Match Kitchen / Chef roles directly to full screen KDS activity
-            "kitchen", "chef", "master chef", "chef_staff" -> {
+            AppRoleConstants.isKitchenRole(cleanRole) -> {
                 Log.d(TAG, "Routing to Kitchen Workspace KDS")
                 Intent(this, KitchenHomeActivity::class.java)
             }
-
-            // Match Billing / Cashier roles directly to Checkout activity
-            "billing", "cashier", "cashier_staff", "billing_staff", "cashier staff", "billing staff" -> {
+            AppRoleConstants.isCashierRole(cleanRole) -> {
                 Log.d(TAG, "Routing to Billing Checkout Workspace")
                 Intent(this, CashierHomeActivity::class.java)
             }
-
             else -> {
                 Log.w(TAG, "⚠️ INVALID ROLE: Found unexpected role string: '$role'. Redirecting to portal.")
                 Intent(this, ActivityVisitorPortal::class.java)

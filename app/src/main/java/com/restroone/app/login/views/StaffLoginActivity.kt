@@ -21,6 +21,7 @@ import com.restroone.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.restroone.app.utils.SessionManager
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.NetworkUtils
 import kotlinx.coroutines.launch
 
@@ -175,8 +176,8 @@ class StaffLoginActivity : AppCompatActivity() {
                             Toast.makeText(this@StaffLoginActivity, "Welcome, ${state.staffName}!", Toast.LENGTH_SHORT).show()
 
                             val targetActivityClass = when {
-                                authenticatedRole.contains("kitchen", ignoreCase = true) || authenticatedRole.contains("chef", ignoreCase = true) -> KitchenHomeActivity::class.java
-                                authenticatedRole.contains("billing", ignoreCase = true) || authenticatedRole.contains("cashier", ignoreCase = true) -> CashierHomeActivity::class.java
+                                AppRoleConstants.isKitchenRole(authenticatedRole) -> KitchenHomeActivity::class.java
+                                AppRoleConstants.isCashierRole(authenticatedRole) -> CashierHomeActivity::class.java
                                 else -> WaiterHomeActivity::class.java
                             }
 

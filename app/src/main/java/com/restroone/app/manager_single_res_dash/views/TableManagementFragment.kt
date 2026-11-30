@@ -21,6 +21,7 @@ import com.restroone.app.manager_single_res_dash.utils.AddFloorBottomSheet
 import com.restroone.app.manager_single_res_dash.viewModel.TableManagementViewModel
 import com.restroone.app.manager_single_res_dash.table_management.adapter.FloorListAdapter
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.MenuDialogHelper
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.flow.collectLatest
@@ -102,7 +103,7 @@ class TableManagementFragment : Fragment() {
                     .commit()
             },
             onItemLongClick = { targetFloorItem ->
-                if (userRole != AppConstants.ROLE_STAFF) {
+                if (AppRoleConstants.isManagerRole(userRole)) {
                     showFloorDeletePopup(targetFloorItem)
                 } else {
                     Log.w(TAG, "Action Denied: Staff roles are unauthorized to delete configurations.")
@@ -121,7 +122,7 @@ class TableManagementFragment : Fragment() {
     private fun setupRoleBasedAccess() {
         binding.btnAddFloor.text = "+ Add New Floor"
 
-        if (userRole == AppConstants.ROLE_STAFF) {
+        if (!AppRoleConstants.isManagerRole(userRole)) {
             Log.i(TAG, "Staff member role detected. Applying floor view restrictions.")
             binding.btnAddFloor.visibility = View.GONE
         }

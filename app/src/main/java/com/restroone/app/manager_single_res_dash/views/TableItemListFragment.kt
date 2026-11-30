@@ -23,6 +23,7 @@ import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.MenuDialogHelper
 import com.restroone.app.utils.SessionManager
 import com.restroone.app.qrcode.TableQrDialogHelper
+import com.restroone.app.utils.AppRoleConstants
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -108,8 +109,7 @@ class TableItemListFragment : Fragment() {
                 )
             },
             onTableLongClick = { targetTableItem ->
-                // RBAC SECURITY GATE: Blocks staff profile definitions from executing deletions [cite: 658]
-                if (userRole != AppConstants.ROLE_STAFF) {
+                if (AppRoleConstants.isManagerRole(userRole)) {
                     showTableDeletePopup(targetTableItem)
                 } else {
                     Log.w(TAG, "RBAC Access Blocked: STAFF profiles are unauthorized to delete layout table units. [cite: 658]")
@@ -126,8 +126,7 @@ class TableItemListFragment : Fragment() {
     }
 
     private fun setupRoleBasedAccess() {
-        // Strict adherence to project rules: Hide table addition trigger completely for STAFF profile roles [cite: 594]
-        if (userRole == AppConstants.ROLE_STAFF) {
+        if (!AppRoleConstants.isManagerRole(userRole)) {
             Log.w(TAG, "RBAC Security applied: hiding table creation buttons for STAFF role profiles. [cite: 594]")
             binding.btnAddNewTableAction.visibility = View.GONE
         }
