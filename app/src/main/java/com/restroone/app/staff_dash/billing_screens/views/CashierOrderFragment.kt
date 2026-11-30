@@ -149,6 +149,7 @@ class CashierOrderFragment : Fragment() {
         val bundle = Bundle().apply {
             putString("tableId", "COUNTER_ORDER") 
             putString("tableName", "Counter")
+            putString("floorId", "N/A")
             putString("status", "FREE")
         }
 

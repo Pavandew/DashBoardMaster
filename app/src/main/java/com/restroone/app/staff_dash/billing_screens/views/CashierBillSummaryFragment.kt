@@ -37,7 +37,9 @@ class CashierBillSummaryFragment : Fragment() {
             discount: Double,
             itemCount: Int,
             method: String,
-            dateTime: String
+            dateTime: String,
+            tableId: String = "N/A",
+            isCounterOrder: Boolean = false
         ): CashierBillSummaryFragment {
             return CashierBillSummaryFragment().apply {
                 arguments = Bundle().apply {
@@ -50,6 +52,8 @@ class CashierBillSummaryFragment : Fragment() {
                     putInt("itemCount", itemCount)
                     putString("method", method)
                     putString("dateTime", dateTime)
+                    putString("tableId", tableId)
+                    putBoolean("isCounterOrder", isCounterOrder)
                 }
             }
         }
@@ -171,23 +175,33 @@ class CashierBillSummaryFragment : Fragment() {
     private fun startNewBill() {
         val manager = parentFragmentManager
         val cashierActivity = activity as? CashierHomeActivity
+        val tableId = arguments?.getString("tableId") ?: "N/A"
+        val isCounterOrder = arguments?.getBoolean("isCounterOrder") ?: (
+            tableId.contains("COUNTER", ignoreCase = true)
+            || tableId.contains("TAKEAWAY", ignoreCase = true)
+            || tableId.equals("N/A", ignoreCase = true)
+        )
 
+        Log.i(TAG, "startNewBill: isCounterOrder=$isCounterOrder, tableId=$tableId")
+
+        // 1. Clear out all ordering and payment sub-screens from backstack
+        manager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+        // 2. Route to the appropriate screen
         if (cashierActivity != null) {
-            manager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            cashierActivity.openBills()
+            if (isCounterOrder) {
+                cashierActivity.openOrders()
+            } else {
+                cashierActivity.openBills()
+            }
         } else {
             // Returning from ManagerHomeActivity or SingleResOwnerHomeActivity
-            val popped = manager.popBackStackImmediate("settlement_flow", FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            if (!popped) {
-                val containerId = NavigationUtils.getHostContainerId(activity)
-                if (containerId != 0) {
-                    manager.popBackStack()
-                    manager.beginTransaction()
-                        .replace(containerId, CashierBillingFragment())
-                        .commit()
-                } else {
-                    manager.popBackStack()
-                }
+            val containerId = NavigationUtils.getHostContainerId(activity)
+            if (containerId != 0) {
+                val targetFragment = if (isCounterOrder) CashierOrderFragment() else CashierBillingFragment()
+                manager.beginTransaction()
+                    .replace(containerId, targetFragment)
+                    .commit()
             }
         }
     }

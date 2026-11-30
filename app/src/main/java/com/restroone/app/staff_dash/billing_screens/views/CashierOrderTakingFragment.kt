@@ -23,10 +23,10 @@ class CashierOrderTakingFragment : BaseOrderTakingFragment() {
     override fun onCartClicked() {
         Log.i(TAG, "Cashier proceeding to payment details.")
         val bundle = Bundle().apply {
-            putString("tableId", arguments?.getString("tableId"))
-            putString("tableName", arguments?.getString("tableName"))
-            putString("floorId", arguments?.getString("floorId"))
-            putString("status", arguments?.getString("status"))
+            putString("tableId", arguments?.getString("tableId") ?: "COUNTER_ORDER")
+            putString("tableName", arguments?.getString("tableName") ?: "Counter")
+            putString("floorId", arguments?.getString("floorId") ?: "N/A")
+            putString("status", arguments?.getString("status") ?: "FREE")
         }
 
         // Navigate to the Cashier-specific cart/payment view

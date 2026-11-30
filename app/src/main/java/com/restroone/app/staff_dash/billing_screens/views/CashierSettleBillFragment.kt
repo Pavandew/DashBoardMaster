@@ -161,7 +161,7 @@ class CashierSettleBillFragment : Fragment() {
     }
 
     private fun navigateToSummary(order: CashierBillingOrderModel) {
-        val paidAt = order.paidAt?.toDate() ?: java.util.Date()
+        val paidAt = order.getPaidAtDate() ?: java.util.Date()
         val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
 
         val summaryFragment = CashierBillSummaryFragment.newInstance(
@@ -248,7 +248,7 @@ class CashierSettleBillFragment : Fragment() {
         val paidMethod = order.paymentMethod.ifEmpty { getString(R.string.paid) }
         mBinding.layoutPaid.tvPaidMethodValue.text = getString(R.string.paid_via_format, paidMethod)
         
-        val paidAt = order.paidAt?.toDate() ?: order.timestamp.toDate()
+        val paidAt = order.getPaidAtDate() ?: order.getTimestampDate()
         val sdf = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
         mBinding.layoutPaid.tvPaidTimeValue.text = getString(R.string.confirmed_at_format, sdf.format(paidAt))
     }
@@ -313,8 +313,10 @@ class CashierSettleBillFragment : Fragment() {
                             }
 
                             itemsAdapter.submitList(order.items) {
-                                mBinding.nestedScrollView.post {
-                                    mBinding.nestedScrollView.scrollTo(0, 0)
+                                _binding?.let { activeBinding ->
+                                    activeBinding.nestedScrollView.post {
+                                        _binding?.nestedScrollView?.scrollTo(0, 0)
+                                    }
                                 }
                             }
 

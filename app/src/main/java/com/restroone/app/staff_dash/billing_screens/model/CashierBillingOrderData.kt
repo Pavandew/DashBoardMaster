@@ -19,11 +19,30 @@ data class CashierBillingOrderModel(
     val taxAmount: Double = 0.0,
     val discountAmount: Double = 0.0,
     val grandTotal: Double = 0.0,
-    val timestamp: Timestamp = Timestamp.now(),
-    val paidAt: Timestamp? = null,
+    @Transient val timestamp: Timestamp = Timestamp.now(),
+    @Transient val paidAt: Timestamp? = null,
+    val timestampMillis: Long = System.currentTimeMillis(),
+    val paidAtMillis: Long? = null,
     val paymentMethod: String = "",
     val waiterId: String = "", // Added to identify waiter for notifications
     val waiterName: String = "",
     val cashierName: String = "",
     val docPath: String = "" // Added to facilitate updates
-) : Serializable
+) : Serializable {
+
+    fun getTimestampDate(): java.util.Date {
+        return try {
+            timestamp.toDate()
+        } catch (e: Exception) {
+            java.util.Date(if (timestampMillis > 0) timestampMillis else System.currentTimeMillis())
+        }
+    }
+
+    fun getPaidAtDate(): java.util.Date? {
+        return try {
+            paidAt?.toDate()
+        } catch (e: Exception) {
+            paidAtMillis?.let { java.util.Date(it) }
+        }
+    }
+}

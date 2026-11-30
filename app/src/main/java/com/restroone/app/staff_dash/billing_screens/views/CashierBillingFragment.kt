@@ -140,31 +140,34 @@ class CashierBillingFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
-                    binding.pbBillingLoading.visibility = if (state.isLoading && !state.isRefreshing) View.VISIBLE else View.GONE
-                    binding.swipeRefresh.isRefreshing = state.isRefreshing
+                    val currentBinding = _binding ?: return@collect
+
+                    currentBinding.pbBillingLoading.visibility = if (state.isLoading && !state.isRefreshing) View.VISIBLE else View.GONE
+                    currentBinding.swipeRefresh.isRefreshing = state.isRefreshing
 
                     if (state.errorMessage != null) {
-                        binding.rvCashierBillingList.visibility = View.GONE
-                        binding.includeEmptyState.layoutEmptyContainer.visibility = View.GONE
-                        binding.includeErrorState.layoutErrorContainer.visibility = View.VISIBLE
-                        binding.includeErrorState.tvErrorStateMessage.text = state.errorMessage
+                        currentBinding.rvCashierBillingList.visibility = View.GONE
+                        currentBinding.includeEmptyState.layoutEmptyContainer.visibility = View.GONE
+                        currentBinding.includeErrorState.layoutErrorContainer.visibility = View.VISIBLE
+                        currentBinding.includeErrorState.tvErrorStateMessage.text = state.errorMessage
                     } else {
-                        binding.includeErrorState.layoutErrorContainer.visibility = View.GONE
+                        currentBinding.includeErrorState.layoutErrorContainer.visibility = View.GONE
 
                         if (state.orders.isEmpty()) {
-                            binding.rvCashierBillingList.visibility = View.GONE
-                            binding.includeEmptyState.layoutEmptyContainer.visibility = View.VISIBLE
-                            binding.includeEmptyState.tvEmptyStateTitle.text = "No Bills to Settle"
-                            binding.includeEmptyState.tvEmptyStateMessage.text = "There are no pending or active bills in Settlement Center currently."
+                            currentBinding.rvCashierBillingList.visibility = View.GONE
+                            currentBinding.includeEmptyState.layoutEmptyContainer.visibility = View.VISIBLE
+                            currentBinding.includeEmptyState.tvEmptyStateTitle.text = "No Bills to Settle"
+                            currentBinding.includeEmptyState.tvEmptyStateMessage.text = "There are no pending or active bills in Settlement Center currently."
                         } else {
-                            binding.includeEmptyState.layoutEmptyContainer.visibility = View.GONE
-                            binding.rvCashierBillingList.visibility = View.VISIBLE
+                            currentBinding.includeEmptyState.layoutEmptyContainer.visibility = View.GONE
+                            currentBinding.rvCashierBillingList.visibility = View.VISIBLE
                         }
 
                         ordersAdapter.submitList(state.orders) {
+                            val activeBinding = _binding ?: return@submitList
                             if (state.orders.isNotEmpty()) {
-                                binding.rvCashierBillingList.post {
-                                    binding.rvCashierBillingList.scrollToPosition(0)
+                                activeBinding.rvCashierBillingList.post {
+                                    _binding?.rvCashierBillingList?.scrollToPosition(0)
                                 }
                             }
                         }
