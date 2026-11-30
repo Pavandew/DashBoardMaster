@@ -159,8 +159,7 @@ class AddMenuItemFragment : Fragment() {
 
         binding.ivClearSelectedImage.setOnClickListener {
             selectedImageUri = null
-            binding.ivFoodImagePreview.setImageResource(R.drawable.camera)
-            binding.ivFoodImagePreview.setPadding(0, 0, 0, 0)
+            binding.ivFoodImagePreview.setImageDrawable(null)
             binding.ivClearSelectedImage.visibility = View.GONE
         }
     }

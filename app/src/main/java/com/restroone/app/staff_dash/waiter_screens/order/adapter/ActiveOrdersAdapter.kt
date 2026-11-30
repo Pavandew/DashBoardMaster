@@ -50,7 +50,7 @@ class ActiveOrdersAdapter(
         }
 
         // Use centralized utility for status UI
-        StatusUIUtils.applyStatusUI(context, binding.tvOrderStatusTag, order.status)
+        StatusUIUtils.applyStatusUI(context, binding.tvOrderStatusTag, order.status, order.tableName)
 
         binding.clOrderCardContent.setOnClickListener {
             onOrderClicked(order)

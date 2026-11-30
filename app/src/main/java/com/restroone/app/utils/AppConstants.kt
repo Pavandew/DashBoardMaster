@@ -6,16 +6,7 @@ object AppConstants {
     const val PHONEPE_TEST_VPA = "pgtestpayuat@ybl"
     const val PHONEPE_TEST_MERCHANT_ID = "PGTESTPAYUAT"
 
-    // Portal Types
-    const val PORTAL_MULTI_RESTAURANT = "multi_restaurant"
-    const val PORTAL_RESTAURANT = "restaurant_portal"
-    const val PORTAL_STAFF = "staff"
-
-    // User Roles
-    const val ROLE_OWNER_MULTI = "owner_multi"
-    const val ROLE_OWNER_SINGLE = "owner_single"
-    const val ROLE_MANAGER = "manager"
-    const val ROLE_STAFF = "waiter_staff"
+    // Staff Session Keys
     const val KEY_STAFF_ID = "key_staff_id"
     const val KEY_STAFF_DOC_ID = "key_staff_doc_id"
     const val KEY_PERMISSIONS = "key_permissions"

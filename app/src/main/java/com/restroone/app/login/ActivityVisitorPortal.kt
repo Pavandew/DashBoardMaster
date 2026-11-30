@@ -12,6 +12,7 @@ import com.restroone.app.login.models.PortalItem
 import com.restroone.app.login.views.LoginActivity
 import com.restroone.app.login.views.StaffLoginActivity
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.SessionManager
 
 class ActivityVisitorPortal : AppCompatActivity() {
@@ -86,7 +87,7 @@ class ActivityVisitorPortal : AppCompatActivity() {
                 )
             )
         ) {
-            sessionManager.setSelectedPortal(AppConstants.PORTAL_RESTAURANT)
+            sessionManager.setSelectedPortal(AppRoleConstants.PORTAL_RESTAURANT)
             startActivity(Intent(this, LoginActivity::class.java))
         }
 
@@ -108,7 +109,7 @@ class ActivityVisitorPortal : AppCompatActivity() {
                 PortalFeature(R.drawable.ic_send_24dp, "Send KOT", R.color.portal_staff_primary)
             )
         ) {
-            sessionManager.setSelectedPortal(AppConstants.PORTAL_STAFF)
+            sessionManager.setSelectedPortal(AppRoleConstants.PORTAL_STAFF)
             startActivity(Intent(this, StaffLoginActivity::class.java))
         }
 
