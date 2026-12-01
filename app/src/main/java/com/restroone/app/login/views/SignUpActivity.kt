@@ -23,6 +23,7 @@ import com.restroone.app.databinding.ActivitySignUpBinding
 import com.restroone.app.login.uistate.SignUpUiState
 import com.restroone.app.login.viewmodel.SignUpViewModel
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.LegalNavigationUtils
 import com.restroone.app.utils.NetworkUtils
 import com.restroone.app.utils.SessionManager
@@ -54,7 +55,7 @@ class SignUpActivity : AppCompatActivity() {
 
     private fun setupPortalTheme() {
         val (label, colorRes) = when (sessionManager.getSelectedPortal()) {
-            AppConstants.PORTAL_MULTI_RESTAURANT ->
+                AppRoleConstants.PORTAL_MULTI_RESTAURANT ->
                 "Multi-Restaurant Portal" to R.color.blue_gradient_start
             else ->
                 "Restaurant Portal" to R.color.portal_restaurant_primary
@@ -167,8 +168,8 @@ class SignUpActivity : AppCompatActivity() {
             Log.d(TAG, "Selected portal from session: $selectedPortal")
 
             val role = when (selectedPortal) {
-                AppConstants.PORTAL_MULTI_RESTAURANT -> AppConstants.ROLE_OWNER_MULTI
-                AppConstants.PORTAL_RESTAURANT -> AppConstants.ROLE_OWNER_SINGLE
+                AppRoleConstants.PORTAL_MULTI_RESTAURANT -> AppRoleConstants.ROLE_OWNER_MULTI
+                AppRoleConstants.PORTAL_RESTAURANT -> AppRoleConstants.ROLE_OWNER_SINGLE
                 else -> ""
             }
             Log.d(TAG, "Determined role: $role")

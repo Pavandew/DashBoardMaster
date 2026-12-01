@@ -286,16 +286,15 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
             Log.d(TAG, "Cart: Initializing master list with ${list.size} items.")
             _originalFoodList.value = list
         } else {
-            // Map new catalog items while injecting our current local state (quantities, variants, and CUSTOM prices)
-            val cartByItemId = _originalFoodList.value.associateBy { it.id }
-            val cartByCatalogId = _originalFoodList.value.associateBy { it.catalogItemId.ifEmpty { it.id } }
+            val activeCartItems = _originalFoodList.value.filter { it.currentQuantity > 0 || it.previousQuantity > 0 }
+            val cartById = _originalFoodList.value.associateBy { it.id }
 
             val syncedList = list.map { newItem ->
-                val local = cartByItemId[newItem.id] ?: cartByCatalogId[newItem.id] ?: cartByCatalogId[newItem.catalogItemId]
+                val local = cartById[newItem.id]
                 if (local != null) {
-                    // Preserve local state if item was already modified in cart
                     newItem.copy(
                         id = local.id,
+                        catalogItemId = local.catalogItemId.ifEmpty { newItem.id },
                         currentQuantity = local.currentQuantity, 
                         previousQuantity = local.previousQuantity,
                         readyQuantity = local.readyQuantity,
@@ -307,11 +306,11 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
                 } else newItem
             }
             
-            // Safety Check: Also preserve items that might be in cart but somehow missing from the passed list
-            val incomingIds = list.map { it.id }.toSet()
-            val missingFromIncoming = _originalFoodList.value.filter { it.id !in incomingIds && it.catalogItemId !in incomingIds }
+            // Preserve active variant items (e.g. "item123_Half", "item123_Full") whose IDs are not in the raw catalog list
+            val syncedIds = syncedList.map { it.id }.toSet()
+            val extraActiveCartItems = activeCartItems.filter { it.id !in syncedIds }
             
-            _originalFoodList.value = syncedList + missingFromIncoming
+            _originalFoodList.value = syncedList + extraActiveCartItems
         }
         updateTotals()
     }
@@ -332,71 +331,51 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
 
     /**
      * Updates an item with specific variants and addons from the customization UI.
-     * Supports multiple variant line-items for the same dish (e.g. 3 Full Biryani AND 1 Half Biryani).
+     * Supports multiple variant line-items for the same dish (e.g. 1 Full Biryani AND 1 Half Biryani).
      */
     fun setItemCustomization(foodId: String, quantity: Int, variant: String, addons: List<String>, variantPrice: Int? = null) {
         Log.d(TAG, "Cart: Applying customization for $foodId. Qty: $quantity, Variant: $variant")
         val currentList = _originalFoodList.value.toMutableList()
         
-        val baseItemIndex = currentList.indexOfFirst { it.id == foodId }
-        val exactVariantIndex = currentList.indexOfFirst { it.id == "${foodId}_$variant" || (it.id == foodId && (it.variantName == variant || it.variantName.isEmpty())) }
+        val targetId = if (variant.isNotEmpty()) "${foodId}_$variant" else foodId
+        
+        val existingIndex = currentList.indexOfFirst { 
+            it.id == targetId || (it.catalogItemId == foodId && it.variantName == variant && variant.isNotEmpty()) 
+        }
 
-        if (exactVariantIndex != -1) {
-            val existing = currentList[exactVariantIndex]
-            if (existing.variantName.isEmpty() || existing.variantName == variant || existing.currentQuantity == 0) {
-                currentList[exactVariantIndex] = existing.copy(
-                    currentQuantity = quantity,
-                    variantName = variant,
-                    selectedAddons = addons,
-                    price = variantPrice ?: existing.price
-                )
-            } else {
-                // Different variant selected! Create/update separate variant line item (e.g. Half vs Full)
-                val variantCloneId = "${foodId}_$variant"
-                val cloneIndex = currentList.indexOfFirst { it.id == variantCloneId }
-                if (cloneIndex != -1) {
-                    currentList[cloneIndex] = currentList[cloneIndex].copy(
-                        currentQuantity = quantity,
-                        variantName = variant,
-                        selectedAddons = addons,
-                        price = variantPrice ?: currentList[cloneIndex].price
-                    )
-                } else {
-                    val baseItem = if (baseItemIndex != -1) currentList[baseItemIndex] else existing
-                    val newVariantLineItem = baseItem.copy(
-                        id = variantCloneId,
-                        currentQuantity = quantity,
-                        previousQuantity = 0,
-                        readyQuantity = 0,
-                        variantName = variant,
-                        selectedAddons = addons,
-                        price = variantPrice ?: baseItem.price
-                    )
-                    currentList.add(newVariantLineItem)
-                }
-            }
-        } else if (baseItemIndex != -1) {
-            val baseItem = currentList[baseItemIndex]
-            if (baseItem.currentQuantity == 0) {
-                currentList[baseItemIndex] = baseItem.copy(
-                    currentQuantity = quantity,
-                    variantName = variant,
-                    selectedAddons = addons,
-                    price = variantPrice ?: baseItem.price
-                )
-            } else {
-                val variantCloneId = "${foodId}_$variant"
-                val newVariantLineItem = baseItem.copy(
-                    id = variantCloneId,
-                    currentQuantity = quantity,
-                    previousQuantity = 0,
-                    readyQuantity = 0,
-                    variantName = variant,
-                    selectedAddons = addons,
-                    price = variantPrice ?: baseItem.price
-                )
-                currentList.add(newVariantLineItem)
-            }
+        if (existingIndex != -1) {
+            val existing = currentList[existingIndex]
+            currentList[existingIndex] = existing.copy(
+                id = targetId,
+                catalogItemId = foodId,
+                currentQuantity = quantity,
+                variantName = variant,
+                selectedAddons = addons,
+                price = variantPrice ?: existing.price
+            )
+        } else {
+            val baseItem = currentList.find { it.id == foodId || it.catalogItemId == foodId }
+            
+            val newVariantItem = FoodItemData(
+                id = targetId,
+                catalogItemId = foodId,
+                name = baseItem?.name ?: "",
+                price = variantPrice ?: baseItem?.price ?: 0,
+                imageUrl = baseItem?.imageUrl ?: "",
+                categoryId = baseItem?.categoryId ?: "",
+                categoryName = baseItem?.categoryName ?: "",
+                isVeg = baseItem?.isVeg ?: true,
+                variantName = variant,
+                selectedAddons = addons,
+                currentQuantity = quantity,
+                previousQuantity = 0,
+                readyQuantity = 0,
+                itemStatus = AppConstants.STATUS_PENDING,
+                hasVariants = baseItem?.hasVariants ?: true,
+                variantsList = baseItem?.variantsList ?: emptyList(),
+                availableAddons = baseItem?.availableAddons ?: emptyList()
+            )
+            currentList.add(newVariantItem)
         }
         
         _originalFoodList.value = currentList
@@ -408,7 +387,10 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
      */
     fun clearCart() {
         Log.i(TAG, "Cart: Resetting all item quantities to zero.")
-        _originalFoodList.value = _originalFoodList.value.map { it.copy(currentQuantity = 0, previousQuantity = 0) }
+        val baseItemsOnly = _originalFoodList.value
+            .filter { it.catalogItemId.isEmpty() || it.catalogItemId == it.id }
+            .map { it.copy(currentQuantity = 0, previousQuantity = 0, readyQuantity = 0, variantName = "", selectedAddons = emptyList()) }
+        _originalFoodList.value = baseItemsOnly
         updateTotals()
     }
 

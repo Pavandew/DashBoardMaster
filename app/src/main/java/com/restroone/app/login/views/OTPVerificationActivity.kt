@@ -19,6 +19,7 @@ import com.restroone.app.manager_single_res_dash.SingleResOwnerHomeActivity
 import com.restroone.app.master_dash.MasterHomeActivity
 import com.restroone.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
 
@@ -205,7 +206,7 @@ class OTPVerificationActivity : AppCompatActivity() {
                                 name = fullName
                             )
 
-                            if (role == AppConstants.ROLE_OWNER_SINGLE || role == AppConstants.ROLE_OWNER_MULTI) {
+                            if (AppRoleConstants.isManagerRole(role)) {
                                 sessionManager.saveRestaurantId(state.uid)
                             } else {
                                 sessionManager.saveRestaurantId("")
@@ -237,48 +238,33 @@ class OTPVerificationActivity : AppCompatActivity() {
     private fun navigateToDashboard(role: String) {
         Log.i(TAG, "Navigating to dashboard for role: $role")
 
-        val intent = when(role) {
-
-            AppConstants.ROLE_OWNER_MULTI -> {
-
-                Intent(
-                    this,
-                    MasterHomeActivity::class.java
-                )
+        val intent = when {
+            role == AppRoleConstants.ROLE_OWNER_MULTI -> {
+                Intent(this, MasterHomeActivity::class.java)
             }
 
-            AppConstants.ROLE_OWNER_SINGLE -> {
-
-                Intent(
-                    this,
-                    SingleResOwnerHomeActivity::class.java
-                )
+            role == AppRoleConstants.ROLE_OWNER_SINGLE -> {
+                Intent(this, SingleResOwnerHomeActivity::class.java)
             }
 
-            AppConstants.ROLE_MANAGER -> {
-
-                Intent(
-                    this,
-                    ManagerHomeActivity::class.java
-                )
+            role == AppRoleConstants.ROLE_MANAGER -> {
+                Intent(this, ManagerHomeActivity::class.java)
             }
 
-            AppConstants.ROLE_STAFF -> {
+            AppRoleConstants.isWaiterRole(role) -> {
+                Intent(this, WaiterHomeActivity::class.java)
+            }
 
-                Intent(
-                    this,
-                    WaiterHomeActivity::class.java
-                )
+            AppRoleConstants.isKitchenRole(role) -> {
+                Intent(this, com.restroone.app.staff_dash.kitchen_screens.KitchenHomeActivity::class.java)
+            }
+
+            AppRoleConstants.isCashierRole(role) -> {
+                Intent(this, com.restroone.app.staff_dash.billing_screens.CashierHomeActivity::class.java)
             }
 
             else -> {
-
-                Toast.makeText(
-                    this,
-                    "Invalid role",
-                    Toast.LENGTH_SHORT
-                ).show()
-
+                Toast.makeText(this, "Invalid role: $role", Toast.LENGTH_SHORT).show()
                 null
             }
         }

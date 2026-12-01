@@ -199,6 +199,12 @@ class OrderPaymentFragment : Fragment() {
                             val cashierOrder = buildCashierOrderModel()
                             val sdf = java.text.SimpleDateFormat("dd MMM yyyy, hh:mm a", java.util.Locale.getDefault())
 
+                            val tableId = arguments?.getString("tableId") ?: "N/A"
+                            val isCounterOrder = tableId.contains("COUNTER", ignoreCase = true)
+                                || tableId.contains("TAKEAWAY", ignoreCase = true)
+                                || tableId.equals("N/A", ignoreCase = true)
+                                || viewModel.orderType.equals("TAKE_AWAY", ignoreCase = true)
+
                             // Open Receipt Summary Fragment with primitive arguments to avoid Serialization crash
                             val summaryFragment = CashierBillSummaryFragment.newInstance(
                                 orderDocPath = (resource as ResourceUiState.Success).data, 
@@ -209,8 +215,13 @@ class OrderPaymentFragment : Fragment() {
                                 discount = cashierOrder.discountAmount,
                                 itemCount = cashierOrder.items.sumOf { it.quantity },
                                 method = selectedMethod,
-                                dateTime = sdf.format(java.util.Date())
+                                dateTime = sdf.format(java.util.Date()),
+                                tableId = tableId,
+                                isCounterOrder = isCounterOrder
                             )
+
+                            viewModel.clearCart()
+                            viewModel.resetUploadStatus()
 
                             parentFragmentManager.beginTransaction()
                                 .replace(this@OrderPaymentFragment.id, summaryFragment)
