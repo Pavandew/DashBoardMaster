@@ -205,6 +205,10 @@ class OrderPaymentFragment : Fragment() {
                                 || tableId.equals("N/A", ignoreCase = true)
                                 || viewModel.orderType.equals("TAKE_AWAY", ignoreCase = true)
 
+                            val rawOrderId = cashierOrder.orderId
+                            val displayOrderId = if (rawOrderId.startsWith("#")) rawOrderId else "#$rawOrderId"
+                            Toast.makeText(context, "Order ($displayOrderId) completed", Toast.LENGTH_SHORT).show()
+
                             // Open Receipt Summary Fragment with primitive arguments to avoid Serialization crash
                             val summaryFragment = CashierBillSummaryFragment.newInstance(
                                 orderDocPath = (resource as ResourceUiState.Success).data, 

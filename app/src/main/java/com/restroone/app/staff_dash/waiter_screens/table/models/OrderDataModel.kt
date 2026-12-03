@@ -24,9 +24,19 @@ data class OrderDataModel(
     val waiterId: String = "", // Added to identify which waiter to notify
     val orderSource: String = "WAITER", // "WAITER" or "CUSTOMER_QR"
     val orderedBy: String = "", // Waiter name or Customer name
-    val timestamp: Timestamp = Timestamp.now(),
+    @Transient val timestamp: Timestamp = Timestamp.now(),
+    val timestampMillis: Long = System.currentTimeMillis(),
     val orderDocPath: String = "" // Added to resolve CustomClassMapper warning
-) : Serializable
+) : Serializable {
+
+    fun getTimestampDate(): java.util.Date {
+        return try {
+            timestamp.toDate()
+        } catch (e: Exception) {
+            java.util.Date(if (timestampMillis > 0) timestampMillis else System.currentTimeMillis())
+        }
+    }
+}
 
 data class OrderItemModel(
     val itemId: String = "",

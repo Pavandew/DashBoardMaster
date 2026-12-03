@@ -16,9 +16,11 @@ import com.restroone.app.staff_dash.waiter_screens.order.models.OrderExpandedIte
 class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowAdapter.RowViewHolder>(RowDiffCallback()) {
 
     private var currentOrderStatus: ActiveOrderStatus = ActiveOrderStatus.PENDING
+    private var tableName: String = ""
 
-    fun updateOrderStatus(status: ActiveOrderStatus) {
+    fun updateOrderStatus(status: ActiveOrderStatus, tableName: String = "") {
         this.currentOrderStatus = status
+        this.tableName = tableName
         notifyDataSetChanged()
     }
 
@@ -61,9 +63,16 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
         // Apply Item Status UI using centralized utility
         val isNewAddition = item.quantity > item.orderedQuantity
         val delta = maxOf(0, item.quantity - item.orderedQuantity)
-        
-        // If the whole order is SERVED and there are no new additions, override item status display
-        val effectiveStatus = if (currentOrderStatus == ActiveOrderStatus.SERVED && !isNewAddition) "SERVED" else item.status
+        val isCounter = tableName.contains("Counter", ignoreCase = true) ||
+                tableName.contains("Takeaway", ignoreCase = true) ||
+                tableName.contains("Express", ignoreCase = true)
+
+        // If the whole order is SERVED or READY and there are no new additions, override item status display
+        val effectiveStatus = when {
+            currentOrderStatus == ActiveOrderStatus.SERVED && !isNewAddition -> "SERVED"
+            currentOrderStatus == ActiveOrderStatus.READY && !isNewAddition -> "READY"
+            else -> item.status
+        }
 
         // Visual distinction for the waiter:
         when {
@@ -73,14 +82,14 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
                 binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_occupied))
                 binding.cardItemRoot.alpha = 1.0f
             }
-            effectiveStatus.equals("SERVED", true) -> {
-                // Already delivered to table - Show in Light Purple/Grey
+            effectiveStatus.equals("SERVED", true) || effectiveStatus.equals("HANDED_OVER", true) -> {
+                // Already delivered to table / handed over - Show in Light Purple/Grey
                 binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_light_purple))
                 binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.accent_purple))
                 binding.cardItemRoot.alpha = 0.8f
             }
             effectiveStatus.equals("READY", true) || (item.readyQuantity >= item.quantity && item.quantity > 0) -> {
-                // Kitchen finished it - Highlight in Green for the waiter to pick up
+                // Kitchen finished it - Highlight in Green for pickup / handover
                 binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.status_free_bg))
                 binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_free))
                 binding.cardItemRoot.alpha = 1.0f
@@ -98,7 +107,8 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
             textView = binding.tvItemStatusLabel,
             status = effectiveStatus,
             isNewAddition = isNewAddition,
-            delta = delta
+            delta = delta,
+            isCounter = isCounter
         )
     }
 

@@ -11,6 +11,8 @@ import com.restroone.app.utils.RestaurantPathHelper
 import com.restroone.app.utils.RestaurantActiveOrders
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.functions.FirebaseFunctions
+import com.restroone.app.utils.SessionManager
+import com.restroone.app.utils.TaxCalculator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -19,7 +21,7 @@ import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class OrderDetailRepository {
+class OrderDetailRepository(private val context: android.content.Context? = null) {
 
     companion object {
         private const val TAG = "Order_Detail_Debug"
@@ -140,9 +142,39 @@ class OrderDetailRepository {
 
                     // Financial Totals (Excluding Rejected items)
                     val activeItems = orderModel.items.filter { !it.itemStatus.equals(AppConstants.STATUS_REJECTED, ignoreCase = true) }
-                    val calculatedSubtotal = activeItems.sumOf { if (it.rowTotal > 0) it.rowTotal else it.price * it.quantity }
-                    val calculatedGst = calculatedSubtotal * 0.05
-                    val calculatedGrandTotal = calculatedSubtotal + calculatedGst
+                    val calculatedSubtotal = activeItems.sumOf { if (it.rowTotal > 0) it.rowTotal else it.price * it.quantity }.toDouble()
+
+                    val storedGst = (document.get(AppConstants.FIELD_GST) as? Number)?.toDouble() ?: orderModel.gst
+                    val storedGrandTotal = (document.get(AppConstants.FIELD_GRAND_TOTAL) as? Number)?.toDouble() ?: orderModel.grandTotal
+
+                    val calculatedGst: Double
+                    val calculatedGrandTotal: Double
+                    val taxLabelStr: String
+
+                    if (storedGst > 0.0) {
+                        calculatedGst = storedGst
+                        calculatedGrandTotal = if (storedGrandTotal > 0.0) storedGrandTotal else (calculatedSubtotal + calculatedGst)
+                        val sessionManager = context?.let { SessionManager(it) }
+                        val label = sessionManager?.getTaxLabel() ?: "GST"
+                        val rate = if (sessionManager?.isTaxEnabled() == true) sessionManager.getGstRate() else 5.0
+                        taxLabelStr = "$label (${String.format(java.util.Locale.US, "%.1f", rate)}%)"
+                    } else if (context != null) {
+                        val sessionManager = SessionManager(context)
+                        val taxCalculator = TaxCalculator(sessionManager)
+                        val taxBreakdown = taxCalculator.calculateTax(calculatedSubtotal)
+
+                        calculatedGst = taxBreakdown.taxAmount
+                        calculatedGrandTotal = taxBreakdown.grandTotal
+                        taxLabelStr = if (taxBreakdown.isTaxEnabled) {
+                            "${taxBreakdown.taxLabel} (${String.format(java.util.Locale.US, "%.1f", taxBreakdown.taxRate)}%)"
+                        } else {
+                            "${taxBreakdown.taxLabel} (Disabled)"
+                        }
+                    } else {
+                        calculatedGst = calculatedSubtotal * 0.05
+                        calculatedGrandTotal = calculatedSubtotal + calculatedGst
+                        taxLabelStr = "GST (5.0%)"
+                    }
 
                     val detailPayload = OrderDetailExpansionUiState(
                         isLoading = false,
@@ -156,7 +188,8 @@ class OrderDetailRepository {
                         status = status,
                         timeStamp = formattedTime,
                         items = mappedItems,
-                        subtotal = calculatedSubtotal,
+                        subtotal = calculatedSubtotal.toInt(),
+                        taxLabel = taxLabelStr,
                         gstAmount = calculatedGst,
                         grandTotal = calculatedGrandTotal
                     )

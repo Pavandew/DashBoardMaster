@@ -190,17 +190,24 @@ class OrderMenuViewModel(private val repository: OrderTakingRepository) : ViewMo
         val state = _uiState.value
         
         // Merge state from the latest cart snapshot (Quantities, Variants, and Prices)
-        val cartMap = lastCartSnapshot.associateBy { it.id }
+        val cartByCatalogId = lastCartSnapshot
+            .filter { it.currentQuantity > 0 || it.previousQuantity > 0 }
+            .groupBy { it.catalogItemId.ifEmpty { it.id } }
+
         val listWithQty = firestoreFoodList.map { item ->
-            val cartItem = cartMap[item.id]
-            if (cartItem != null) {
+            val matchingCartItems = cartByCatalogId[item.id] ?: cartByCatalogId[item.catalogItemId]
+            if (!matchingCartItems.isNullOrEmpty()) {
+                val totalCurrent = matchingCartItems.sumOf { it.currentQuantity }
+                val totalPrevious = matchingCartItems.sumOf { it.previousQuantity }
+                val totalReady = matchingCartItems.sumOf { it.readyQuantity }
+                val firstVariantName = if (matchingCartItems.size == 1) matchingCartItems[0].variantName else ""
+                val activePrice = if (matchingCartItems.size == 1) matchingCartItems[0].price else item.price
                 item.copy(
-                    currentQuantity = cartItem.currentQuantity, 
-                    previousQuantity = cartItem.previousQuantity,
-                    readyQuantity = cartItem.readyQuantity,
-                    itemStatus = cartItem.itemStatus,
-                    variantName = cartItem.variantName,
-                    price = cartItem.price
+                    currentQuantity = totalCurrent, 
+                    previousQuantity = totalPrevious,
+                    readyQuantity = totalReady,
+                    variantName = firstVariantName,
+                    price = activePrice
                 )
             } else {
                 item.copy(currentQuantity = 0, previousQuantity = 0, readyQuantity = 0, itemStatus = AppConstants.STATUS_PENDING)

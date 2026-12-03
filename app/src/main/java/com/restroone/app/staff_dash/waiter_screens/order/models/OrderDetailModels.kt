@@ -25,6 +25,7 @@ data class OrderDetailExpansionUiState(
     val timeStamp: String = "",
     val items: List<OrderExpandedItemData> = emptyList(),
     val subtotal: Int = 0,
+    val taxLabel: String = "GST",
     val gstAmount: Double = 0.0,
     val grandTotal: Double = 0.0
 )

@@ -152,10 +152,14 @@ class OrderDetailExpansionFragment : Fragment() {
                         }
 
                         // Status Tag Configuration - Using centralized utility
-                        StatusUIUtils.applyStatusUI(requireContext(), binding.tvExpandedStatusTag, state.status)
+                        StatusUIUtils.applyStatusUI(requireContext(), binding.tvExpandedStatusTag, state.status, state.tableName)
 
                         // Update adapter with current order status to ensure items reflect served/ready states
-                        rowAdapter.updateOrderStatus(state.status)
+                        rowAdapter.updateOrderStatus(state.status, state.tableName)
+
+                        val isCounter = state.tableName.contains("Counter", true) ||
+                                state.tableName.contains("Takeaway", true) ||
+                                state.tableName.contains("Express", true)
 
                         // Bottom Actions Logic
                         when (state.status) {
@@ -165,6 +169,7 @@ class OrderDetailExpansionFragment : Fragment() {
                                 binding.btnGenerateBill.visibility = View.GONE
                             }
                             ActiveOrderStatus.READY -> {
+                                binding.btnMarkAsServed.text = if (isCounter) "Confirm Handover" else getString(R.string.mark_as_served)
                                 binding.btnMarkAsServed.visibility = View.VISIBLE
                                 binding.btnAddMoreItems.visibility = View.VISIBLE
                                 binding.btnGenerateBill.visibility = View.GONE
@@ -195,13 +200,13 @@ class OrderDetailExpansionFragment : Fragment() {
                         binding.tvExpandedGst.text = "${getString(R.string.currency_symbol)} ${String.format(java.util.Locale.US, "%.2f", state.gstAmount)}"
                         binding.tvExpandedGrandTotal.text = "${getString(R.string.currency_symbol)} ${String.format(java.util.Locale.US, "%.2f", state.grandTotal)}"
 
-                        // Mark as Served Action
+                        // Mark as Served / Handover Action
                         binding.btnMarkAsServed.setOnClickListener {
                             val managerId = SessionManager(requireContext()).getRestaurantId()
                             
                             // 1. Button feedback state: Change text and disable to acknowledge tap
                             binding.btnMarkAsServed.isEnabled = false
-                            binding.btnMarkAsServed.text = getString(R.string.marking_as_served)
+                            binding.btnMarkAsServed.text = if (isCounter) "Handing Over..." else getString(R.string.marking_as_served)
                             viewLifecycleOwner.lifecycleScope.launch {
                                 delay(350) // Smooth micro-delay for clear visual acknowledgment
                                 viewModel.finalizeOrderAsServed(
@@ -211,8 +216,9 @@ class OrderDetailExpansionFragment : Fragment() {
                                     orderDocId = state.documentId
                                 ) {
                                     binding.btnMarkAsServed.isEnabled = true
-                                    binding.btnMarkAsServed.text = getString(R.string.mark_as_served)
-                                    Toast.makeText(context, "Order marked as Served!", Toast.LENGTH_SHORT).show()
+                                    binding.btnMarkAsServed.text = if (isCounter) "Confirm Handover" else getString(R.string.mark_as_served)
+                                    val feedbackMsg = if (isCounter) "Order Handed Over!" else "Order marked as Served!"
+                                    Toast.makeText(context, feedbackMsg, Toast.LENGTH_SHORT).show()
                                 }
                             }
                         }
@@ -264,8 +270,8 @@ class OrderDetailExpansionFragment : Fragment() {
                         // 1. PAID, BILLING, and SERVED orders CANNOT be cancelled or deleted (Hidden for everyone).
                         // 2. PENDING orders can be cancelled by Waiters, Managers, and Owners (before cooking starts).
                         // 3. PREPARING and READY orders can ONLY be cancelled by Managers/Owners with PIN verification.
-                        val sessionRole = SessionManager(requireContext()).getRole().lowercase().trim()
-                        val isManagerOrOwner = sessionRole == "manager" || sessionRole == "owner_single" || sessionRole == "owner_multi"
+                        val sessionRole = SessionManager(requireContext()).getRole()
+                        val isManagerOrOwner = com.restroone.app.utils.AppRoleConstants.isManagerRole(sessionRole)
 
                         val isFinalizedState = state.status == ActiveOrderStatus.PAID || 
                                                state.status == ActiveOrderStatus.BILLING || 
