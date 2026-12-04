@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,8 +48,7 @@ class NotificationViewModel(
         viewModelScope.launch {
             repository.getNotificationsStream(managerId, userRole, staffId).collect { filteredList ->
                 // Secondary filter for Manager Dashboard specific highlights
-                val cleanRole = userRole.lowercase().trim()
-                val isManagerScope = cleanRole == "manager" || cleanRole == "owner_single" || cleanRole == "owner_multi"
+                val isManagerScope = AppRoleConstants.isManagerRole(userRole)
 
                 val finalDisplayList = filteredList
 
@@ -120,6 +120,38 @@ class NotificationViewModel(
             } catch (e: Exception) {
                 Log.e(TAG, "Status update failed for notificationId=$notificationId", e)
                 _uiState.update { it.copy(errorMessage = "Status update failed: ${e.message}") }
+            }
+        }
+    }
+
+    /**
+     * Deletes a single notification from backend database.
+     */
+    fun deleteNotification(alertId: String) {
+        val managerId = sessionManager.getRestaurantId()
+        if (managerId.isEmpty() || alertId.isEmpty()) return
+        Log.d(TAG, "deleteNotification: alertId=$alertId managerId=$managerId")
+        viewModelScope.launch {
+            try {
+                repository.deleteNotification(managerId, alertId)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to delete notification: $alertId", e)
+            }
+        }
+    }
+
+    /**
+     * Deletes multiple selected notifications from backend database.
+     */
+    fun deleteSelectedNotifications(alertIds: List<String>) {
+        val managerId = sessionManager.getRestaurantId()
+        if (managerId.isEmpty() || alertIds.isEmpty()) return
+        Log.d(TAG, "deleteSelectedNotifications: count=${alertIds.size} managerId=$managerId")
+        viewModelScope.launch {
+            try {
+                repository.deleteMultipleNotifications(managerId, alertIds)
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed batch delete notifications", e)
             }
         }
     }

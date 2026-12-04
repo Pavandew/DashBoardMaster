@@ -25,29 +25,11 @@ class NotificationRepository {
 
     /**
      * Streams real-time notifications for a specific manager/outlet.
-     * Note: Access control, role authorization, and notification creation are handled
-     * securely by backend Cloud Functions (createStaffNotification, updateStaffNotificationStatus)
-     * and Firestore Security Rules (canReadNotification in firestore.rules).
+     * Delegated to [StaffNotificationPolicy] for policy-driven visibility filters.
      */
     fun getNotificationsStream(managerId: String, role: String, staffId: String): Flow<List<AppNotificationModel>> = callbackFlow {
         val userRole = role.lowercase().trim()
-        val isManager = userRole == "manager" || userRole == "owner_single" || userRole == "owner_multi"
-        Log.d(TAG, "Starting notifications stream for managerId=$managerId role=$userRole staffId=$staffId isManager=$isManager")
-
-        val roleTargets = when (userRole) {
-            "waiter", "head waiter", "waiter_staff" ->
-                listOf("all", "waiter", "head waiter", "waiter_staff")
-            "chef", "master chef", "kitchen", "chef_staff" ->
-                listOf("all", "chef", "master chef", "kitchen", "chef_staff")
-            "cashier", "billing" -> listOf("all", "cashier", "billing")
-            else -> listOf("all", userRole)
-        }
-
-        val allowedTargets = if (isManager) {
-            listOf("all", "manager", "kitchen", "chef", "master chef", "chef_staff", "waiter", "head waiter", "waiter_staff", "cashier", "billing")
-        } else {
-            roleTargets.distinct()
-        }
+        Log.d(TAG, "Starting notifications stream for managerId=$managerId role=$userRole staffId=$staffId")
 
         val notificationsCollection = RestaurantPathHelper.getOutletDocRef(managerId)
             .collection(AppConstants.COLLECTION_NOTIFICATIONS)
@@ -69,25 +51,10 @@ class NotificationRepository {
                     val target = doc.getString(AppConstants.FIELD_TARGET_ROLE)?.lowercase()?.trim() ?: ""
                     val tStaffId = doc.getString(AppConstants.FIELD_TARGET_STAFF_ID) ?: ""
 
-                    Log.d(TAG, "Inspecting doc id=${doc.id}, title='${doc.getString("title")}', targetRole='$target', targetStaffId='$tStaffId'")
-
-                    // 1. Role Filter: Match allowed target roles for current user role
-                    if (!allowedTargets.contains(target)) {
-                        Log.d(TAG, "Filtered out doc ${doc.id}: targetRole '$target' not in allowedTargets $allowedTargets")
-                        return@mapNotNull null
-                    }
-
-                    // 2. Staff ID Filter for non-managers:
-                    // If notification is targeted to a specific staff member, match with current user's staffId
-                    if (!isManager && tStaffId.isNotEmpty() && tStaffId != staffId) {
-                        Log.d(TAG, "Filtered out doc ${doc.id}: targetStaffId '$tStaffId' != current staffId '$staffId'")
-                        return@mapNotNull null
-                    }
-
                     val ts = doc.getTimestamp(AppConstants.FIELD_TIMESTAMP)
                     val timeStr = TimeUtils.getRelativeTime(ts)
 
-                    AppNotificationModel(
+                    val notification = AppNotificationModel(
                         id = doc.id,
                         tableId = doc.getString(AppConstants.FIELD_TABLE_NAME) ?: "",
                         title = doc.getString(AppConstants.FIELD_NOTIFICATION_TITLE) ?: "Alert",
@@ -101,6 +68,10 @@ class NotificationRepository {
                         orderId = doc.getString(AppConstants.FIELD_ORDER_ID) ?: "",
                         orderDocPath = doc.getString(AppConstants.FIELD_ORDER_DOC_PATH) ?: ""
                     )
+
+                    if (StaffNotificationPolicy.shouldDisplayNotification(notification, userRole, staffId)) {
+                        notification
+                    } else null
                 }
 
                 Log.d(TAG, "Notification snapshot received. Filtered alerts: ${alerts.size} for managerId=$managerId role=$userRole")
@@ -149,5 +120,47 @@ class NotificationRepository {
            Log.e(TAG, "Failed to mark notification as read: alertId=$alertId", e)
            throw e
        }
+    }
+
+    /**
+     * Deletes a single notification document from Firestore.
+     */
+    suspend fun deleteNotification(managerId: String, alertId: String) {
+        Log.d(TAG, "Deleting notification document: managerId=$managerId alertId=$alertId")
+        try {
+            RestaurantPathHelper.getOutletDocRef(managerId)
+                .collection(AppConstants.COLLECTION_NOTIFICATIONS)
+                .document(alertId)
+                .delete()
+                .await()
+            Log.d(TAG, "Notification document deleted successfully: alertId=$alertId")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to delete notification document: alertId=$alertId", e)
+            throw e
+        }
+    }
+
+    /**
+     * Batch deletes multiple notification documents from Firestore.
+     */
+    suspend fun deleteMultipleNotifications(managerId: String, alertIds: List<String>) {
+        if (alertIds.isEmpty()) return
+        Log.d(TAG, "Batch deleting ${alertIds.size} notifications for managerId=$managerId")
+        try {
+            val colRef = RestaurantPathHelper.getOutletDocRef(managerId)
+                .collection(AppConstants.COLLECTION_NOTIFICATIONS)
+
+            alertIds.chunked(450).forEach { chunk ->
+                val batch = db.batch()
+                chunk.forEach { id ->
+                    batch.delete(colRef.document(id))
+                }
+                batch.commit().await()
+            }
+            Log.d(TAG, "Batch deletion completed successfully for ${alertIds.size} notifications")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed batch deletion of notifications", e)
+            throw e
+        }
     }
 }

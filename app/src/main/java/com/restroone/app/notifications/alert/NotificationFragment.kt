@@ -22,12 +22,8 @@ import com.restroone.app.databinding.FragmentWaiterNotificationBinding
 import com.restroone.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.restroone.app.staff_dash.billing_screens.CashierHomeActivity
 import com.restroone.app.staff_dash.kitchen_screens.KitchenHomeActivity
-import com.restroone.app.staff_dash.kitchen_screens.model.KitchenOrderDetailData
-import com.restroone.app.staff_dash.kitchen_screens.views.KitchenOrderDetailFragment
-import com.restroone.app.staff_dash.billing_screens.model.CashierBillingOrderModel
-import com.restroone.app.staff_dash.billing_screens.views.CashierSettleBillFragment
-import com.restroone.app.staff_dash.waiter_screens.order.views.OrderDetailExpansionFragment
-import com.restroone.app.utils.NavigationUtils
+import com.restroone.app.utils.AppRoleConstants
+import com.restroone.app.utils.DeleteDialogHelper
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
 
@@ -43,8 +39,9 @@ class NotificationFragment : Fragment() {
     private var _binding: FragmentWaiterNotificationBinding? = null
     private val binding get() = _binding!!
 
+    private val sessionManager by lazy { SessionManager(requireContext()) }
     private val viewModel: NotificationViewModel by viewModels {
-        NotificationViewModel.NotificationViewModelFactory(SessionManager(requireContext()))
+        NotificationViewModel.NotificationViewModelFactory(sessionManager)
     }
 
     private lateinit var notificationAdapter: NotificationAdapter
@@ -58,8 +55,6 @@ class NotificationFragment : Fragment() {
         } else {
             Log.w(TAG, "Notification permission denied.")
             Toast.makeText(context, "Please enable notifications to receive alerts", Toast.LENGTH_LONG).show()
-            // Still observing because in-app alerts don't technically require the POST_NOTIFICATIONS permission,
-            // but the user experience is better with push enabled.
             viewModel.observeNotificationStream()
         }
     }
@@ -85,29 +80,30 @@ class NotificationFragment : Fragment() {
     }
 
     private fun applyThemeBasedOnRole() {
-        val sessionManager = SessionManager(requireContext())
-        val role = sessionManager.getRole().lowercase().trim()
-        val isManager = role == "manager" || role == "owner_single" || role == "owner_multi"
+        val role = sessionManager.getRole()
+        val isManager = AppRoleConstants.isManagerRole(role)
 
-        notificationAdapter.setDarkTheme(isManager)
+        notificationAdapter.setConfig(dark = isManager, allowActionButtons = !isManager)
 
         val context = requireContext()
-        val toolbar = binding.staffAlertToolbar
+        val toolbar = binding.notificationToolbar
 
         if (isManager) {
             val bgMain = ContextCompat.getColor(context, R.color.bg_main)
             val whiteColor = ContextCompat.getColor(context, R.color.white)
 
             binding.root.setBackgroundColor(bgMain)
-            toolbar.customToolbar.setBackgroundColor(bgMain)
-            toolbar.tvToolbarTitle.setTextColor(whiteColor)
+            toolbar.root.setBackgroundColor(bgMain)
+            toolbar.tvNotificationToolbarTitle.setTextColor(whiteColor)
+            toolbar.btnToolbarBack.setColorFilter(whiteColor)
         } else {
             val whiteColor = ContextCompat.getColor(context, R.color.white)
             val darkText = ContextCompat.getColor(context, R.color.text_form_primary)
 
             binding.root.setBackgroundColor(whiteColor)
-            toolbar.customToolbar.setBackgroundColor(whiteColor)
-            toolbar.tvToolbarTitle.setTextColor(darkText)
+            toolbar.root.setBackgroundColor(whiteColor)
+            toolbar.tvNotificationToolbarTitle.setTextColor(darkText)
+            toolbar.btnToolbarBack.setColorFilter(darkText)
         }
     }
 
@@ -127,7 +123,6 @@ class NotificationFragment : Fragment() {
                 }
             }
         } else {
-            // Below Android 13, permission is granted at install time
             viewModel.observeNotificationStream()
         }
     }
@@ -140,24 +135,85 @@ class NotificationFragment : Fragment() {
     }
 
     private fun setupToolbar() {
-        val toolbar = binding.staffAlertToolbar
-        toolbar.tvToolbarTitle.text = getString(R.string.title_live_alerts)
-        toolbar.llSubtitleContainer.visibility = View.GONE
-        toolbar.toolbarImgNotification.visibility = View.GONE
-        toolbar.toolbarImgMenu.visibility = View.GONE
+        val toolbar = binding.notificationToolbar
+        toolbar.tvNotificationToolbarTitle.text = getString(R.string.title_live_alerts)
+        toolbar.btnToolbarBack.visibility = View.GONE
+        toolbar.llToolbarRightActions.visibility = View.GONE
+    }
+
+    private fun updateToolbarSelectionMode(selectedCount: Int, totalCount: Int) {
+        val toolbar = binding.notificationToolbar
+        val context = requireContext()
+        val role = sessionManager.getRole()
+        val isManager = AppRoleConstants.isManagerRole(role)
+
+        if (selectedCount > 0) {
+            val titleColor = if (isManager) ContextCompat.getColor(context, R.color.white) else ContextCompat.getColor(context, R.color.text_form_primary)
+
+            toolbar.btnToolbarBack.visibility = View.VISIBLE
+            toolbar.btnToolbarBack.setImageResource(R.drawable.ic_arrow_back_24dp)
+            toolbar.btnToolbarBack.setColorFilter(titleColor)
+            toolbar.btnToolbarBack.setOnClickListener {
+                notificationAdapter.exitSelectionMode()
+            }
+
+            toolbar.tvNotificationToolbarTitle.text = "$selectedCount Selected"
+            toolbar.tvNotificationToolbarTitle.setTextColor(titleColor)
+
+            toolbar.llToolbarRightActions.visibility = View.VISIBLE
+            toolbar.tvSelectAllAction.setTextColor(ContextCompat.getColor(context, R.color.red_alert))
+            if (selectedCount == totalCount) {
+                toolbar.tvSelectAllAction.text = "Deselect All"
+                toolbar.tvSelectAllAction.setOnClickListener {
+                    notificationAdapter.deselectAll()
+                }
+            } else {
+                toolbar.tvSelectAllAction.text = "Select All"
+                toolbar.tvSelectAllAction.setOnClickListener {
+                    notificationAdapter.selectAll()
+                }
+            }
+
+            toolbar.btnDeleteSelectedAction.setOnClickListener {
+                confirmBatchDelete()
+            }
+        } else {
+            setupToolbar()
+            applyThemeBasedOnRole()
+        }
+    }
+
+    private fun confirmBatchDelete() {
+        val selectedIds = notificationAdapter.getSelectedIds()
+        if (selectedIds.isEmpty()) return
+
+        val count = selectedIds.size
+        DeleteDialogHelper.showDeleteDialog(
+            context = requireContext(),
+            title = "Delete Notifications",
+            message = "Are you sure you want to permanently erase $count selected notification(s)?",
+            confirmButtonText = "Delete ($count)"
+        ) {
+            viewModel.deleteSelectedNotifications(selectedIds)
+            notificationAdapter.exitSelectionMode()
+            Toast.makeText(requireContext(), "$count notification(s) deleted", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun setupRecyclerView() {
         notificationAdapter = NotificationAdapter(
             onCardClicked = { clickedItem ->
                 Log.d(TAG, "Alert card clicked: id=${clickedItem.id} orderId=${clickedItem.orderId} orderDocPath=${clickedItem.orderDocPath}")
-                // 1. Mark as read and toggle expansion locally
                 viewModel.handleNotificationClicked(clickedItem)
-
-                // 2. Perform contextual navigation if applicable
-                if (clickedItem.orderId.isNotEmpty() || clickedItem.orderDocPath.isNotEmpty()) {
-                    navigateToContextDetails(clickedItem)
+                if (clickedItem.orderId.isNotEmpty() || clickedItem.orderDocPath.isNotEmpty() || clickedItem.tableId.isNotEmpty()) {
+                    NotificationUIHelper.navigateToNotificationContext(this, sessionManager, clickedItem)
                 }
+            },
+            onCardLongClicked = { item ->
+                Log.d(TAG, "Long clicked alert: id=${item.id}")
+            },
+            onSelectionChanged = { selectedCount, totalCount ->
+                updateToolbarSelectionMode(selectedCount, totalCount)
             },
             onAcceptClicked = { targetItem ->
                 Log.d(TAG, "Accept clicked for alert: ${targetItem.id}")
@@ -175,121 +231,17 @@ class NotificationFragment : Fragment() {
             layoutManager = LinearLayoutManager(context)
             adapter = notificationAdapter
         }
-    }
 
-    /**
-     * Intelligently routes the user to the correct screen based on the notification content and their role.
-     */
-    private fun navigateToContextDetails(notification: AppNotificationModel) {
-        val sessionManager = SessionManager(requireContext())
-        val role = sessionManager.getRole().lowercase().trim()
-        val isManager = role == "manager" || role == "owner_single" || role == "owner_multi"
-
-        Log.d(TAG, "Navigating based on role: $role, notificationTitle: ${notification.title}")
-
-        when {
-            // A. KITCHEN / CHEF - Navigation to Order Details
-            role == "kitchen" || role == "chef" -> {
-                if (notification.orderId.isEmpty()) {
-                    Log.w(TAG, "Cannot navigate: orderId is empty for kitchen notification")
-                    return
-                }
-                Log.i(TAG, "Navigating to kitchen detail for orderId=${notification.orderId}")
-                val kitchenData = KitchenOrderDetailData().apply {
-                    orderId = notification.orderId
-                    docPath = notification.orderDocPath
-                    tableName = notification.tableId
-                }
-
-                val fragment = KitchenOrderDetailFragment().apply {
-                    arguments = Bundle().apply {
-                        putSerializable("ORDER_DATA_KEY", kitchenData)
-                    }
-                }
-                switchFragment(fragment)
+        // Attach Swipe-Left-to-Delete gesture helper from NotificationUIHelper
+        NotificationUIHelper.attachSwipeToDelete(
+            context = requireContext(),
+            recyclerView = binding.rvAlertsFeedContainer,
+            adapter = notificationAdapter,
+            onItemDeleted = { deletedItem ->
+                viewModel.deleteNotification(deletedItem.id)
+                Toast.makeText(requireContext(), "Notification deleted", Toast.LENGTH_SHORT).show()
             }
-
-            // B. BILLING / CASHIER - Navigation to Settlement screen
-            role.contains("billing", ignoreCase = true) || role.contains("cashier", ignoreCase = true) -> {
-                if (notification.orderId.isEmpty()) {
-                    Log.w(TAG, "Cannot navigate: orderId is empty for billing notification")
-                    return
-                }
-                Log.i(TAG, "Navigating to billing detail for orderId=${notification.orderId}")
-                val managerId = sessionManager.getRestaurantId()
-                val isPaidAlert = notification.title.contains("Payment", true) || notification.message.contains("paid", true) || notification.title.contains("Free", true)
-                val targetPath = if (isPaidAlert && notification.orderDocPath.isNotEmpty()) {
-                    if (notification.orderDocPath.contains("completed_orders")) notification.orderDocPath else "restaurants/$managerId/completed_orders/${notification.orderId}"
-                } else notification.orderDocPath
-
-                val cashierOrder = CashierBillingOrderModel(
-                    orderId = notification.orderId,
-                    tableName = notification.tableId,
-                    orderStatus = if (isPaidAlert) "PAID" else "SERVED",
-                    docPath = targetPath
-                )
-                val fragment = CashierSettleBillFragment.newInstance(cashierOrder)
-                switchFragment(fragment)
-            }
-
-            // C. WAITER - Navigation to Order Details
-            role == "waiter" || role == "waiter_staff" -> {
-                if (notification.orderId.isEmpty()) {
-                    Log.w(TAG, "Cannot navigate: orderId is empty for waiter notification")
-                    return
-                }
-                Log.i(TAG, "Navigating to waiter order detail for orderId=${notification.orderId}")
-                val fragment = OrderDetailExpansionFragment().apply {
-                    arguments = Bundle().apply {
-                        putString("orderId", notification.orderId)
-                        putString("tableName", notification.tableId)
-                        putString("orderStatus", "PENDING")
-                        putString("orderTime", notification.timeStamp)
-                    }
-                }
-                switchFragment(fragment)
-            }
-
-            // D. MANAGER - Contextual navigation based on message
-            isManager -> {
-                when {
-                    notification.title.contains("Inventory", true) -> {
-                        // TODO: Navigate to Inventory Fragment when implemented
-                        Log.i(TAG, "Manager clicked inventory alert. Stay on current page or route to Inventory.")
-                        Toast.makeText(context, "Redirecting to Inventory Management...", Toast.LENGTH_SHORT).show()
-                    }
-                    notification.orderId.isNotEmpty() -> {
-                        Log.i(TAG, "Manager navigating to billing summary for orderId=${notification.orderId}")
-                        val managerId = sessionManager.getRestaurantId()
-                        val isPaidAlert = notification.title.contains("Payment", true) || notification.message.contains("paid", true) || notification.title.contains("Free", true)
-                        val targetPath = if (isPaidAlert && notification.orderDocPath.isNotEmpty()) {
-                            if (notification.orderDocPath.contains("completed_orders")) notification.orderDocPath else "restaurants/$managerId/completed_orders/${notification.orderId}"
-                        } else notification.orderDocPath
-
-                        val cashierOrder = CashierBillingOrderModel(
-                            orderId = notification.orderId,
-                            tableName = notification.tableId,
-                            orderStatus = if (isPaidAlert) "PAID" else "SERVED",
-                            docPath = targetPath
-                        )
-                        val fragment = CashierSettleBillFragment.newInstance(cashierOrder)
-                        switchFragment(fragment)
-                    }
-                }
-            }
-        }
-    }
-
-    private fun switchFragment(fragment: Fragment) {
-        Log.d(TAG, "Switching fragment to ${fragment::class.java.simpleName}")
-        val containerId = NavigationUtils.getHostContainerId(activity)
-        
-        if (containerId == 0) return
-
-        parentFragmentManager.beginTransaction()
-            .replace(containerId, fragment)
-            .addToBackStack(null)
-            .commit()
+        )
     }
 
     private fun observeViewModel() {
