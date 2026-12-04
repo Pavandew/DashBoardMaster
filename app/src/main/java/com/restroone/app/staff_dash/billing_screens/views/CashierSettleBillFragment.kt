@@ -283,9 +283,17 @@ class CashierSettleBillFragment : Fragment() {
                             }
 
                             val status = order.orderStatus.uppercase()
+                            val isCounter = order.orderType == "TAKE_AWAY" || order.orderType == "DELIVERY" 
+                                || order.tableName.contains("TAKE", ignoreCase = true) 
+                                || order.tableName.contains("Counter", ignoreCase = true)
+                            val statusContextName = if (isCounter && !order.tableName.contains("TAKE", ignoreCase = true) && !order.tableName.contains("Counter", ignoreCase = true)) {
+                                "Takeaway (${order.tableName})"
+                            } else {
+                                order.tableName
+                            }
                             
                             // Apply centralized status styling
-                            StatusUIUtils.applyStatusUI(requireContext(), mBinding.tvBillingStatusTag, status)
+                            StatusUIUtils.applyStatusUI(requireContext(), mBinding.tvBillingStatusTag, status, statusContextName)
 
                             when (status) {
                                 "COMPLETED" -> {
@@ -428,9 +436,11 @@ class CashierSettleBillFragment : Fragment() {
                             }
                             is ResourceUiState.Success -> {
                                 mBinding.progressBar.isVisible = false
-                                Toast.makeText(requireContext(), state.data, Toast.LENGTH_SHORT).show()
-
                                 val order = viewModel.activeBillingOrder.value
+                                val rawOrderId = order?.orderId ?: "N/A"
+                                val displayOrderId = if (rawOrderId.startsWith("#")) rawOrderId else "#$rawOrderId"
+                                Toast.makeText(requireContext(), "Order ($displayOrderId) completed", Toast.LENGTH_SHORT).show()
+
                                 if (order != null) {
                                     val paidAt = order.paidAt?.toDate() ?: java.util.Date()
                                     val sdf = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())

@@ -128,7 +128,9 @@ class CashierBillingRepository(
                 else -> "Counter Order"
             }
 
-            val orderStatus = doc.getString(AppConstants.FIELD_ORDER_STATUS) ?: AppConstants.STATUS_SERVED
+            val orderStatus = doc.getString(AppConstants.FIELD_ORDER_STATUS)?.ifEmpty { null }
+                ?: doc.getString("order_status")?.ifEmpty { null }
+                ?: AppConstants.STATUS_PENDING
             val subtotal = (doc.get(AppConstants.FIELD_SUBTOTAL) as? Number)?.toDouble() ?: 0.0
             val serviceChargeAmount = (doc.get(AppConstants.FIELD_SERVICE_CHARGE) as? Number)?.toDouble() ?: 0.0
             val taxAmount = (doc.get(AppConstants.FIELD_GST) as? Number)?.toDouble() ?: 0.0

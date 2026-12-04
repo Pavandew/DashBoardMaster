@@ -83,36 +83,26 @@ class CashierBillingViewModel(
     }
 
     private fun applyFilters() {
-        // 1. Initial Data Source
+        // 1. Initial Data Source: Include active orders and completed orders (excluding rejected/cancelled)
         val relevantOrders = rawOrdersList.filter { order ->
             val status = order.orderStatus.uppercase()
-            val type = order.orderType.uppercase()
-
-            if (status == "REJECTED" || status == "CANCELLED") {
-                false
-            } else if (type == "TAKE_AWAY" || type == "DELIVERY") {
-                status != "COMPLETED"
-            } else {
-                // Include all active table orders and paid/completed bills
-                true
-            }
+            status != "REJECTED" && status != "CANCELLED"
         }
 
         // Calculate counts for chips
         val countAll = relevantOrders.count { it.orderStatus.uppercase() != "COMPLETED" }
         val countPending = relevantOrders.count { 
             val s = it.orderStatus.uppercase()
-            val t = it.orderType.uppercase()
-            if (t == "TAKE_AWAY" || t == "DELIVERY") s != "PAID" && s != "COMPLETED"
-            else s != "PAID" && s != "COMPLETED"
+            s != "PAID" && s != "COMPLETED"
         }
         val countTakeAway = relevantOrders.count { 
             val t = it.orderType.uppercase()
             val s = it.orderStatus.uppercase()
-            (t == "TAKE_AWAY" || t == "DELIVERY") && (s == "PAID" || s == "READY")
+            (t == "TAKE_AWAY" || t == "DELIVERY") && (s != "COMPLETED")
         }
         val countPaid = relevantOrders.count { 
-            it.orderStatus.uppercase() == "PAID" || it.orderStatus.uppercase() == "COMPLETED"
+            val s = it.orderStatus.uppercase()
+            s == "PAID" || s == "COMPLETED"
         }
 
         // Ensure these are ALWAYS created even if relevantOrders is empty
@@ -128,16 +118,17 @@ class CashierBillingViewModel(
             filtered = when (currentFilter) {
                 "Pending Bill" -> filtered.filter { 
                     val s = it.orderStatus.uppercase()
-                    val t = it.orderType.uppercase()
-                    if (t == "TAKE_AWAY" || t == "DELIVERY") s != "PAID" && s != "COMPLETED"
-                    else s != "PAID" && s != "COMPLETED"
+                    s != "PAID" && s != "COMPLETED"
                 }
                 "Take Away" -> filtered.filter { 
                     val t = it.orderType.uppercase()
                     val s = it.orderStatus.uppercase()
-                    (s == "PAID" || s == "READY") && (t == "TAKE_AWAY" || t == "DELIVERY") 
+                    (t == "TAKE_AWAY" || t == "DELIVERY") && (s != "COMPLETED")
                 }
-                "Paid Bills" -> filtered.filter { it.orderStatus.uppercase() == "PAID" || it.orderStatus.uppercase() == "COMPLETED" }
+                "Paid Bills" -> filtered.filter { 
+                    val s = it.orderStatus.uppercase()
+                    s == "PAID" || s == "COMPLETED"
+                }
                 else -> filtered
             }
         } else {
