@@ -363,13 +363,16 @@ describe("Firestore tenant authorization", () => {
         )));
     });
 
-    it("rejects collection-group order queries and permits tenant-scoped path queries", async () => {
+    it("permits tenant-scoped collectionGroup active_orders queries and rejects cross-tenant queries", async () => {
         const db = testEnv.authenticatedContext("waiter-a").firestore();
-        await assertFails(getDocs(query(
+        await assertSucceeds(getDocs(query(
             collectionGroup(db, "active_orders"),
             where("restaurantId", "==", "restaurant-a")
         )));
-        await assertFails(getDocs(collectionGroup(db, "active_orders")));
+        await assertFails(getDocs(query(
+            collectionGroup(db, "active_orders"),
+            where("restaurantId", "==", "restaurant-b")
+        )));
 
         const nestedPathQuery = query(
             collection(db, "restaurants/restaurant-a/res_floors/floor-a/floor_tables/table-a/active_orders"),

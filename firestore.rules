@@ -308,13 +308,12 @@ service cloud.firestore {
       }
     }
 
-    match /restaurants/{restaurantId}/{path=**}/active_orders/{orderId} {
-      allow read: if resource.data.restaurantId == restaurantId
-        && isTenantMember(restaurantId);
+    match /{path=**}/active_orders/{orderId} {
+      allow read: if isTenantMember(resource.data.restaurantId);
       allow create: if false;
-      allow update: if unchangedRestaurantId(restaurantId)
-        && canUpdateActiveOrder(restaurantId);
-      allow delete: if isOwnerOrManager(restaurantId);
+      allow update: if unchangedRestaurantId(resource.data.restaurantId)
+        && canUpdateActiveOrder(resource.data.restaurantId);
+      allow delete: if isOwnerOrManager(resource.data.restaurantId);
     }
 
     match /restaurants/{restaurantId}/completed_orders/{orderId} {

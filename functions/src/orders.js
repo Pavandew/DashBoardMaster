@@ -23,12 +23,22 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
         throw new HttpsError("invalid-argument", "Order ID is invalid.");
     }
     const actor = await assertRestaurantRole(request, restaurantId, [
-        "waiter", "head waiter", "waiter_staff", "manager"
+        "waiter", "head waiter", "waiter_staff", "manager", "cashier", "billing"
     ]);
     const restaurantRef = db.collection("restaurants").doc(restaurantId);
-    const tableRef = restaurantRef.collection("res_floors").doc(floorId)
-        .collection("floor_tables").doc(tableId);
-    const orderCollection = tableRef.collection("active_orders");
+    const isCounterOrder = String(floorId || "").toLowerCase().includes("counter")
+        || String(floorId || "").toLowerCase().includes("takeaway")
+        || String(tableId || "").toLowerCase().includes("counter")
+        || String(tableId || "").toLowerCase().includes("takeaway")
+        || String(floorId || "").toUpperCase() === "N/A"
+        || String(tableId || "").toUpperCase() === "N/A";
+
+    const tableRef = !isCounterOrder && floorId && tableId && floorId.toUpperCase() !== "N/A" && tableId.toUpperCase() !== "N/A"
+        ? restaurantRef.collection("res_floors").doc(floorId).collection("floor_tables").doc(tableId)
+        : null;
+    const orderCollection = isCounterOrder
+        ? restaurantRef.collection("active_orders")
+        : (tableRef ? tableRef.collection("active_orders") : restaurantRef.collection("active_orders"));
     const orderRef = existingOrderDocId
         ? orderCollection.doc(String(existingOrderDocId))
         : orderCollection.doc();
@@ -42,7 +52,7 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
             await Promise.all([
                 transaction.get(userRef),
                 transaction.get(restaurantRef),
-                transaction.get(tableRef),
+                tableRef ? transaction.get(tableRef) : Promise.resolve(null),
                 transaction.get(orderRef),
                 staffRef ? transaction.get(staffRef) : Promise.resolve(null)
             ]);
@@ -58,8 +68,8 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
             && staffSnapshot.get("staffId") === userSnapshot.get("staffId")
             && staffSnapshot.get("status") === "Active"
             && String(staffSnapshot.get("role") || "").toLowerCase() === role
-            && ["waiter", "head waiter", "waiter_staff", "manager"].includes(role);
-        if (!restaurantSnapshot.exists || !tableSnapshot.exists
+            && ["waiter", "head waiter", "waiter_staff", "manager", "cashier", "billing"].includes(role);
+        if (!restaurantSnapshot.exists || (!isCounterOrder && (!tableSnapshot || !tableSnapshot.exists))
             || (!owner && !staffAllowed)
             || (existingOrderDocId && !existingSnapshot.exists)) {
             throw new HttpsError("permission-denied", "Order actor, table, or existing order is not authorized.");
@@ -128,7 +138,17 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
             return !previous || Number(item.quantity) > Number(previous.quantity || 0);
         });
 
-        const targetOrderStatus = hasNewItems ? "PENDING" : (oldItems.length ? String(existingSnapshot.get("orderStatus") || "PENDING") : "PENDING");
+        const initialOrderStatus = String(order.orderStatus || "").toUpperCase();
+        const initialPaymentMethod = String(order.paymentMethod || "").trim();
+        const isPaidAtSubmission = initialOrderStatus === "PAID" || initialOrderStatus === "COMPLETED" || initialPaymentMethod.length > 0;
+
+        const targetOrderStatus = isPaidAtSubmission
+            ? "PAID"
+            : (hasNewItems ? "PENDING" : (oldItems.length ? String(existingSnapshot.get("orderStatus") || "PENDING") : "PENDING"));
+        const targetPaymentMethod = isPaidAtSubmission
+            ? (initialPaymentMethod || "Cash")
+            : String(order.paymentMethod || (existingSnapshot.exists ? existingSnapshot.get("paymentMethod") : "") || "");
+
         const subtotal = prepared.reduce((total, item) => total + item.rowTotal, 0);
         const tax = calculateOrderTax(subtotal, restaurantSnapshot.data());
         const now = FieldValue.serverTimestamp();
@@ -138,7 +158,7 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
                 : String(requestedOrderId || orderRef.id),
             tableId,
             floorId,
-            tableName: String(order.tableName || tableSnapshot.get("tableName") || ""),
+            tableName: String(order.tableName || (tableSnapshot?.exists ? tableSnapshot.get("tableName") : "") || "Counter"),
             customerName: String(order.customerName || ""),
             customerMobile: String(order.customerMobile || ""),
             orderType: String(order.orderType || "DINE_IN"),
@@ -148,19 +168,55 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
             gst: tax.gst,
             grandTotal: tax.grandTotal,
             orderStatus: targetOrderStatus,
-            paymentMethod: "",
+            paymentMethod: targetPaymentMethod,
+            paidAt: isPaidAtSubmission ? now : (existingSnapshot.exists ? existingSnapshot.get("paidAt") || null : null),
             restaurantId,
             waiterId: request.auth.uid,
             orderSource: "WAITER",
-            orderedBy: String(actor.user.fullName || actor.user.staffName || ""),
+            orderedBy: String(actor.user?.fullName || actor.user?.staffName || actor.user?.name || ""),
             timestamp: existingSnapshot.exists ? existingSnapshot.get("timestamp") || now : now,
             orderDocPath: orderRef.path
         });
-        transaction.set(tableRef, {
-            status: "OCCUPIED",
-            currentBillAmount: `₹${Math.trunc(tax.grandTotal)}`,
-            customerName: String(order.customerName || "")
-        }, { merge: true });
+        if (isPaidAtSubmission && isCounterOrder) {
+            const date = new Date();
+            const billingDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+            const billingMonth = billingDate.slice(0, 7);
+            const completedRef = restaurantRef.collection("completed_orders").doc(orderRef.id);
+            transaction.set(completedRef, {
+                orderId: existingSnapshot.exists
+                    ? String(existingSnapshot.get("orderId") || orderRef.id)
+                    : String(requestedOrderId || orderRef.id),
+                tableId,
+                floorId,
+                tableName: String(order.tableName || "Counter"),
+                customerName: String(order.customerName || ""),
+                customerMobile: String(order.customerMobile || ""),
+                orderType: String(order.orderType || "TAKE_AWAY"),
+                items: prepared,
+                specialNotes: String(order.specialNotes || "").slice(0, 1000),
+                subtotal,
+                gst: tax.gst,
+                grandTotal: tax.grandTotal,
+                orderStatus: "PAID",
+                paymentMethod: targetPaymentMethod,
+                restaurantId,
+                waiterId: request.auth.uid,
+                orderSource: "WAITER",
+                orderedBy: String(actor.user?.fullName || actor.user?.staffName || actor.user?.name || ""),
+                timestamp: now,
+                paidAt: now,
+                billingDate,
+                billingMonth,
+                orderDocPath: completedRef.path
+            });
+        }
+        if (!isCounterOrder && tableRef && tableSnapshot?.exists) {
+            transaction.set(tableRef, {
+                status: "OCCUPIED",
+                currentBillAmount: `₹${Math.trunc(tax.grandTotal)}`,
+                customerName: String(order.customerName || "")
+            }, { merge: true });
+        }
     });
     return { success: true, orderDocPath: orderRef.path, orderDocId: orderRef.id };
 });
