@@ -26,16 +26,32 @@ class CashierSettleViewModel(
     private var discountAmount = 0.0
 
     fun setOrder(order: CashierBillingOrderModel) {
+        val current = _activeBillingOrder.value
+        if (current != null && (current.orderId == order.orderId || (current.docPath.isNotEmpty() && current.docPath == order.docPath))) {
+            if (current.items.isNotEmpty()) {
+                Log.d("CashierSettleVM", "setOrder: Retaining active order (${current.orderId}) with ${current.items.size} items")
+                return
+            }
+        }
+
+        val cached = CashierBillingRepository.getCachedOrder(order.docPath, order.orderId)
+        if (cached != null && cached.items.isNotEmpty()) {
+            Log.d("CashierSettleVM", "setOrder: Using repository cached order (${cached.orderId}) with ${cached.items.size} items")
+            _activeBillingOrder.value = cached
+            return
+        }
+
+        Log.d("CashierSettleVM", "setOrder: Setting initial order shell (${order.orderId}), items count=${order.items.size}")
         _activeBillingOrder.value = order
-        // If items are missing, load full details automatically
-        if (order.items.isEmpty() && order.docPath.isNotEmpty()) {
-            loadFullOrderDetails(order.docPath)
+        
+        if (order.items.isEmpty() && (order.docPath.isNotEmpty() || order.orderId.isNotEmpty())) {
+            loadFullOrderDetails(order.docPath, order.orderId)
         }
     }
 
-    private fun loadFullOrderDetails(docPath: String) {
+    private fun loadFullOrderDetails(docPath: String, orderId: String = "") {
         viewModelScope.launch {
-            repository.fetchOrderDetails(docPath).collect { resource ->
+            repository.fetchOrderDetails(docPath, orderId).collect { resource ->
                 if (resource is ResourceUiState.Success) {
                     _activeBillingOrder.value = resource.data
                 }
@@ -71,22 +87,27 @@ class CashierSettleViewModel(
     fun settleAndCompleteOrder(managerId: String) {
         val order = _activeBillingOrder.value ?: return
         viewModelScope.launch {
-            repository.settleOrder(order, selectedPaymentMode, discountAmount).collect { status ->
-                _settleState.value = status
-                
-                if (status is ResourceUiState.Success) {
-                    try {
-                        val completedDocPath = (status as? ResourceUiState.Success)?.data
-                            ?: throw IllegalStateException("Settlement did not return its completed-order path")
-                        // Notify Manager (Revenue), Waiter (Table Free), and Billing (Log)
-                        AppNotificationHelper.notifyPaymentSuccess(
-                            managerId = managerId,
-                            orderDocPath = completedDocPath
-                        )
-                    } catch (e: Exception) {
-                        Log.e("CashierSettleVM", "Error sending notifications post payment", e)
+            try {
+                repository.settleOrder(order, selectedPaymentMode, discountAmount).collect { status ->
+                    _settleState.value = status
+                    
+                    if (status is ResourceUiState.Success) {
+                        try {
+                            val completedDocPath = (status as? ResourceUiState.Success)?.data
+                                ?: throw IllegalStateException("Settlement did not return its completed-order path")
+                            // Notify Manager (Revenue), Waiter (Table Free), and Billing (Log)
+                            AppNotificationHelper.notifyPaymentSuccess(
+                                managerId = managerId,
+                                orderDocPath = completedDocPath
+                            )
+                        } catch (e: Exception) {
+                            Log.e("CashierSettleVM", "Error sending notifications post payment", e)
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                Log.e("CashierSettleVM", "settleAndCompleteOrder failed", e)
+                _settleState.value = ResourceUiState.Error(e.message ?: "Settlement failed")
             }
         }
     }
@@ -94,8 +115,13 @@ class CashierSettleViewModel(
     fun confirmPickup() {
         val order = _activeBillingOrder.value ?: return
         viewModelScope.launch {
-            repository.confirmTakeawayPickup(order).collect {
-                _settleState.value = it
+            try {
+                repository.confirmTakeawayPickup(order).collect {
+                    _settleState.value = it
+                }
+            } catch (e: Exception) {
+                Log.e("CashierSettleVM", "confirmPickup failed", e)
+                _settleState.value = ResourceUiState.Error(e.message ?: "Failed to confirm pickup")
             }
         }
     }

@@ -18,6 +18,7 @@ import com.restroone.app.login.viewmodel.ChangePasswordState
 import com.restroone.app.login.viewmodel.ChangePasswordViewModel
 import com.restroone.app.login.viewmodel.ChangePasswordViewModelFactory
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -206,7 +207,7 @@ class ChangePasswordFragment : Fragment() {
             }
             val staffDocId = arguments?.getString(AppConstants.KEY_STAFF_DOC_ID) ?: sessionManager.getStaffDocId()
             val role = if (isForgotPassword) {
-                AppConstants.ROLE_OWNER_SINGLE
+                AppRoleConstants.ROLE_OWNER_SINGLE
             } else {
                 arguments?.getString(AppConstants.FIELD_ROLE) ?: sessionManager.getRole()
             }

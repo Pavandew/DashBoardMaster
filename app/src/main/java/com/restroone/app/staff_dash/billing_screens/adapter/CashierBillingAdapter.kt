@@ -37,7 +37,8 @@ class CashierBillingAdapter(
         ) {
             val context = itemView.context
             binding.tvTableNumber.text = item.tableName
-            binding.tvOrderId.text = "• ${item.orderId}"
+            val displayOrderId = if (item.orderId.startsWith("#")) item.orderId else "#${item.orderId}"
+            binding.tvOrderId.text = "• $displayOrderId"
             binding.tvGrandTotal.text = "₹${String.format("%.2f", item.grandTotal)}"
             
             val status = item.orderStatus.uppercase()

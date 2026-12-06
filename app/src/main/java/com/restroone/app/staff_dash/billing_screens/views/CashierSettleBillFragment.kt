@@ -304,7 +304,12 @@ class CashierSettleBillFragment : Fragment() {
                                     showPaidInfo(order)
                                 }
                                 "PAID" -> {
-                                    val isCounterOrder = order.orderType == "TAKE_AWAY" || order.orderType == "DELIVERY"
+                                    val isCounterOrder = order.orderType.equals("TAKE_AWAY", ignoreCase = true) 
+                                        || order.orderType.equals("DELIVERY", ignoreCase = true)
+                                        || order.orderType.equals("TAKEAWAY", ignoreCase = true)
+                                        || order.orderType.equals("COUNTER", ignoreCase = true)
+                                        || order.tableName.contains("TAKE", ignoreCase = true)
+                                        || order.tableName.contains("Counter", ignoreCase = true)
                                     mBinding.btnPrintProvisionalBill.isVisible = false
                                     mBinding.btnHandOver.isVisible = isCounterOrder
                                     mBinding.btnSettleAndPrint.text = getString(R.string.reprint_bill)

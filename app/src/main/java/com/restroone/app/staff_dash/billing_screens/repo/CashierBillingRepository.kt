@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.tasks.await
+import java.util.concurrent.ConcurrentHashMap
 
 class CashierBillingRepository(
     private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
@@ -24,6 +25,20 @@ class CashierBillingRepository(
     private val functions = FirebaseFunctions.getInstance()
     companion object {
         private const val TAG = "CashierBillingRepo"
+        private val orderCache = ConcurrentHashMap<String, CashierBillingOrderModel>()
+
+        fun getCachedOrder(docPath: String = "", orderId: String = ""): CashierBillingOrderModel? {
+            if (docPath.isNotEmpty() && orderCache.containsKey(docPath)) {
+                val model = orderCache[docPath]
+                if (model != null && model.items.isNotEmpty()) return model
+            }
+            if (orderId.isNotEmpty()) {
+                val cleanId = orderId.removePrefix("#")
+                val model = orderCache[cleanId] ?: orderCache[orderId] ?: orderCache["#$cleanId"]
+                if (model != null && model.items.isNotEmpty()) return model
+            }
+            return null
+        }
     }
 
     /**
@@ -167,7 +182,7 @@ class CashierBillingRepository(
                 "${item.quantity}x $name"
             }
 
-            CashierBillingOrderModel(
+            val model = CashierBillingOrderModel(
                 orderId = orderId,
                 tableId = tableId,
                 tableName = finalDisplayName,
@@ -190,6 +205,17 @@ class CashierBillingRepository(
                 cashierName = cashierName,
                 docPath = doc.reference.path
             )
+
+            if (model.items.isNotEmpty()) {
+                if (model.docPath.isNotEmpty()) orderCache[model.docPath] = model
+                if (model.orderId.isNotEmpty()) {
+                    val cleanId = model.orderId.removePrefix("#")
+                    orderCache[cleanId] = model
+                    orderCache[model.orderId] = model
+                    orderCache["#$cleanId"] = model
+                }
+            }
+            model
         } catch (e: Exception) {
             Log.e(TAG, "Error parsing order document: ${doc.id}", e)
             CashierBillingOrderModel(
@@ -203,22 +229,43 @@ class CashierBillingRepository(
 
 
     /**
-     * Fetches a single order's full details using its Firestore document path.
+     * Fetches a single order's full details using its Firestore document path or orderId.
      */
-    fun fetchOrderDetails(docPath: String): Flow<ResourceUiState<CashierBillingOrderModel>> = flow {
-        Log.d(TAG, "fetchOrderDetails: Fetching details from path: '$docPath'")
-        emit(ResourceUiState.Loading)
+    fun fetchOrderDetails(docPath: String, orderId: String = ""): Flow<ResourceUiState<CashierBillingOrderModel>> = flow {
+        Log.d(TAG, "fetchOrderDetails: Fetching details for docPath: '$docPath', orderId: '$orderId'")
+        
+        val cached = getCachedOrder(docPath, orderId)
+        if (cached != null && cached.items.isNotEmpty()) {
+            Log.d(TAG, "fetchOrderDetails: Found cached order for '$docPath' / '$orderId' with ${cached.items.size} items")
+            emit(ResourceUiState.Success(cached))
+        } else {
+            emit(ResourceUiState.Loading)
+        }
+
+        if (docPath.isEmpty() && orderId.isEmpty()) {
+            if (cached == null) emit(ResourceUiState.Error("Order path invalid"))
+            return@flow
+        }
+
         try {
-            var doc = firestore.document(docPath).get().await()
-            if (!doc.exists()) {
-                // If deleted from active_orders, check completed_orders
+            var doc: com.google.firebase.firestore.DocumentSnapshot? = null
+            if (docPath.isNotEmpty()) {
+                try {
+                    doc = firestore.document(docPath).get().await()
+                } catch (e: Exception) {
+                    Log.w(TAG, "Could not fetch document at docPath: $docPath", e)
+                }
+            }
+
+            if (doc == null || !doc.exists()) {
+                // If deleted from active_orders or path is invalid, check completed_orders
                 val pathSegments = docPath.split("/")
                 val managerId = if (pathSegments.size >= 2) pathSegments[1] else ""
-                val orderId = docPath.substringAfterLast("/")
-                if (managerId.isNotEmpty()) {
+                val cleanOrderId = if (orderId.isNotEmpty()) orderId.removePrefix("#") else docPath.substringAfterLast("/")
+                if (managerId.isNotEmpty() && cleanOrderId.isNotEmpty()) {
                     val completedRef = RestaurantPathHelper.getOutletDocRef(managerId)
                         .collection(AppConstants.COLLECTION_COMPLETED_ORDERS)
-                        .document(orderId)
+                        .document(cleanOrderId)
                     val completedDoc = completedRef.get().await()
                     if (completedDoc.exists()) {
                         doc = completedDoc
@@ -226,14 +273,17 @@ class CashierBillingRepository(
                 }
             }
 
-            if (doc.exists()) {
+            if (doc != null && doc.exists()) {
                 val model = parseOrderDocument(doc)
                 emit(ResourceUiState.Success(model))
-            } else {
+            } else if (cached == null) {
                 emit(ResourceUiState.Error("Order not found"))
             }
         } catch (e: Exception) {
-            emit(ResourceUiState.Error(e.message ?: "Fetch failed"))
+            Log.e(TAG, "fetchOrderDetails error: ${e.message}", e)
+            if (cached == null) {
+                emit(ResourceUiState.Error(e.message ?: "Fetch failed"))
+            }
         }
     }
 
@@ -309,7 +359,7 @@ class CashierBillingRepository(
         } catch (e: Exception) {
             Log.e(TAG, "Failed to complete takeaway order ${order.orderId}", e)
             trySend(ResourceUiState.Error(e.message ?: "Update failed"))
-            close(e)
+            close()
         }
         awaitClose { }
     }
