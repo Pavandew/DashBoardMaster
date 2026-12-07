@@ -287,6 +287,8 @@
     <string name="privacy_encryption_desc">All sensitive communication between the RestroOne app and Firebase Cloud servers is encrypted using industry-standard TLS protocols.</string>
     <string name="privacy_no_share_title">Zero Third-Party Data Sharing</string>
     <string name="privacy_no_share_desc">We never trade, sell, or disclose your customer details, staff records, or sales earnings to external advertisers.</string>
+    <string name="read_full_terms_web">Read Full Terms &amp; Conditions on Website</string>
+    <string name="read_full_privacy_web">Read Full Privacy Policy on Website</string>
 
     <!-- Subscription Expiry & Reminder Banner Strings -->
     <string name="sub_reminder_warning_title">⏳ Subscription Expiring Soon (%1$d Days Left)</string>

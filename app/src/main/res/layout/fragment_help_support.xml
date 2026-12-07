@@ -248,6 +248,19 @@
                             android:nestedScrollingEnabled="false"
                             tools:listitem="@layout/item_terms_clause" />
 
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnReadFullTermsConditions"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:layout_marginHorizontal="20dp"
+                            android:layout_marginBottom="16dp"
+                            android:text="@string/read_full_terms_web"
+                            android:textColor="@color/mid_app_color"
+                            app:strokeColor="@color/mid_app_color"
+                            app:strokeWidth="1dp" />
+
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -442,7 +455,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="50dp"
                             android:layout_marginTop="20dp"
-                            android:text="Read Full Privacy Policy on Website"
+                            android:text="@string/read_full_privacy_web"
                             android:textAllCaps="false"
                             android:textColor="@color/mid_app_color"
                             android:textSize="14sp"

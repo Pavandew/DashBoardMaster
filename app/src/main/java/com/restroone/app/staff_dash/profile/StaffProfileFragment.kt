@@ -79,7 +79,16 @@ class StaffProfileFragment : Fragment() {
         }
 
         binding.btnStaffLegalDocs.setOnClickListener {
-            com.restroone.app.utils.LegalNavigationUtils.openPrivacyPolicy(requireContext())
+            val options = arrayOf("Terms & Conditions", "Privacy Policy")
+            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Legal Documents")
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> com.restroone.app.utils.LegalNavigationUtils.openTermsAndConditions(requireContext())
+                        1 -> com.restroone.app.utils.LegalNavigationUtils.openPrivacyPolicy(requireContext())
+                    }
+                }
+                .show()
         }
 
         binding.btnStaffAccountDeletion.setOnClickListener {

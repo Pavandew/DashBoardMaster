@@ -80,6 +80,10 @@ class HelpSupportFragment : Fragment() {
             }
         }
 
+        binding.btnReadFullTermsConditions.setOnClickListener {
+            com.restroone.app.utils.LegalNavigationUtils.openTermsAndConditions(requireContext())
+        }
+
         binding.btnReadFullPrivacyPolicy.setOnClickListener {
             com.restroone.app.utils.LegalNavigationUtils.openPrivacyPolicy(requireContext())
         }
