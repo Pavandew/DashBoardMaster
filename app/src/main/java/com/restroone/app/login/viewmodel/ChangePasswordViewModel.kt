@@ -12,6 +12,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
+import com.restroone.app.utils.AppRoleConstants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -50,9 +51,7 @@ class ChangePasswordViewModel(private val repository: ChangePasswordRepository) 
         _uiState.value = ChangePasswordState.Loading
 
         viewModelScope.launch {
-            val isOwnerOrManager = role == AppConstants.ROLE_MANAGER || 
-                role == AppConstants.ROLE_OWNER_SINGLE || 
-                role == AppConstants.ROLE_OWNER_MULTI
+            val isOwnerOrManager = AppRoleConstants.isManagerRole(role)
 
             val result = if (isOwnerOrManager) {
                 repository.verifyOwnerCurrentPassword(uid, currentPassword)
@@ -164,9 +163,7 @@ class ChangePasswordViewModel(private val repository: ChangePasswordRepository) 
         viewModelScope.launch {
             val result = if (isForgotPassword) {
                 repository.resetPassword(newPassword)
-            } else if (role == AppConstants.ROLE_MANAGER ||
-                role == AppConstants.ROLE_OWNER_SINGLE ||
-                role == AppConstants.ROLE_OWNER_MULTI) {
+            } else if (AppRoleConstants.isManagerRole(role)) {
                 repository.updateOwnerPassword(uid, newPassword)
             } else {
                 if (staffDocId.isNullOrEmpty()) {

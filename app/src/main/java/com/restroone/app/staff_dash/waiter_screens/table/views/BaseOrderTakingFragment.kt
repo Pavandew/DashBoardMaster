@@ -127,6 +127,7 @@ abstract class BaseOrderTakingFragment : Fragment() {
         }
         val tableName = arguments?.getString("tableName") ?: "N/A"
         binding.orderTakingToolbar.tvToolbarTitle.text = "Order - $tableName"
+        binding.searchBar.etSearchOrder.hint = "Search food items, dishes..."
     }
 
     private fun setupRecyclerLayouts() {
@@ -151,13 +152,21 @@ abstract class BaseOrderTakingFragment : Fragment() {
 
         // Setup Main Food Menu List
         foodAdapter = FoodMenuAdapter(
-            onQuantityIncreased = { 
-                sessionViewModel.updateItemQuantity(it.id, true)
-                menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
+            onQuantityIncreased = { item ->
+                if (item.hasVariants) {
+                    showCustomizationOverlay(item)
+                } else {
+                    sessionViewModel.updateItemQuantity(item.id, true)
+                    menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
+                }
             },
-            onQuantityDecreased = { 
-                sessionViewModel.updateItemQuantity(it.id, false)
-                menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
+            onQuantityDecreased = { item ->
+                if (item.hasVariants) {
+                    showCustomizationOverlay(item)
+                } else {
+                    sessionViewModel.updateItemQuantity(item.id, false)
+                    menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
+                }
             },
             onItemClick = { showCustomizationOverlay(it) }
         )

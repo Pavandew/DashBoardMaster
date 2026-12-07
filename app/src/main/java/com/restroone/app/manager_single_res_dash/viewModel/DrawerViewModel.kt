@@ -11,6 +11,8 @@ import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.SessionManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.restroone.app.notifications.alert.StaffNotificationPolicy
+import com.restroone.app.utils.AppRoleConstants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,8 +44,8 @@ class DrawerViewModel(application: Application) : AndroidViewModel(application) 
                 val fullName = sessionManager.getUserName() ?: "User"
                 val rawRole = sessionManager.getRole()
                 val displayRole = when (rawRole) {
-                    AppConstants.ROLE_OWNER_SINGLE -> "Owner"
-                    AppConstants.ROLE_MANAGER -> "Manager"
+                        AppRoleConstants.ROLE_OWNER_SINGLE -> "Owner"
+                    AppRoleConstants.ROLE_MANAGER -> "Manager"
                     else -> rawRole.replace("_", " ").lowercase().replaceFirstChar { it.uppercase() }
                 }
 
@@ -75,7 +77,7 @@ class DrawerViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun startUnreadCountListener() {
         val managerId = sessionManager.getRestaurantId()
-        val userRole = sessionManager.getRole().lowercase().trim()
+        val userRole = sessionManager.getRole()
         val staffId = sessionManager.getStaffDocId()
 
         if (managerId.isEmpty()) {
@@ -83,15 +85,8 @@ class DrawerViewModel(application: Application) : AndroidViewModel(application) 
             return
         }
 
-        val isManager = userRole == "manager" || userRole == "owner_single" || userRole == "owner_multi"
-        val roleTargets = when (userRole) {
-            "waiter", "head waiter", "waiter_staff" ->
-                listOf("all", "waiter", "head waiter", "waiter_staff")
-            "chef", "master chef", "kitchen", "chef_staff" ->
-                listOf("all", "chef", "master chef", "kitchen", "chef_staff")
-            "cashier", "billing" -> listOf("all", "cashier", "billing")
-            else -> listOf("all", userRole)
-        }
+        val isManager = AppRoleConstants.isManagerRole(userRole)
+        val roleTargets = StaffNotificationPolicy.getAllowedTargetRoles(userRole)
         val targets = if (isManager) listOf("all", "manager") else roleTargets.distinct()
 
         unreadListeners.forEach { it.remove() }

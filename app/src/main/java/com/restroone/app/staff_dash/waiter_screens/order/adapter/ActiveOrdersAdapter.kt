@@ -35,7 +35,8 @@ class ActiveOrdersAdapter(
         val context = binding.root.context
 
         binding.tvOrderTableName.text = order.tableName
-        binding.tvOrderTicketId.text = order.orderId
+        val displayOrderId = if (order.orderId.startsWith("#")) order.orderId else "#${order.orderId}"
+        binding.tvOrderTicketId.text = displayOrderId
         binding.tvOrderTotalItems.text = "${order.totalItems} Items"
         binding.tvOrderTimestamp.text = order.orderTime
 
