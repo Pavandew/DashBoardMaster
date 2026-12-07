@@ -24,3 +24,6 @@ sshkey*
 *.keystore
 id_rsa*
 id_ed25519*
+
+# IDE AI Assistant artifacts
+.artifacts/
