@@ -121,19 +121,41 @@ class OrderDetailExpansionFragment : Fragment() {
         }
     }
 
+    private fun setActionButtonsEnabled(enabled: Boolean) {
+        _binding?.let { b ->
+            b.btnMarkAsServed.isEnabled = enabled
+            b.btnAddMoreItems.isEnabled = enabled
+            b.btnGenerateBill.isEnabled = enabled
+            b.orderDetailToolbar.toolbarImgNotification.isEnabled = enabled
+            b.orderDetailToolbar.toolbarImgMenu.isEnabled = enabled
+
+            val alphaVal = if (enabled) 1.0f else 0.5f
+            b.btnMarkAsServed.alpha = alphaVal
+            b.btnAddMoreItems.alpha = alphaVal
+            b.btnGenerateBill.alpha = alphaVal
+            b.orderDetailToolbar.toolbarImgNotification.alpha = alphaVal
+        }
+    }
+
     private fun observeSpecState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
 
-
-
-                    if (state.isLoading && state.items.isEmpty()) {
-                        Log.d(TAG, "📱 [FRAGMENT] UI State -> Loading items...")
-                        binding.pbOrderDetailLoading.visibility = View.VISIBLE
-                        binding.nsvContentContainer.visibility = View.INVISIBLE
-                        binding.layoutActionButtons.visibility = View.INVISIBLE
+                    if (state.isLoading) {
+                        setActionButtonsEnabled(false)
+                        if (state.items.isEmpty()) {
+                            Log.d(TAG, "📱 [FRAGMENT] UI State -> Loading items...")
+                            binding.pbOrderDetailLoading.visibility = View.VISIBLE
+                            binding.nsvContentContainer.visibility = View.INVISIBLE
+                            binding.layoutActionButtons.visibility = View.INVISIBLE
+                        } else {
+                            binding.pbOrderDetailLoading.visibility = View.VISIBLE
+                            binding.nsvContentContainer.visibility = View.VISIBLE
+                            binding.layoutActionButtons.visibility = View.VISIBLE
+                        }
                     } else {
+                        setActionButtonsEnabled(true)
                         Log.i(TAG, "📱 [FRAGMENT] UI State -> Rendered! Displaying ${state.items.size} dish items for Table '${state.tableName}'")
 
                         binding.pbOrderDetailLoading.visibility = View.GONE
@@ -141,7 +163,8 @@ class OrderDetailExpansionFragment : Fragment() {
                         binding.layoutActionButtons.visibility = View.VISIBLE
 
                         binding.tvExpandedTableId.text = state.tableName
-                        binding.tvExpandedOrderId.text = state.orderId
+                        val displayOrderId = if (state.orderId.startsWith("#")) state.orderId else "#${state.orderId}"
+                        binding.tvExpandedOrderId.text = displayOrderId
                         binding.tvExpandedTimestamp.text = state.timeStamp
 
                         if (state.customerName.isNotBlank() && !state.customerName.equals("N/A", true)) {
@@ -151,8 +174,8 @@ class OrderDetailExpansionFragment : Fragment() {
                             binding.layoutCustomerRow.visibility = View.GONE
                         }
 
-                        // Status Tag Configuration - Using centralized utility
-                        StatusUIUtils.applyStatusUI(requireContext(), binding.tvExpandedStatusTag, state.status, state.tableName)
+                        // Status Tag Configuration - Using centralized utility with Header Card
+                        StatusUIUtils.applyStatusUI(requireContext(), binding.tvExpandedStatusTag, state.status, state.tableName, binding.cardHeaderContainer)
 
                         // Update adapter with current order status to ensure items reflect served/ready states
                         rowAdapter.updateOrderStatus(state.status, state.tableName)
@@ -204,8 +227,8 @@ class OrderDetailExpansionFragment : Fragment() {
                         binding.btnMarkAsServed.setOnClickListener {
                             val managerId = SessionManager(requireContext()).getRestaurantId()
                             
-                            // 1. Button feedback state: Change text and disable to acknowledge tap
-                            binding.btnMarkAsServed.isEnabled = false
+                            // Lock all action buttons simultaneously to prevent double-taps
+                            setActionButtonsEnabled(false)
                             binding.btnMarkAsServed.text = if (isCounter) "Handing Over..." else getString(R.string.marking_as_served)
                             viewLifecycleOwner.lifecycleScope.launch {
                                 delay(350) // Smooth micro-delay for clear visual acknowledgment
@@ -215,7 +238,7 @@ class OrderDetailExpansionFragment : Fragment() {
                                     tableId = state.tableId,
                                     orderDocId = state.documentId
                                 ) {
-                                    binding.btnMarkAsServed.isEnabled = true
+                                    setActionButtonsEnabled(true)
                                     binding.btnMarkAsServed.text = if (isCounter) "Confirm Handover" else getString(R.string.mark_as_served)
                                     val feedbackMsg = if (isCounter) "Order Handed Over!" else "Order marked as Served!"
                                     Toast.makeText(context, feedbackMsg, Toast.LENGTH_SHORT).show()
@@ -225,6 +248,7 @@ class OrderDetailExpansionFragment : Fragment() {
 
                         // Add More Items Action
                         binding.btnAddMoreItems.setOnClickListener {
+                            setActionButtonsEnabled(false)
                             Log.d(TAG, "📱 [FRAGMENT] 'Add Items' clicked. Navigating to WaiterOrderTakingFragment for Table: ${state.tableName}")
                             
                             val bundle = Bundle().apply {
@@ -251,6 +275,7 @@ class OrderDetailExpansionFragment : Fragment() {
 
                         // Generate Bill Action
                         binding.btnGenerateBill.setOnClickListener {
+                            setActionButtonsEnabled(false)
                             val managerId = SessionManager(requireContext()).getRestaurantId()
                             Log.d(TAG, "📱 [FRAGMENT] 'Generate Bill' clicked for DocId: '${state.documentId}'")
 
@@ -260,16 +285,13 @@ class OrderDetailExpansionFragment : Fragment() {
                                 tableId = state.tableId,
                                 orderDocId = state.documentId
                             ) {
+                                setActionButtonsEnabled(true)
                                 Toast.makeText(context, "Order sent to Billing!", Toast.LENGTH_SHORT).show()
                                 parentFragmentManager.popBackStack()
                             }
                         }
 
                         // Top Right Cancel Order Toolbar Icon
-                        // Real-world POS Cancellation Rules:
-                        // 1. PAID, BILLING, and SERVED orders CANNOT be cancelled or deleted (Hidden for everyone).
-                        // 2. PENDING orders can be cancelled by Waiters, Managers, and Owners (before cooking starts).
-                        // 3. PREPARING and READY orders can ONLY be cancelled by Managers/Owners with PIN verification.
                         val sessionRole = SessionManager(requireContext()).getRole()
                         val isManagerOrOwner = com.restroone.app.utils.AppRoleConstants.isManagerRole(sessionRole)
 
@@ -287,6 +309,7 @@ class OrderDetailExpansionFragment : Fragment() {
                         if (canCancelOrder) {
                             binding.orderDetailToolbar.toolbarImgNotification.visibility = View.VISIBLE
                             binding.orderDetailToolbar.toolbarImgNotification.setOnClickListener {
+                                setActionButtonsEnabled(false)
                                 Log.d(TAG, "📱 [FRAGMENT] Toolbar 'Cancel Order' icon clicked for OrderId: '${state.orderId}'")
                                 showManagerPinVerificationDialog(state)
                             }
@@ -298,6 +321,7 @@ class OrderDetailExpansionFragment : Fragment() {
 
                     state.errorMessage?.let { error ->
                         Log.e(TAG, "📱 [FRAGMENT] Error displayed to user: $error")
+                        setActionButtonsEnabled(true)
                         binding.pbOrderDetailLoading.visibility = View.GONE
                         Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
                     }
@@ -312,6 +336,9 @@ class OrderDetailExpansionFragment : Fragment() {
             title = "Manager PIN Required",
             subtitle = "Enter 4-digit Manager PIN to cancel Order ${state.orderId} (${state.tableName})",
             confirmButtonText = "Verify & Cancel",
+            onDismissed = {
+                setActionButtonsEnabled(true)
+            },
             onVerified = { reason ->
                 val managerId = SessionManager(requireContext()).getUid() ?: ""
                 Toast.makeText(requireContext(), "Cancelling order...", Toast.LENGTH_SHORT).show()

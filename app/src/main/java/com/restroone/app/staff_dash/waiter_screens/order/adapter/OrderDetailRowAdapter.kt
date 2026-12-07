@@ -61,14 +61,16 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
         }
 
         // Apply Item Status UI using centralized utility
-        val isNewAddition = item.quantity > item.orderedQuantity
-        val delta = maxOf(0, item.quantity - item.orderedQuantity)
+        val isPaidOrder = currentOrderStatus == ActiveOrderStatus.PAID
+        val isNewAddition = if (isPaidOrder) false else (item.quantity > item.orderedQuantity)
+        val delta = if (isPaidOrder) 0 else maxOf(0, item.quantity - item.orderedQuantity)
         val isCounter = tableName.contains("Counter", ignoreCase = true) ||
                 tableName.contains("Takeaway", ignoreCase = true) ||
                 tableName.contains("Express", ignoreCase = true)
 
-        // If the whole order is SERVED or READY and there are no new additions, override item status display
+        // If the whole order is PAID, SERVED or READY, override item status display
         val effectiveStatus = when {
+            isPaidOrder -> "PAID"
             currentOrderStatus == ActiveOrderStatus.SERVED && !isNewAddition -> "SERVED"
             currentOrderStatus == ActiveOrderStatus.READY && !isNewAddition -> "READY"
             else -> item.status
@@ -76,6 +78,12 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
 
         // Visual distinction for the waiter:
         when {
+            effectiveStatus.equals("PAID", true) || effectiveStatus.equals("COMPLETED", true) -> {
+                // Fully Paid Order Items - Green Accent Bar
+                binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
+                binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.dark_green))
+                binding.cardItemRoot.alpha = 1.0f
+            }
             isNewAddition || delta > 0 -> {
                 // Newly added items pending in kitchen
                 binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))

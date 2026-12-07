@@ -121,14 +121,15 @@ class OrderDetailRepository(private val context: android.content.Context? = null
                     }
 
                     // Map status string to enum
-                    val statusStr = document.getString(AppConstants.FIELD_ORDER_STATUS) ?: orderModel.orderStatus
-                    val status = when (statusStr.uppercase().trim()) {
-                        AppConstants.STATUS_PENDING -> ActiveOrderStatus.PENDING
-                        AppConstants.STATUS_PREPARING -> ActiveOrderStatus.PREPARING
-                        AppConstants.STATUS_READY -> ActiveOrderStatus.READY
-                        AppConstants.STATUS_SERVED -> ActiveOrderStatus.SERVED
-                        AppConstants.STATUS_BILLING -> ActiveOrderStatus.BILLING
-                        AppConstants.STATUS_PAID -> ActiveOrderStatus.PAID
+                    val isCompletedDoc = document.reference.path.contains(AppConstants.COLLECTION_COMPLETED_ORDERS)
+                    val rawStatus = (document.getString(AppConstants.FIELD_ORDER_STATUS) ?: orderModel.orderStatus).uppercase().trim()
+                    val status = when {
+                        isCompletedDoc || rawStatus == AppConstants.STATUS_PAID || rawStatus == AppConstants.STATUS_COMPLETED || rawStatus == "SUCCESS" -> ActiveOrderStatus.PAID
+                        rawStatus == AppConstants.STATUS_PENDING || rawStatus == "NEW" -> ActiveOrderStatus.PENDING
+                        rawStatus == AppConstants.STATUS_PREPARING -> ActiveOrderStatus.PREPARING
+                        rawStatus == AppConstants.STATUS_READY -> ActiveOrderStatus.READY
+                        rawStatus == AppConstants.STATUS_SERVED -> ActiveOrderStatus.SERVED
+                        rawStatus == AppConstants.STATUS_BILLING -> ActiveOrderStatus.BILLING
                         else -> ActiveOrderStatus.PENDING
                     }
 
@@ -138,7 +139,8 @@ class OrderDetailRepository(private val context: android.content.Context? = null
                         "Just Now"
                     }
 
-                    val customDisplayOrderId = document.getString(AppConstants.FIELD_ORDER_ID) ?: document.id
+                    val rawOrderId = document.getString(AppConstants.FIELD_ORDER_ID) ?: document.id
+                    val customDisplayOrderId = if (rawOrderId.startsWith("#")) rawOrderId else "#$rawOrderId"
 
                     // Financial Totals (Excluding Rejected items)
                     val activeItems = orderModel.items.filter { !it.itemStatus.equals(AppConstants.STATUS_REJECTED, ignoreCase = true) }
