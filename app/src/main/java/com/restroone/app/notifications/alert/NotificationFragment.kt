@@ -248,12 +248,14 @@ class NotificationFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
-                    if (state.isLoading) {
-                        Log.d(TAG, "Loading notifications state started")
+                    val hasItems = state.notifications.isNotEmpty()
+
+                    if (state.isLoading && !hasItems) {
+                        Log.d(TAG, "Loading notifications state started (initial load)")
                         binding.pbAlertsLoadingIndicator.visibility = View.VISIBLE
                         binding.rvAlertsFeedContainer.visibility = View.GONE
                     } else {
-                        Log.d(TAG, "Loading notifications state finished with ${state.notifications.size} items")
+                        Log.d(TAG, "Displaying notifications: count=${state.notifications.size}")
                         binding.pbAlertsLoadingIndicator.visibility = View.GONE
                         binding.rvAlertsFeedContainer.visibility = View.VISIBLE
                         notificationAdapter.submitList(state.notifications)

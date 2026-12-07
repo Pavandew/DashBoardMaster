@@ -7,6 +7,10 @@ import com.restroone.app.utils.RestaurantPathHelper
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -87,7 +91,7 @@ class NotificationRepository {
     /**
      * Updates the status and read state of a specific notification.
      */
-    suspend fun updateNotificationStatus(managerId: String, alertId: String, status: RequestStatus) {
+    suspend fun updateNotificationStatus(managerId: String, alertId: String, status: RequestStatus) = withContext(Dispatchers.IO + NonCancellable) {
        Log.d(TAG, "Updating notification status: managerId=$managerId alertId=$alertId status=${status.name}")
        try {
            functions.getHttpsCallable("updateStaffNotificationStatus").call(
@@ -99,6 +103,7 @@ class NotificationRepository {
            ).await()
            Log.d(TAG, "Notification status updated successfully: alertId=$alertId")
        } catch (e: Exception) {
+           if (e is CancellationException) throw e
            Log.e(TAG, "Failed to update notification status: alertId=$alertId", e)
            throw e
        }
@@ -107,7 +112,7 @@ class NotificationRepository {
     /**
      * Marks a notification as read without changing its status.
      */
-    suspend fun markAsRead(managerId: String, alertId: String) {
+    suspend fun markAsRead(managerId: String, alertId: String) = withContext(Dispatchers.IO + NonCancellable) {
        Log.d(TAG, "Marking notification as read: managerId=$managerId alertId=$alertId")
        try {
            RestaurantPathHelper.getOutletDocRef(managerId)
@@ -117,6 +122,7 @@ class NotificationRepository {
                .await()
            Log.d(TAG, "Notification marked as read: alertId=$alertId")
        } catch (e: Exception) {
+           if (e is CancellationException) throw e
            Log.e(TAG, "Failed to mark notification as read: alertId=$alertId", e)
            throw e
        }
@@ -125,7 +131,7 @@ class NotificationRepository {
     /**
      * Deletes a single notification document from Firestore.
      */
-    suspend fun deleteNotification(managerId: String, alertId: String) {
+    suspend fun deleteNotification(managerId: String, alertId: String) = withContext(Dispatchers.IO + NonCancellable) {
         Log.d(TAG, "Deleting notification document: managerId=$managerId alertId=$alertId")
         try {
             RestaurantPathHelper.getOutletDocRef(managerId)
@@ -135,6 +141,7 @@ class NotificationRepository {
                 .await()
             Log.d(TAG, "Notification document deleted successfully: alertId=$alertId")
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Failed to delete notification document: alertId=$alertId", e)
             throw e
         }
@@ -143,8 +150,8 @@ class NotificationRepository {
     /**
      * Batch deletes multiple notification documents from Firestore.
      */
-    suspend fun deleteMultipleNotifications(managerId: String, alertIds: List<String>) {
-        if (alertIds.isEmpty()) return
+    suspend fun deleteMultipleNotifications(managerId: String, alertIds: List<String>) = withContext(Dispatchers.IO + NonCancellable) {
+        if (alertIds.isEmpty()) return@withContext
         Log.d(TAG, "Batch deleting ${alertIds.size} notifications for managerId=$managerId")
         try {
             val colRef = RestaurantPathHelper.getOutletDocRef(managerId)
@@ -159,6 +166,7 @@ class NotificationRepository {
             }
             Log.d(TAG, "Batch deletion completed successfully for ${alertIds.size} notifications")
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Failed batch deletion of notifications", e)
             throw e
         }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 
 /**
  * Standardized ViewModel for managing the Notification Feed state and interactions.
@@ -28,6 +29,7 @@ class NotificationViewModel(
     val uiState: StateFlow<NotificationUiState> = _uiState.asStateFlow()
 
     private val expandedItemIds = MutableStateFlow<Set<String>>(emptySet())
+    private var streamJob: kotlinx.coroutines.Job? = null
 
     /**
      * Starts the real-time observation of filtered notifications.
@@ -42,10 +44,18 @@ class NotificationViewModel(
             return
         }
 
-        Log.d(TAG, "Starting notification stream: managerId=$managerId role=$userRole staffId=$staffId")
-        _uiState.update { it.copy(isLoading = true) }
+        if (streamJob?.isActive == true) {
+            Log.d(TAG, "Notification stream already active. Skipping restart.")
+            return
+        }
 
-        viewModelScope.launch {
+        if (_uiState.value.notifications.isEmpty()) {
+            _uiState.update { it.copy(isLoading = true) }
+        }
+
+        Log.d(TAG, "Starting notification stream: managerId=$managerId role=$userRole staffId=$staffId")
+
+        streamJob = viewModelScope.launch {
             repository.getNotificationsStream(managerId, userRole, staffId).collect { filteredList ->
                 // Secondary filter for Manager Dashboard specific highlights
                 val isManagerScope = AppRoleConstants.isManagerRole(userRole)
@@ -76,6 +86,8 @@ class NotificationViewModel(
             viewModelScope.launch {
                 try {
                     repository.markAsRead(managerId, notification.id)
+                } catch (e: CancellationException) {
+                    // Ignore cancellation
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to mark notification as read: id=${notification.id}", e)
                 }
@@ -117,6 +129,8 @@ class NotificationViewModel(
                     expandedItemIds.update { it - notificationId }
                     Log.d(TAG, "Closed expanded state after completing notification: $notificationId")
                 }
+            } catch (e: CancellationException) {
+                // Ignore cancellation
             } catch (e: Exception) {
                 Log.e(TAG, "Status update failed for notificationId=$notificationId", e)
                 _uiState.update { it.copy(errorMessage = "Status update failed: ${e.message}") }
@@ -134,6 +148,8 @@ class NotificationViewModel(
         viewModelScope.launch {
             try {
                 repository.deleteNotification(managerId, alertId)
+            } catch (e: CancellationException) {
+                // Ignore cancellation
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to delete notification: $alertId", e)
             }
@@ -150,6 +166,8 @@ class NotificationViewModel(
         viewModelScope.launch {
             try {
                 repository.deleteMultipleNotifications(managerId, alertIds)
+            } catch (e: CancellationException) {
+                // Ignore cancellation
             } catch (e: Exception) {
                 Log.e(TAG, "Failed batch delete notifications", e)
             }
