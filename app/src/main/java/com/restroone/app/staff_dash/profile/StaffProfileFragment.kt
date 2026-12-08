@@ -1,5 +1,6 @@
 package com.restroone.app.staff_dash.profile
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,6 +17,7 @@ import com.restroone.app.R
 import com.restroone.app.databinding.FragmentStaffProfileBinding
 import com.restroone.app.login.views.ChangePasswordFragment
 import com.restroone.app.manager_single_res_dash.views.MenuManagementFragment
+import com.restroone.app.utils.LegalNavigationUtils
 import com.restroone.app.utils.LogoutManager
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -80,23 +82,23 @@ class StaffProfileFragment : Fragment() {
 
         binding.btnStaffLegalDocs.setOnClickListener {
             val options = arrayOf("Terms & Conditions", "Privacy Policy")
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext())
                 .setTitle("Legal Documents")
                 .setItems(options) { _, which ->
                     when (which) {
-                        0 -> com.restroone.app.utils.LegalNavigationUtils.openTermsAndConditions(requireContext())
-                        1 -> com.restroone.app.utils.LegalNavigationUtils.openPrivacyPolicy(requireContext())
+                        0 -> LegalNavigationUtils.openTermsAndConditions(requireContext())
+                        1 -> LegalNavigationUtils.openPrivacyPolicy(requireContext())
                     }
                 }
                 .show()
         }
 
         binding.btnStaffAccountDeletion.setOnClickListener {
-            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            AlertDialog.Builder(requireContext())
                 .setTitle("Account Deletion Request")
                 .setMessage("As a staff member, requesting account deletion will revoke your staff login credentials and remove your personal profile from Restroone.\n\nYour past completed order history will be retained in anonymized format for auditing.\n\nWould you like to open the official deletion portal?")
                 .setPositiveButton("Open Web Portal") { _, _ ->
-                    com.restroone.app.utils.LegalNavigationUtils.openAccountDeletion(requireContext())
+                   LegalNavigationUtils.openAccountDeletion(requireContext())
                 }
                 .setNegativeButton("Cancel", null)
                 .show()

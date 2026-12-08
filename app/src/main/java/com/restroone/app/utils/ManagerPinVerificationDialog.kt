@@ -16,6 +16,7 @@ class ManagerPinVerificationDialog(
     private val title: String = "Manager PIN Required",
     private val subtitle: String = "Enter 4-digit Manager PIN to confirm action",
     private val confirmButtonText: String = "Verify & Cancel",
+    private val onDismissed: (() -> Unit)? = null,
     private val onVerified: (reason: String) -> Unit
 ) {
 
@@ -29,6 +30,10 @@ class ManagerPinVerificationDialog(
             .setView(binding.root)
             .setCancelable(true)
             .create()
+
+        dialog.setOnDismissListener {
+            onDismissed?.invoke()
+        }
 
         binding.btnDismissPinDialog.setOnClickListener {
             dialog.dismiss()

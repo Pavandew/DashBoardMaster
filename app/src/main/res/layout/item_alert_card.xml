@@ -6,10 +6,13 @@
     android:id="@+id/cvAlertRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    android:layout_marginEnd="8dp"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
     android:layout_marginTop="8dp"
     android:layout_marginBottom="4dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
     app:cardCornerRadius="16dp"
     app:cardBackgroundColor="@color/bg_card"
     app:cardElevation="2dp"
@@ -25,23 +28,37 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <ImageView
-                android:id="@+id/ivAlertIcon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_circle_inactive"
-                android:backgroundTint="#2E3241"
-                android:padding="12dp"
-                android:src="@drawable/ic_notifications_24dp"
+            <CheckBox
+                android:id="@+id/cbAlertSelect"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:visibility="gone"
+                app:buttonTint="#10B981"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:visibility="visible" />
+
+            <ImageView
+                android:id="@+id/ivAlertIcon"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_circle_inactive"
+                android:backgroundTint="#232838"
+                android:padding="10dp"
+                android:src="@drawable/ic_notifications_24dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toEndOf="@id/cbAlertSelect"
                 app:layout_constraintTop_toTopOf="parent"
                 app:tint="@color/white" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_marginStart="12dp"
                 android:layout_marginEnd="8dp"
                 android:orientation="vertical"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -54,18 +71,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/white"
-                    android:textSize="17sp"
+                    android:textSize="15sp"
                     android:textStyle="bold"
-                    tools:text="Inventory Added: Tomato" />
+                    tools:text="Payment Received: Counter (#ORD-6393)" />
 
                 <TextView
                     android:id="@+id/tvAlertMessage"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="#8C96A5"
-                    android:textSize="14sp"
-                    tools:text="Chef Rahul added 15.0 kg of Tomato in the kitchen." />
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp"
+                    tools:text="Bill of ₹430 for Counter (#ORD-6393) has been paid." />
             </LinearLayout>
 
             <LinearLayout
@@ -82,16 +99,17 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="#667085"
-                    android:textSize="12sp"
-                    tools:text="11:35 AM" />
+                    android:textSize="11sp"
+                    tools:text="14 hours ago" />
 
                 <View
                     android:id="@+id/viewUnreadDot"
                     android:layout_width="8dp"
                     android:layout_height="8dp"
+                    android:layout_gravity="end"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_circle_primary"
-                    android:backgroundTint="@color/red"
+                    android:backgroundTint="@color/red_alert"
                     tools:visibility="visible" />
             </LinearLayout>
 
@@ -103,9 +121,9 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="end"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:visibility="gone"
-            tools:visibility="visible">
+            tools:visibility="gone">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAcceptRequest"

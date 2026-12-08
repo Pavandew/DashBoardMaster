@@ -22,6 +22,7 @@ import com.restroone.app.staff_dash.kitchen_screens.views.KitchenOrderFragment
 import com.restroone.app.staff_dash.profile.StaffProfileFragment
 import com.restroone.app.notifications.alert.NotificationFragment
 import com.restroone.app.login.views.ChangePasswordFragment
+import com.restroone.app.utils.AppRoleConstants
 
 class KitchenHomeActivity : AppCompatActivity() {
 
@@ -159,8 +160,8 @@ class KitchenHomeActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavigationVisibility() {
-        val role = sessionManager.getRole().lowercase()
-        val canAccessInventory = role == "manager" || role == "chef" || role == "owner_single" || role == "owner_multi"
+        val role = sessionManager.getRole()
+        val canAccessInventory = AppRoleConstants.isManagerRole(role) || com.restroone.app.utils.AppRoleConstants.isKitchenRole(role)
         
         if (!canAccessInventory) {
             binding.kitchenBottomNavigation.menu.findItem(R.id.kitchen_inventoryFragment)?.isVisible = false

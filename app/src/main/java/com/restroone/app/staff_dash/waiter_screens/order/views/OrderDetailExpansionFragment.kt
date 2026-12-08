@@ -21,9 +21,11 @@ import com.restroone.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.restroone.app.staff_dash.waiter_screens.order.adapter.OrderDetailRowAdapter
 import com.restroone.app.staff_dash.utils.StatusUIUtils
 import com.restroone.app.staff_dash.waiter_screens.order.models.ActiveOrderStatus
+import com.restroone.app.staff_dash.waiter_screens.order.models.OrderDetailExpansionUiState
 import com.restroone.app.staff_dash.waiter_screens.order.repo.OrderDetailRepository
 import com.restroone.app.staff_dash.waiter_screens.order.viewModel.OrderDetailViewModel
 import com.restroone.app.staff_dash.waiter_screens.table.views.WaiterOrderTakingFragment
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.ManagerPinVerificationDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -293,7 +295,7 @@ class OrderDetailExpansionFragment : Fragment() {
 
                         // Top Right Cancel Order Toolbar Icon
                         val sessionRole = SessionManager(requireContext()).getRole()
-                        val isManagerOrOwner = com.restroone.app.utils.AppRoleConstants.isManagerRole(sessionRole)
+                        val isManagerOrOwner = AppRoleConstants.isManagerRole(sessionRole)
 
                         val isFinalizedState = state.status == ActiveOrderStatus.PAID || 
                                                state.status == ActiveOrderStatus.BILLING || 
@@ -330,7 +332,7 @@ class OrderDetailExpansionFragment : Fragment() {
         }
     }
 
-    private fun showManagerPinVerificationDialog(state: com.restroone.app.staff_dash.waiter_screens.order.models.OrderDetailExpansionUiState) {
+    private fun showManagerPinVerificationDialog(state: OrderDetailExpansionUiState) {
         ManagerPinVerificationDialog(
             context = requireContext(),
             title = "Manager PIN Required",

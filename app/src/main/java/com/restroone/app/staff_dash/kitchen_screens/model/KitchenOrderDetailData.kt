@@ -22,12 +22,22 @@ data class KitchenOrderDetailData(
     var grandTotal: Double = 0.0,
     var paymentMethod: String = "",
     var waiterId: String = "", // Added to identify which waiter to notify
-    var timestamp: Timestamp? = null,
+    @Transient var timestamp: Timestamp? = null,
+    var timestampMillis: Long = System.currentTimeMillis(),
     var items: List<OrderDetailItem> = emptyList(),
     // Internal fields (not in Firestore)
     var docPath: String = "",
     var status: String = "" // Used for display mapping (New, Preparing, etc.)
-) : Serializable
+) : Serializable {
+
+    fun getTimestampDate(): java.util.Date {
+        return try {
+            timestamp?.toDate() ?: java.util.Date(if (timestampMillis > 0) timestampMillis else System.currentTimeMillis())
+        } catch (e: Exception) {
+            java.util.Date(if (timestampMillis > 0) timestampMillis else System.currentTimeMillis())
+        }
+    }
+}
 
 data class OrderDetailItem(
     var itemId: String = "",

@@ -91,7 +91,7 @@ class PrintCommandHelper {
         bytes.addAll(FEED_LINE.toList())
 
         val sdfDate = SimpleDateFormat("dd-MMM-yy HH.mm", Locale.US)
-        val formattedDate = sdfDate.format(order.timestamp.toDate())
+        val formattedDate = sdfDate.format(order.getTimestampDate())
         val orderNum = if (order.orderId.length > 6) order.orderId.takeLast(6) else order.orderId
 
         bytes.addAll(ALIGN_LEFT.toList())

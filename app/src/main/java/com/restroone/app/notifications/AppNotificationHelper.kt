@@ -37,7 +37,7 @@ object AppNotificationHelper {
                 .await()
             Log.d(TAG, "Notification history event created: $event at restaurants/$managerId/notifications")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to create notification history event $event", e)
+            Log.w(TAG, "Notification history event $event skipped or failed: ${e.message}")
         }
     }
 

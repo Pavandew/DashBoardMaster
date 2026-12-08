@@ -39,6 +39,14 @@ class ManagerDashboardAdapter (
         isExpanded: Boolean,
         newTrend: ShiftSales = this.trendData
     ) {
+        if (this.metricsList == newMetrics &&
+            this.summaryData == newSummary &&
+            this.topSellingItems == newTopSelling &&
+            this.isQuickActionsExpanded == isExpanded &&
+            this.trendData == newTrend) {
+            return
+        }
+
         this.metricsList = newMetrics
         this.summaryData = newSummary
         this.topSellingItems = newTopSelling
@@ -186,6 +194,7 @@ class ManagerDashboardAdapter (
     }
 
     class QuickActionsViewHolder(val binding: ItemDashQuickActionsBinding) : RecyclerView.ViewHolder(binding.root) {
+        private var lastExpandedState: Boolean? = null
 
         fun bind(
             isExpanded: Boolean,
@@ -193,6 +202,23 @@ class ManagerDashboardAdapter (
             onItemAction: (QuickActionType) -> Unit
         ) {
             val context = binding.root.context
+
+            // Update Toggle Button Text
+            binding.btnViewAllActions.text = if (isExpanded) {
+                context.getString(R.string.show_less_action)
+            } else {
+                context.getString(R.string.view_all_action)
+            }
+
+            // Handle Toggle Click
+            binding.btnViewAllActions.setOnClickListener {
+                onToggle()
+            }
+
+            if (lastExpandedState == isExpanded && binding.rvQuickActions.adapter != null) {
+                return
+            }
+            lastExpandedState = isExpanded
 
             val allActions = listOf(
                 // Line 1: Primary Business Operations (Most needed)
@@ -290,21 +316,9 @@ class ManagerDashboardAdapter (
                 )
             )
 
-            // Update Toggle Button Text
-            binding.btnViewAllActions.text = if (isExpanded) {
-                context.getString(R.string.show_less_action)
-            } else {
-                context.getString(R.string.view_all_action)
-            }
-
             // Update List
             val displayedActions = if (isExpanded) allActions else allActions.take(3)
             binding.rvQuickActions.adapter = QuickActionAdapter(displayedActions, onItemAction)
-
-            // Handle Toggle Click
-            binding.btnViewAllActions.setOnClickListener {
-                onToggle()
-            }
         }
     }
 

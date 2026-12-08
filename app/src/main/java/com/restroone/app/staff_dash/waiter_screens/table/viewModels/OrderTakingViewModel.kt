@@ -426,13 +426,14 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
         }
 
         val hasNewItems = activeItems.any { it.currentQuantity > it.previousQuantity }
-        val targetOrderStatus = if (hasNewItems) AppConstants.STATUS_PENDING else initialStatus
+        val isPaidSubmission = initialStatus.equals("PAID", ignoreCase = true) || initialStatus.equals("COMPLETED", ignoreCase = true)
+        val targetOrderStatus = if (isPaidSubmission) "PAID" else if (hasNewItems) AppConstants.STATUS_PENDING else initialStatus
 
         Log.i(TAG, "Submission: Placing order for $currentTableName. Target Status: $targetOrderStatus, HasNewItems: $hasNewItems")
 
         val payload = activeItems.map { item ->
             val isNewAddition = item.currentQuantity > item.previousQuantity
-            val effectiveStatus = if (isNewAddition) AppConstants.STATUS_PENDING else item.itemStatus
+            val effectiveStatus = if (isNewAddition && !isPaidSubmission) AppConstants.STATUS_PENDING else item.itemStatus
             OrderItemModel(
                 itemId = item.id, 
                 catalogItemId = item.catalogItemId,
@@ -472,7 +473,7 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
             gst = calculatedGst, 
             grandTotal = calculatedGrandTotal, 
             orderStatus = targetOrderStatus, 
-            paymentMethod = selectedPaymentMethod, 
+            paymentMethod = if (selectedPaymentMethod.isNotEmpty()) selectedPaymentMethod else if (isPaidSubmission) "Cash" else "", 
             restaurantId = managerId ?: "", 
             waiterId = waiterId,
             orderSource = "WAITER",

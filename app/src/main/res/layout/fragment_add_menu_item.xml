@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".manager_single_res_dash.home.views.AddMenuItemFragment">
+    tools:context=".manager_single_res_dash.views.AddMenuItemFragment">
 
     <include
         android:id="@+id/add_food_item_toolbar"
@@ -16,6 +16,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingBottom="24dp"
         app:layout_constraintBottom_toTopOf="@id/btnSaveItem"
         app:layout_constraintTop_toBottomOf="@id/add_food_item_toolbar">
 
@@ -23,98 +25,204 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="16dp">
 
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardFoodImagePicker"
-                android:layout_width="130dp"
-                android:layout_height="130dp"
+            <!-- Food Image Picker Section -->
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginBottom="28dp"
-                app:cardBackgroundColor="@color/bg_card"
-                app:cardCornerRadius="20dp"
-                app:strokeWidth="0dp">
+                android:layout_marginBottom="24dp">
 
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardFoodImagePicker"
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="#161823"
+                    app:cardCornerRadius="24dp"
+                    app:cardElevation="6dp"
+                    app:strokeColor="#2B3144"
+                    app:strokeWidth="1.5dp">
 
-<!--                    android:src="@drawable/camera"-->
-                    <ImageView
-                        android:id="@+id/ivFoodImagePreview"
+                    <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:padding="40dp"
-                        android:src="@drawable/camera"
-                        android:scaleType="centerInside" />
+                        android:layout_height="match_parent">
 
-                    <ImageView
-                        android:id="@+id/ivClearSelectedImage"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:layout_gravity="top|end"
-                        android:layout_margin="10dp"
-                        android:src="@android:drawable/ic_menu_close_clear_cancel"
-                        android:visibility="visible"
-                        app:tint="#FFFFFF" />
-                </FrameLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        <!-- Placeholder UI when no image is loaded -->
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:orientation="vertical">
 
+                            <com.google.android.material.card.MaterialCardView
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                app:cardBackgroundColor="#222838"
+                                app:cardCornerRadius="24dp"
+                                app:cardElevation="0dp"
+                                app:strokeWidth="0dp">
+
+                                <ImageView
+                                    android:layout_width="24dp"
+                                    android:layout_height="24dp"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/camera"
+                                    app:tint="#8E92A2" />
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:text="Add Food Image"
+                                android:textColor="#A0AEC0"
+                                android:textSize="11sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Tap to upload photo"
+                                android:textColor="#64748B"
+                                android:textSize="9sp" />
+                        </LinearLayout>
+
+                        <!-- Main Food Image Preview (Overlaid when photo selected) -->
+                        <ImageView
+                            android:id="@+id/ivFoodImagePreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop" />
+
+                    </FrameLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Floating Clear Image Button -->
+                <ImageView
+                    android:id="@+id/ivClearSelectedImage"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="-6dp"
+                    android:layout_marginEnd="-6dp"
+                    android:background="@drawable/bg_clear_button"
+                    android:elevation="8dp"
+                    android:padding="6dp"
+                    android:src="@android:drawable/ic_menu_close_clear_cancel"
+                    android:visibility="gone"
+                    app:tint="#FFFFFF" />
+            </FrameLayout>
+
+            <!-- Item Name -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Item Name *"
-                android:textColor="#8C96A5"
-                android:textSize="14sp" />
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etMenuFoodName"
                 style="@style/FormEditTextStyle"
+                android:layout_height="50dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="16dp"
-                android:hint="Enter item name"
+                android:hint="Enter item name (e.g. Paneer Tikka)"
                 android:inputType="textCapWords" />
 
+            <!-- Category -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Category *"
-                android:textColor="#8C96A5"
-                android:textSize="14sp" />
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/etMenuFoodCategory"
-                style="@style/FormEditTextStyle"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="16dp"
-                android:clickable="false"
-                android:focusable="false"
-                android:textColor="@color/text_secondary" />
-
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="16dp">
+
+                <EditText
+                    android:id="@+id/etMenuFoodCategory"
+                    style="@style/FormEditTextStyle"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_marginBottom="0dp"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:textColor="#94A3B8"
+                    android:paddingEnd="40dp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="14dp"
+                    android:src="@drawable/ic_lock_24dp"
+                    app:tint="#5A6578" />
+            </FrameLayout>
+
+            <!-- Has Multiple Sizes / Variants Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:gravity="center_vertical">
+                app:cardBackgroundColor="#161823"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#252A3A"
+                app:strokeWidth="1dp">
 
-                <TextView
-                    android:layout_width="0dp"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Has Multiple Sizes/Variants?"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchHasVariants"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:thumbTint="@color/switch_thumb_color"
-                    app:trackTint="@color/switch_track_color" />
-            </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Has Multiple Sizes / Variants?"
+                            android:textColor="#FFFFFF"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Enable if dish has Half/Full or custom sizes"
+                            android:textColor="#8E92A2"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.switchmaterial.SwitchMaterial
+                        android:id="@+id/switchHasVariants"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:thumbTint="@color/switch_thumb_color"
+                        app:trackTint="@color/switch_track_color" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Single Base Price Container -->
             <LinearLayout
                 android:id="@+id/llPriceContainer"
                 android:layout_width="match_parent"
@@ -125,18 +233,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Base Price *"
-                    android:textColor="#8C96A5"
-                    android:textSize="14sp" />
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <EditText
                     android:id="@+id/etMenuFoodPrice"
                     style="@style/FormEditTextStyle"
+                    android:layout_height="50dp"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="16dp"
-                    android:hint="Enter price"
-                    android:inputType="number" />
+                    android:hint="Enter price (e.g. 250)"
+                    android:inputType="numberDecimal" />
             </LinearLayout>
 
+            <!-- Variants Container -->
             <LinearLayout
                 android:id="@+id/llVariantsContainer"
                 android:layout_width="match_parent"
@@ -148,13 +259,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Sizes / Variants *"
-                    android:textColor="#8C96A5"
-                    android:textSize="14sp" />
+                    android:textColor="#94A3B8"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/variantsList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
                     android:orientation="vertical" />
 
                 <com.google.android.material.button.MaterialButton
@@ -162,19 +275,25 @@
                     style="@style/Widget.MaterialComponents.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="+ Add Another Size"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="Add Another Size"
                     android:textAllCaps="false"
                     android:textColor="@color/primary_purple"
-                    app:icon="@android:drawable/ic_input_add"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    app:icon="@drawable/ic_add_24dp"
                     app:iconTint="@color/primary_purple" />
             </LinearLayout>
 
+            <!-- Description -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Description"
-                android:textColor="#8C96A5"
-                android:textSize="14sp" />
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <EditText
                 android:id="@+id/etMenuFoodDescription"
@@ -182,43 +301,66 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="16dp"
-                android:hint="Delicious dish details..."
                 android:gravity="top|start"
+                android:hint="Delicious dish details, taste, or ingredients..."
                 android:inputType="textMultiLine"
-                android:minLines="3" />
+                android:minLines="3"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp" />
 
+            <!-- Status Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Status"
-                android:textColor="#8C96A5"
-                android:textSize="14sp" />
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
-            <Spinner
-                android:id="@+id/spinnerMenuFoodStatus"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="52dp"
+                android:layout_height="50dp"
                 android:layout_marginTop="6dp"
-                android:layout_marginBottom="24dp"
-                android:background="@drawable/bg_et"
-                android:theme="@android:style/Theme.Holo.NoActionBar" />
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_et">
 
+                <Spinner
+                    android:id="@+id/spinnerMenuFoodStatus"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@android:color/transparent"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="36dp"
+                    android:theme="@android:style/Theme.Holo.NoActionBar" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="14dp"
+                    android:src="@drawable/ic_arrow_drop_down_24dp"
+                    app:tint="#94A3B8" />
+            </FrameLayout>
+
+            <!-- Food Classification Type -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="4dp"
                 android:text="Food Classification Type *"
-                android:textColor="#8C96A5"
-                android:textSize="14sp" />
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="56dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="16dp"
                 android:orientation="horizontal"
                 android:weightSum="2">
 
+                <!-- Pure Veg Option -->
                 <LinearLayout
                     android:id="@+id/llOptionVeg"
                     android:layout_width="0dp"
@@ -233,13 +375,14 @@
                     android:padding="12dp">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="3dp"
+                        app:cardElevation="0dp"
                         app:strokeColor="#4CAF50"
-                        app:strokeWidth="1.5dp"
-                        app:cardElevation="0dp">
+                        app:strokeWidth="1.5dp">
+
                         <View
                             android:layout_width="8dp"
                             android:layout_height="8dp"
@@ -250,13 +393,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="10dp"
                         android:text="Pure Veg"
                         android:textColor="#FFFFFF"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Non-Veg Option -->
                 <LinearLayout
                     android:id="@+id/llOptionNonVeg"
                     android:layout_width="0dp"
@@ -271,13 +415,14 @@
                     android:padding="12dp">
 
                     <com.google.android.material.card.MaterialCardView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
                         app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="3dp"
+                        app:cardElevation="0dp"
                         app:strokeColor="#E53935"
-                        app:strokeWidth="1.5dp"
-                        app:cardElevation="0dp">
+                        app:strokeWidth="1.5dp">
+
                         <View
                             android:layout_width="8dp"
                             android:layout_height="8dp"
@@ -288,13 +433,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
+                        android:layout_marginStart="10dp"
                         android:text="Non-Veg"
                         android:textColor="#FFFFFF"
-                        android:textSize="15sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -302,12 +448,13 @@
         android:id="@+id/btnSaveItem"
         android:layout_width="match_parent"
         android:layout_height="54dp"
-        android:layout_margin="16dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_btn_color_gradient"
         android:text="Save Item"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="18sp"
+        android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -317,9 +464,9 @@
         android:id="@+id/progressBar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:indeterminateDrawable="@drawable/progress_golden_gradient"
         android:elevation="10dp"
+        android:indeterminateDrawable="@drawable/progress_golden_gradient"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

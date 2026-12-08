@@ -9,10 +9,13 @@ import com.restroone.app.staff_dash.kitchen_screens.model.OrderDetailItem
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import kotlinx.coroutines.*
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.launch
 
 class KitchenOrderRepository(private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()) {
 
@@ -26,7 +29,7 @@ class KitchenOrderRepository(private val firestore: FirebaseFirestore = Firebase
      */
     fun getRealtimeKitchenOrderDetailDatas(managerId: String): Flow<List<KitchenOrderDetailData>> = callbackFlow {
         if (managerId.isEmpty()) {
-            trySend(emptyList())
+            trySendBlocking(emptyList())
             close()
             return@callbackFlow
         }
@@ -54,19 +57,16 @@ class KitchenOrderRepository(private val firestore: FirebaseFirestore = Firebase
                     it.timestamp?.seconds ?: (System.currentTimeMillis() / 1000L) 
                 })
             Log.d(TAG, "📦 [REPO] Emitting ${combined.size} sorted kitchen order tickets (active first, newest first).")
-            trySend(combined)
+            trySendBlocking(combined)
         }
 
         // 1. Listens to active_orders across table subcollections for this manager
         val activeJob = launch {
             RestaurantActiveOrders.observe(firestore, managerId).collect { documents ->
-                launch(Dispatchers.Default) {
-                    activeOrdersList = documents.map { doc ->
-                        async { parseKitchenOrderDoc(doc, managerId) }
-                    }.awaitAll()
-
-                    emitCombinedList()
+                activeOrdersList = documents.map { doc ->
+                    parseKitchenOrderDoc(doc, managerId)
                 }
+                emitCombinedList()
             }
         }
 
@@ -87,14 +87,10 @@ class KitchenOrderRepository(private val firestore: FirebaseFirestore = Firebase
                 }
 
                 val documents = snapshot?.documents ?: emptyList()
-
-                launch(Dispatchers.Default) {
-                    completedOrdersList = documents.map { doc ->
-                        async { parseKitchenOrderDoc(doc, managerId) }
-                    }.awaitAll()
-
-                    emitCombinedList()
+                completedOrdersList = documents.map { doc ->
+                    parseKitchenOrderDoc(doc, managerId)
                 }
+                emitCombinedList()
             }
 
         awaitClose {
@@ -102,7 +98,7 @@ class KitchenOrderRepository(private val firestore: FirebaseFirestore = Firebase
             activeJob.cancel()
             completedRegistration.remove()
         }
-    }
+    }.buffer(Channel.UNLIMITED)
 
     private fun parseKitchenOrderDoc(
         doc: com.google.firebase.firestore.DocumentSnapshot,

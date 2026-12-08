@@ -47,14 +47,17 @@ class KitchenOrderStreamAdapter(private val onItemClicked: (KitchenOrderDetailDa
             binding.tvOrderItemsSummary.text = "${order.items.size} Items"
             
             // Using centralized StatusUIUtils
-            StatusUIUtils.applyStatusUI(context, binding.tvTicketStatus, order.status, binding.statusBadge)
+            StatusUIUtils.applyStatusUI(context, binding.tvTicketStatus, order.status, order.tableName, binding.statusBadge)
 
             binding.root.setOnClickListener { onItemClicked(order) }
         }
     }
 
     private object OrderDiffCallback : DiffUtil.ItemCallback<KitchenOrderDetailData>() {
-        override fun areItemsTheSame(oldItem: KitchenOrderDetailData, newItem: KitchenOrderDetailData): Boolean = oldItem.orderId == newItem.orderId
-        override fun areContentsTheSame(oldItem: KitchenOrderDetailData, newItem: KitchenOrderDetailData): Boolean = oldItem == newItem
+        override fun areItemsTheSame(oldItem: KitchenOrderDetailData, newItem: KitchenOrderDetailData): Boolean =
+            if (oldItem.docPath.isNotEmpty() && newItem.docPath.isNotEmpty()) oldItem.docPath == newItem.docPath else oldItem.orderId == newItem.orderId
+
+        override fun areContentsTheSame(oldItem: KitchenOrderDetailData, newItem: KitchenOrderDetailData): Boolean =
+            oldItem == newItem
     }
 }

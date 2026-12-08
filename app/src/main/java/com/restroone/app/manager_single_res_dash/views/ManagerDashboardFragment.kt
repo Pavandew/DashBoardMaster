@@ -20,9 +20,6 @@ import com.restroone.app.manager_single_res_dash.adapter.ManagerDashboardAdapter
 import com.restroone.app.manager_single_res_dash.models.DrawerMenuItem
 import com.restroone.app.manager_single_res_dash.utils.DrawerNavigationHelper
 import com.restroone.app.manager_single_res_dash.viewModel.ManagerDashboardViewModel
-import com.restroone.app.manager_single_res_dash.views.StaffManagementFragment
-import com.restroone.app.manager_single_res_dash.views.TableManagementFragment
-import com.restroone.app.manager_single_res_dash.views.CustomerManagementFragment
 import coil.load
 import com.restroone.app.staff_dash.billing_screens.views.CashierBillingFragment
 import com.restroone.app.staff_dash.billing_screens.views.CashierOrderFragment
@@ -31,6 +28,7 @@ import com.restroone.app.staff_dash.kitchen_screens.views.KitchenPreparationFrag
 import com.restroone.app.staff_dash.waiter_screens.order.views.WaiterActiveOrdersFragment
 import com.restroone.app.staff_dash.waiter_screens.table.views.WaiterTablesFragment
 import com.restroone.app.subscription.utils.SubscriptionExpiryUiHelper
+import com.restroone.app.subscription.views.SubscriptionPlansFragment
 import kotlinx.coroutines.launch
 
 class ManagerDashboardFragment : Fragment() {
@@ -84,7 +82,7 @@ class ManagerDashboardFragment : Fragment() {
                         id = 17,
                         title = "Subscription & Plans",
                         iconRes = R.drawable.ic_card_payment_24dp,
-                        fragmentClass = com.restroone.app.subscription.views.SubscriptionPlansFragment::class.java
+                        fragmentClass = SubscriptionPlansFragment::class.java
                     )
                 )
             }
@@ -97,80 +95,23 @@ class ManagerDashboardFragment : Fragment() {
     private fun subscribeToDashboardData() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                // Observe Today's Financial & Overview Stat Metrics
+                // Observe Consolidated Dashboard UI State (Unified single collector to eliminate redundant notifyDataSetChanged calls)
                 launch {
-                    viewModel.todayMetrics.collect { metrics ->
-                        Log.d("ManagerDashboard", "UI Update: Today's live overview metrics refreshed: $metrics")
+                    viewModel.dashboardState.collect { state ->
                         dashboardAdapter.updateData(
-                            newMetrics = metrics, 
-                            newSummary = viewModel.orderStatusSummary.value,
-                            newTopSelling = viewModel.topSellingItems.value,
-                            isExpanded = viewModel.isQuickActionsExpanded.value,
-                            newTrend = viewModel.todaySalesTrend.value
+                            newMetrics = state.metrics,
+                            newSummary = state.summary,
+                            newTopSelling = state.topSelling,
+                            isExpanded = state.isQuickActionsExpanded,
+                            newTrend = state.trend
                         )
                     }
                 }
 
-                // Observe Order Status Summary
-                launch {
-                    viewModel.orderStatusSummary.collect { summary ->
-                        Log.d("ManagerDashboard", "UI Update: Order status counts refreshed")
-                        dashboardAdapter.updateData(
-                            newMetrics = viewModel.todayMetrics.value, 
-                            newSummary = summary,
-                            newTopSelling = viewModel.topSellingItems.value,
-                            isExpanded = viewModel.isQuickActionsExpanded.value,
-                            newTrend = viewModel.todaySalesTrend.value
-                        )
-                    }
-                }
-
-                // Observe Top Selling Food Items
-                launch {
-                    viewModel.topSellingItems.collect { topItems ->
-                        Log.d("ManagerDashboard", "UI Update: Top selling items refreshed: ${topItems.size} items")
-                        dashboardAdapter.updateData(
-                            newMetrics = viewModel.todayMetrics.value,
-                            newSummary = viewModel.orderStatusSummary.value,
-                            newTopSelling = topItems,
-                            isExpanded = viewModel.isQuickActionsExpanded.value,
-                            newTrend = viewModel.todaySalesTrend.value
-                        )
-                    }
-                }
-
-                // Observe Today's Sales Shift Trend
-                launch {
-                    viewModel.todaySalesTrend.collect { trend ->
-                        Log.d("ManagerDashboard", "UI Update: Today's sales trend refreshed: $trend")
-                        dashboardAdapter.updateData(
-                            newMetrics = viewModel.todayMetrics.value,
-                            newSummary = viewModel.orderStatusSummary.value,
-                            newTopSelling = viewModel.topSellingItems.value,
-                            isExpanded = viewModel.isQuickActionsExpanded.value,
-                            newTrend = trend
-                        )
-                    }
-                }
-
-                // Observe Quick Actions Expansion state
-                launch {
-                    viewModel.isQuickActionsExpanded.collect { isExpanded ->
-                        dashboardAdapter.updateData(
-                            newMetrics = viewModel.todayMetrics.value,
-                            newSummary = viewModel.orderStatusSummary.value,
-                            newTopSelling = viewModel.topSellingItems.value,
-                            isExpanded = isExpanded,
-                            newTrend = viewModel.todaySalesTrend.value
-                        )
-                    }
-                }
-                
                 // Observe Restaurant Name
                 launch {
                     viewModel.restaurantName.collect { name ->
                         if (name.isNotEmpty()) {
-                            Log.d("ManagerDashboard", "UI Update: Restaurant name updated: $name")
                             binding.masterDashHeader.txtRestaurantName.text = "$name ▾"
                             navigationHelper.updateDrawerHeader(name)
                         }
@@ -181,7 +122,6 @@ class ManagerDashboardFragment : Fragment() {
                 launch {
                     viewModel.restaurantLogoUrl.collect { logoUrl ->
                         if (!logoUrl.isNullOrEmpty()) {
-                            Log.d("ManagerDashboard", "UI Update: Loading logo into header profile: $logoUrl")
                             binding.masterDashHeader.imgProfile.load(logoUrl) {
                                 crossfade(true)
                                 placeholder(R.drawable.app_logo)

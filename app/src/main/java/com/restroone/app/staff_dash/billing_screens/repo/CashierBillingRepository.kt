@@ -8,6 +8,7 @@ import com.restroone.app.staff_dash.waiter_screens.table.uistate.ResourceUiState
 import com.restroone.app.utils.RestaurantPathHelper
 import com.restroone.app.utils.RestaurantActiveOrders
 import com.google.firebase.Timestamp
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.functions.FirebaseFunctions
@@ -119,7 +120,7 @@ class CashierBillingRepository(
         }
     }
 
-    private suspend fun parseOrderDocument(doc: com.google.firebase.firestore.DocumentSnapshot): CashierBillingOrderModel {
+    private suspend fun parseOrderDocument(doc: DocumentSnapshot): CashierBillingOrderModel {
         return try {
             val orderId = doc.getString(AppConstants.FIELD_ORDER_ID) ?: doc.id
             val tableId = doc.getString(AppConstants.FIELD_TABLE_ID) ?: ""
@@ -248,7 +249,7 @@ class CashierBillingRepository(
         }
 
         try {
-            var doc: com.google.firebase.firestore.DocumentSnapshot? = null
+            var doc: DocumentSnapshot? = null
             if (docPath.isNotEmpty()) {
                 try {
                     doc = firestore.document(docPath).get().await()

@@ -21,6 +21,7 @@ import com.restroone.app.manager_single_res_dash.uistate.MenuUiState
 import com.restroone.app.manager_single_res_dash.utils.AddCategoryBottomSheet
 import com.restroone.app.manager_single_res_dash.viewModel.MenuManagementViewModel
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.MenuDialogHelper
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -105,7 +106,7 @@ private val userRole by lazy{ sessionManager.getRole() }
             },
             onItemLongClick = { targetFoodItem ->
                 val hasMenuPermission = sessionManager.hasPermission("menu_access")
-                if (userRole != AppConstants.ROLE_STAFF || hasMenuPermission) {
+                if (AppRoleConstants.isManagerRole(userRole) || hasMenuPermission) {
                     showCategoryDeletePopup(targetFoodItem)
                 } else {
                     Log.w(TAG, "Action Denied: Staff roles are unauthorized to delete menu items.")
@@ -123,7 +124,7 @@ private val userRole by lazy{ sessionManager.getRole() }
         binding.btnAddCategory.text = AppConstants.BTN_ADD_CATEGORY
 
         val hasMenuPermission = sessionManager.hasPermission("menu_access")
-        val canManageMenu = (userRole != AppConstants.ROLE_STAFF) || hasMenuPermission
+        val canManageMenu = AppRoleConstants.isManagerRole(userRole) || hasMenuPermission
 
         if (!canManageMenu) {
             Log.i(TAG, "Staff member without menu permission detected. Hiding add category button.")

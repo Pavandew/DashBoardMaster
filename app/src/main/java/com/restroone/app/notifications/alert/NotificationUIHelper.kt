@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.restroone.app.R
 import com.restroone.app.staff_dash.billing_screens.model.CashierBillingOrderModel
+import com.restroone.app.staff_dash.billing_screens.repo.CashierBillingRepository
 import com.restroone.app.staff_dash.billing_screens.views.CashierSettleBillFragment
 import com.restroone.app.staff_dash.kitchen_screens.model.KitchenOrderDetailData
 import com.restroone.app.staff_dash.kitchen_screens.views.KitchenOrderDetailFragment
@@ -111,7 +112,7 @@ object NotificationUIHelper {
 
         when {
             // A. KITCHEN / CHEF
-            com.restroone.app.utils.AppRoleConstants.isKitchenRole(role) -> {
+            AppRoleConstants.isKitchenRole(role) -> {
                 if (notification.orderId.isEmpty()) return
                 val kitchenData = KitchenOrderDetailData().apply {
                     orderId = notification.orderId
@@ -135,7 +136,7 @@ object NotificationUIHelper {
                     if (notification.orderDocPath.contains("completed_orders")) notification.orderDocPath else "restaurants/$managerId/completed_orders/${notification.orderId}"
                 } else notification.orderDocPath
 
-                val cachedOrder = com.restroone.app.staff_dash.billing_screens.repo.CashierBillingRepository.getCachedOrder(targetPath, notification.orderId)
+                val cachedOrder = CashierBillingRepository.getCachedOrder(targetPath, notification.orderId)
                 val cashierOrder = cachedOrder ?: CashierBillingOrderModel(
                     orderId = notification.orderId,
                     tableName = notification.tableId,
@@ -173,7 +174,7 @@ object NotificationUIHelper {
                             if (notification.orderDocPath.contains("completed_orders")) notification.orderDocPath else "restaurants/$managerId/completed_orders/${notification.orderId}"
                         } else notification.orderDocPath
 
-                        val cachedOrder = com.restroone.app.staff_dash.billing_screens.repo.CashierBillingRepository.getCachedOrder(targetPath, notification.orderId)
+                        val cachedOrder = CashierBillingRepository.getCachedOrder(targetPath, notification.orderId)
                         val cashierOrder = cachedOrder ?: CashierBillingOrderModel(
                             orderId = notification.orderId,
                             tableName = notification.tableId,

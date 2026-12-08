@@ -142,7 +142,7 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         const notificationId = `order_${Date.now()}_${orderId.slice(-6)}`;
         if (event === "KITCHEN_NEW_ORDER" || event === "BILL_REQUEST") {
             const validStatus = event === "KITCHEN_NEW_ORDER"
-                ? ["PENDING", "PREPARING", "READY"].includes(String(order.orderStatus || "").toUpperCase())
+                ? ["PENDING", "PREPARING", "READY", "PAID", "COMPLETED"].includes(String(order.orderStatus || "").toUpperCase())
                 : String(order.orderStatus || "").toUpperCase() === "BILLING";
             const isAuthorizedUser = actor.role === "owner"
                 || actor.role === "manager"

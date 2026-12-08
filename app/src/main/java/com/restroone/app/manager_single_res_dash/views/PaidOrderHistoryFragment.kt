@@ -16,13 +16,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.firebase.Timestamp
 import com.restroone.app.R
 import com.restroone.app.databinding.FragmentPaidOrderHistoryBinding
 import com.restroone.app.manager_single_res_dash.adapter.ClosedOrdersAdapter
 import com.restroone.app.manager_single_res_dash.settings.repo.ReportsRepository
 import com.restroone.app.manager_single_res_dash.utils.DateFilterBottomSheet
 import com.restroone.app.manager_single_res_dash.viewModel.PaidOrderHistoryViewModel
-import com.restroone.app.staff_dash.billing_screens.views.CashierBillSummaryFragment
+import com.restroone.app.staff_dash.billing_screens.model.CashierBillingOrderModel
+import com.restroone.app.staff_dash.billing_screens.repo.CashierBillingRepository
+import com.restroone.app.staff_dash.billing_screens.views.CashierSettleBillFragment
 import com.restroone.app.staff_dash.waiter_screens.table.uistate.ResourceUiState
 import com.restroone.app.utils.NavigationUtils
 import com.restroone.app.utils.SessionManager
@@ -134,26 +137,32 @@ class PaidOrderHistoryFragment : Fragment() {
         closedOrdersAdapter = ClosedOrdersAdapter { clickedOrder ->
             Log.d(TAG, "Paid Order clicked: ${clickedOrder.orderId}, Path: ${clickedOrder.docPath}")
 
-            val formattedDateTime = clickedOrder.timestamp?.toDate()?.let {
-                SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(it)
-            } ?: ""
+            val cachedOrder = CashierBillingRepository.getCachedOrder(clickedOrder.docPath, clickedOrder.orderId)
 
-            val summaryFragment = CashierBillSummaryFragment.newInstance(
-                orderDocPath = clickedOrder.docPath,
+            val cashierOrder = cachedOrder ?: CashierBillingOrderModel(
                 orderId = clickedOrder.orderId,
-                totalAmount = clickedOrder.grandTotal,
-                received = clickedOrder.grandTotal,
-                change = 0.0,
-                discount = clickedOrder.discount,
-                itemCount = clickedOrder.totalItems,
-                method = clickedOrder.paymentMethod,
-                dateTime = formattedDateTime
+                tableName = clickedOrder.tableName.ifEmpty { "Table" },
+                orderType = clickedOrder.orderType,
+                orderStatus = "PAID",
+                docPath = clickedOrder.docPath,
+                subtotal = clickedOrder.subtotal,
+                discountAmount = clickedOrder.discount,
+                grandTotal = clickedOrder.grandTotal,
+                paymentMethod = clickedOrder.paymentMethod,
+                timestamp = clickedOrder.timestamp ?: Timestamp.now(),
+                paidAt = clickedOrder.timestamp,
+                customerName = clickedOrder.customerName,
+                customerPhone = clickedOrder.customerPhone,
+                waiterName = clickedOrder.waiterName,
+                cashierName = clickedOrder.cashierName
             )
+
+            val settleFragment = CashierSettleBillFragment.newInstance(cashierOrder)
 
             val containerId = NavigationUtils.getHostContainerId(activity)
             if (containerId != 0) {
                 parentFragmentManager.beginTransaction()
-                    .replace(containerId, summaryFragment)
+                    .replace(containerId, settleFragment)
                     .addToBackStack(null)
                     .commit()
             }

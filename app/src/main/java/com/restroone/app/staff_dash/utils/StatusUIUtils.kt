@@ -82,14 +82,21 @@ object StatusUIUtils {
         val colorInt = ContextCompat.getColor(context, bgColorRes)
         val textColorInt = ContextCompat.getColor(context, textColorRes)
 
-        if (cardView != null) {
-            cardView.setCardBackgroundColor(colorInt)
-            textView.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        } else {
-            textView.setBackgroundResource(R.drawable.bg_status_preparing)
-            textView.backgroundTintList = ColorStateList.valueOf(colorInt)
-        }
+        textView.setBackgroundResource(R.drawable.bg_status_preparing)
+        textView.backgroundTintList = ColorStateList.valueOf(colorInt)
         textView.setTextColor(textColorInt)
+
+        if (cardView != null) {
+            val isPaid = label.contains("Paid", ignoreCase = true) || label.contains("Completed", ignoreCase = true)
+            if (isPaid) {
+                cardView.setCardBackgroundColor(android.graphics.Color.parseColor("#F0FDF4"))
+                cardView.strokeColor = android.graphics.Color.parseColor("#BBF7D0")
+            } else {
+                cardView.setCardBackgroundColor(android.graphics.Color.parseColor("#F8FAFC"))
+                cardView.strokeColor = android.graphics.Color.parseColor("#E2E8F0")
+            }
+            cardView.strokeWidth = (1.5f * context.resources.displayMetrics.density).toInt()
+        }
     }
 
     /**
@@ -104,7 +111,9 @@ object StatusUIUtils {
     ) {
         val isCounter = tableName.contains("Counter", ignoreCase = true) ||
                 tableName.contains("Takeaway", ignoreCase = true) ||
-                tableName.contains("Express", ignoreCase = true)
+                tableName.contains("Take Away", ignoreCase = true) ||
+                tableName.contains("Express", ignoreCase = true) ||
+                tableName.contains("Delivery", ignoreCase = true)
 
         val normalized = statusStr?.uppercase()?.trim() ?: ""
         
@@ -119,7 +128,7 @@ object StatusUIUtils {
                 return
             }
             normalized == "PAID" -> {
-                applyUI(context, textView, "PAID", R.color.light_green, R.color.dark_green, cardView)
+                applyUI(context, textView, if (isCounter) "PAID - PENDING PICKUP" else "PAID", R.color.light_green, R.color.dark_green, cardView)
                 return
             }
             normalized == "BILLING" || normalized == "BILLING_REQUESTED" -> {
@@ -132,6 +141,14 @@ object StatusUIUtils {
             }
             normalized == "SERVED" -> {
                 applyUI(context, textView, "SERVED", R.color.bg_light_purple, R.color.accent_purple, cardView)
+                return
+            }
+            normalized == "READY" && isCounter -> {
+                applyUI(context, textView, "READY FOR PICKUP", R.color.status_free_bg, R.color.status_free, cardView)
+                return
+            }
+            normalized == "PENDING" && isCounter -> {
+                applyUI(context, textView, "TAKE AWAY - UNPAID", R.color.bg_light_blue, R.color.primary_blue, cardView)
                 return
             }
             normalized == "RUNNING" || normalized == "ACTIVE" -> {
@@ -224,6 +241,11 @@ object StatusUIUtils {
             status.equals("REJECTED", true) -> {
                 label = "Rejected by Chef"
                 colorRes = R.color.red_alert
+                textView.visibility = View.VISIBLE
+            }
+            status.equals("PAID", true) || status.equals("COMPLETED", true) -> {
+                label = if (isCounter) "• Paid & Fulfilled" else "• Item Paid"
+                colorRes = R.color.dark_green
                 textView.visibility = View.VISIBLE
             }
             isNewAddition || delta > 0 -> {

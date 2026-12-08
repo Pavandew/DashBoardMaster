@@ -108,12 +108,12 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
             
             val countAll = logBase.size
             val countTakeaway = logBase.count { 
-                val t = it.orderType.lowercase()
-                t.contains("take") || t.contains("delivery") || t.contains("quick")
+                val norm = it.orderType.lowercase().trim().replace("-", "").replace("_", "").replace(" ", "")
+                norm.contains("take") || norm.contains("delivery") || norm.contains("quick")
             }
             val countDineIn = logBase.count { 
-                val t = it.orderType.lowercase()
-                t == "dinein" || t == "normal" || t.isEmpty()
+                val norm = it.orderType.lowercase().trim().replace("-", "").replace("_", "").replace(" ", "")
+                norm == "dinein" || norm == "normal" || norm.isEmpty() || norm.contains("dine")
             }
 
             computedFilters.add(TableFilterData("1", "All ($countAll)", typeFilter == "All"))
@@ -127,7 +127,7 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
                     val normalizedFilter = typeFilter.lowercase().trim().replace("-", "").replace("_", "").replace(" ", "")
                     
                     when (normalizedFilter) {
-                        "dinein" -> normalizedType == "dinein" || normalizedType == "normal" || normalizedType.isEmpty()
+                        "dinein" -> normalizedType == "dinein" || normalizedType == "normal" || normalizedType.isEmpty() || normalizedType.contains("dine")
                         "takeaway" -> normalizedType == "takeaway" || normalizedType == "delivery" || normalizedType == "quicksale" || normalizedType.contains("take")
                         else -> normalizedType == normalizedFilter
                     }

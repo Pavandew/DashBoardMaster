@@ -13,9 +13,20 @@ import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
+
+data class DashboardUiState(
+    val metrics: List<StatMetric> = emptyList(),
+    val summary: DashboardSummary = DashboardSummary(),
+    val topSelling: List<TopSellingFoodItem> = emptyList(),
+    val trend: ShiftSales = ShiftSales(),
+    val isQuickActionsExpanded: Boolean = false
+)
 
 class ManagerDashboardViewModel(
     private val repository: ManagerDashboardRepository = ManagerDashboardRepository(),
@@ -47,6 +58,16 @@ class ManagerDashboardViewModel(
     // Persistent UI state for Quick Actions expansion
     private val _isQuickActionsExpanded = MutableStateFlow(false)
     val isQuickActionsExpanded: StateFlow<Boolean> = _isQuickActionsExpanded.asStateFlow()
+
+    val dashboardState: StateFlow<DashboardUiState> = combine(
+        _todayMetrics,
+        _orderStatusSummary,
+        _topSellingItems,
+        _todaySalesTrend,
+        _isQuickActionsExpanded
+    ) { metrics, summary, topSelling, trend, isExpanded ->
+        DashboardUiState(metrics, summary, topSelling, trend, isExpanded)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardUiState())
 
     private var isListeningToUpdates = false
 

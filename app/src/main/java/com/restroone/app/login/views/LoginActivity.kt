@@ -25,6 +25,9 @@ import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.SessionManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
+import com.restroone.app.staff_dash.billing_screens.CashierHomeActivity
+import com.restroone.app.staff_dash.kitchen_screens.KitchenHomeActivity
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.NetworkUtils
 import kotlinx.coroutines.launch
 
@@ -56,7 +59,7 @@ class LoginActivity : AppCompatActivity() {
 
         // +91 is rendered separately in the XML layout for exact baseline alignment.
         when (selectedPortal) {
-            AppConstants.PORTAL_MULTI_RESTAURANT -> {
+            AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
                 portalBadge.text = "Multi-Restaurant Portal"
                 val blueColor = androidx.core.content.ContextCompat.getColor(this, R.color.blue_gradient_start)
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(blueColor)
@@ -68,7 +71,7 @@ class LoginActivity : AppCompatActivity() {
                 val accentTint = android.content.res.ColorStateList.valueOf(blueColor)
                 binding.loginItem.loginPasswordLayout.setEndIconTintList(accentTint)
             }
-            AppConstants.PORTAL_STAFF -> {
+            AppRoleConstants.PORTAL_STAFF -> {
                 portalBadge.text = "Staff Portal"
                 val orangeColor = androidx.core.content.ContextCompat.getColor(this, R.color.orange_gradient_start)
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(orangeColor)
@@ -210,7 +213,7 @@ class LoginActivity : AppCompatActivity() {
                             sessionManager.setRestaurantSetup(state.isRestaurantSetup)
                             if (state.restaurantId.isNotEmpty()) {
                                 sessionManager.saveRestaurantId(state.restaurantId)
-                            } else if (state.role == AppConstants.ROLE_OWNER_SINGLE || state.role == AppConstants.ROLE_OWNER_MULTI) {
+                            } else if (AppRoleConstants.isManagerRole(state.role)) {
                                 sessionManager.saveRestaurantId(state.uid)
                             } else {
                                 sessionManager.saveRestaurantId("")
@@ -340,26 +343,28 @@ class LoginActivity : AppCompatActivity() {
 
         return when(selectedPortal) {
 
-            AppConstants.PORTAL_MULTI_RESTAURANT -> {
-                role == AppConstants.ROLE_OWNER_MULTI
+            AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
+                role == AppRoleConstants.ROLE_OWNER_MULTI
             }
-            AppConstants.PORTAL_RESTAURANT -> {
-                role == AppConstants.ROLE_OWNER_SINGLE || role == AppConstants.ROLE_MANAGER
+            AppRoleConstants.PORTAL_RESTAURANT -> {
+                AppRoleConstants.isManagerRole(role)
             }
-            AppConstants.PORTAL_STAFF -> {
-                role == AppConstants.ROLE_STAFF
+            AppRoleConstants.PORTAL_STAFF -> {
+                AppRoleConstants.isWaiterRole(role) ||
+                AppRoleConstants.isKitchenRole(role) ||
+                AppRoleConstants.isCashierRole(role)
             }
             else -> false
         }
     }
     private fun navigateToDashboard(role: String, isSetup: Boolean) {
 
-        val intent = when (role) {
-            AppConstants.ROLE_OWNER_MULTI -> {
+        val intent = when {
+            role == AppRoleConstants.ROLE_OWNER_MULTI -> {
                 Intent(this, MasterHomeActivity::class.java)
             }
 
-            AppConstants.ROLE_OWNER_SINGLE -> {
+            role == AppRoleConstants.ROLE_OWNER_SINGLE -> {
                 if (isSetup) {
                     Intent(this, ManagerHomeActivity::class.java)
                 } else {
@@ -367,13 +372,20 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
 
-            AppConstants.ROLE_MANAGER -> {
+            role == AppRoleConstants.ROLE_MANAGER -> {
                 Intent(this, ManagerHomeActivity::class.java)
             }
 
-            AppConstants.ROLE_STAFF -> {
-
+            AppRoleConstants.isWaiterRole(role) -> {
                 Intent(this, WaiterHomeActivity::class.java)
+            }
+
+            AppRoleConstants.isKitchenRole(role) -> {
+                Intent(this, KitchenHomeActivity::class.java)
+            }
+
+            AppRoleConstants.isCashierRole(role) -> {
+                Intent(this, CashierHomeActivity::class.java)
             }
 
             else -> {

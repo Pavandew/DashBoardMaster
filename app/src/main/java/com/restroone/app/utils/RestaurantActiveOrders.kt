@@ -1,143 +1,66 @@
 package com.restroone.app.utils
 
+import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ListenerRegistration
-import com.google.firebase.firestore.Query
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 object RestaurantActiveOrders {
+    private const val TAG = "RestaurantActiveOrders"
+
+    /**
+     * Real-time stream of all active orders for a given restaurant using collectionGroup.
+     * Captures active orders across all floors, tables, and counter/takeaway orders in real-time.
+     */
     fun observe(firestore: FirebaseFirestore, restaurantId: String): Flow<List<DocumentSnapshot>> = callbackFlow {
-        val restaurant = firestore.collection(AppConstants.COLLECTION_RESTAURANTS).document(restaurantId)
-        val lock = Any()
-        val registrations = mutableMapOf<String, ListenerRegistration>()
-        val documents = mutableMapOf<String, DocumentSnapshot>()
-        val tableIdsByFloor = mutableMapOf<String, Set<String>>()
-
-        fun emitDocuments() {
-            trySend(documents.values.toList())
+        if (restaurantId.isEmpty()) {
+            trySendBlocking(emptyList())
+            close()
+            return@callbackFlow
         }
 
-        fun removeOrdersUnder(prefix: String) {
-            val normalizedPrefix = prefix.trimEnd('/')
-            registrations.keys.filter {
-                it == "orders:$normalizedPrefix" || it.startsWith("orders:$normalizedPrefix/")
-            }.toList().forEach { key ->
-                registrations.remove(key)?.remove()
+        Log.d(TAG, "observe: Opening active_orders collectionGroup listener for restaurant: $restaurantId")
+
+        val query = firestore.collectionGroup(AppConstants.COLLECTION_ACTIVE_ORDERS)
+            .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, restaurantId)
+
+        val registration = query.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                Log.e(TAG, "Error in active_orders collectionGroup listener for $restaurantId: ${error.message}", error)
+                return@addSnapshotListener
             }
-            documents.keys.filter { it.startsWith("$normalizedPrefix/") }.toList().forEach(documents::remove)
+
+            val docs = snapshot?.documents.orEmpty()
+            Log.d(TAG, "collectionGroup snapshot update: Received ${docs.size} active order docs for restaurant: $restaurantId")
+            trySendBlocking(docs)
         }
 
-        fun listenForOrders(collectionPath: String, query: Query) {
-            val key = "orders:$collectionPath"
-            if (registrations.containsKey(key)) return
-            registrations[key] = query.addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    android.util.Log.w("RestaurantActiveOrders", "Error listening for orders at $collectionPath: ${error.message}")
-                    trySend(emptyList())
-                    return@addSnapshotListener
-                }
-                synchronized(lock) {
-                    documents.keys.filter { it.startsWith("$collectionPath/") }
-                        .toList().forEach(documents::remove)
-                    snapshot?.documents?.forEach { documents[it.reference.path] = it }
-                    emitDocuments()
-                }
-            }
-        }
-
-        lateinit var listenForTables: (String) -> Unit
-        listenForTables = { floorId ->
-            val tables = restaurant.collection(AppConstants.COLLECTION_RES_FLOORS)
-                .document(floorId).collection(AppConstants.COLLECTION_TABLES)
-            val key = "tables:$floorId"
-            if (!registrations.containsKey(key)) {
-                registrations[key] = tables.addSnapshotListener { snapshot, error ->
-                    if (error != null) {
-                        android.util.Log.w("RestaurantActiveOrders", "Error listening for tables on floor $floorId: ${error.message}")
-                        trySend(emptyList())
-                        return@addSnapshotListener
-                    }
-                    synchronized(lock) {
-                        val currentTableIds = snapshot?.documents?.map { it.id }?.toSet().orEmpty()
-                        val previousTableIds = tableIdsByFloor[floorId].orEmpty()
-                        (previousTableIds - currentTableIds).forEach { staleTableId ->
-                            val path = "${
-                                tables.document(staleTableId).path
-                            }/${AppConstants.COLLECTION_ACTIVE_ORDERS}"
-                            removeOrdersUnder(path)
-                        }
-                        tableIdsByFloor[floorId] = currentTableIds
-                        snapshot?.documents?.forEach { table ->
-                            val orders = table.reference.collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
-                                .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, restaurantId)
-                            val ordersPath = table.reference.collection(AppConstants.COLLECTION_ACTIVE_ORDERS).path
-                            listenForOrders(ordersPath, orders)
-                        }
-                        emitDocuments()
-                    }
-                }
-            }
-        }
-
-        registrations["root-floors"] = restaurant.collection(AppConstants.COLLECTION_RES_FLOORS)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    android.util.Log.w("RestaurantActiveOrders", "Error listening for floors for $restaurantId: ${error.message}")
-                    trySend(emptyList())
-                    return@addSnapshotListener
-                }
-                synchronized(lock) {
-                    val currentFloorIds = snapshot?.documents?.map { it.id }?.toSet().orEmpty()
-                    registrations.keys.filter {
-                        it.startsWith("tables:") && it.removePrefix("tables:") !in currentFloorIds
-                    }.toList().forEach { staleKey ->
-                        val staleFloorId = staleKey.removePrefix("tables:")
-                        registrations.remove(staleKey)?.remove()
-                        tableIdsByFloor.remove(staleFloorId)
-                        val floorPath = restaurant.collection(AppConstants.COLLECTION_RES_FLOORS)
-                            .document(staleFloorId).path
-                        removeOrdersUnder("$floorPath/")
-                    }
-                    snapshot?.documents?.forEach { listenForTables(it.id) }
-                    emitDocuments()
-                }
-            }
-
-        val rootOrders = restaurant.collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
-        listenForOrders(
-            rootOrders.path,
-            rootOrders.whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, restaurantId)
-        )
         awaitClose {
-            synchronized(lock) {
-                registrations.values.forEach(ListenerRegistration::remove)
-                registrations.clear()
-                documents.clear()
-                tableIdsByFloor.clear()
-            }
+            Log.d(TAG, "Dismantling active_orders collectionGroup listener for $restaurantId")
+            registration.remove()
         }
-    }
+    }.buffer(Channel.UNLIMITED)
 
+    /**
+     * Direct one-time fetch of all active orders for a restaurant.
+     */
     suspend fun getAll(firestore: FirebaseFirestore, restaurantId: String): List<DocumentSnapshot> {
-        val restaurant = firestore.collection(AppConstants.COLLECTION_RESTAURANTS).document(restaurantId)
-        val orders = mutableListOf<DocumentSnapshot>()
-        val rootOrders = restaurant.collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
-            .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, restaurantId).get().await()
-        orders.addAll(rootOrders.documents)
-
-        val floors = restaurant.collection(AppConstants.COLLECTION_RES_FLOORS).get().await()
-        for (floor in floors.documents) {
-            val tables = floor.reference.collection(AppConstants.COLLECTION_TABLES).get().await()
-            for (table in tables.documents) {
-                val tableOrders = table.reference.collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
-                    .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, restaurantId).get().await()
-                orders.addAll(tableOrders.documents)
-            }
+        if (restaurantId.isEmpty()) return emptyList()
+        return try {
+            val snapshot = firestore.collectionGroup(AppConstants.COLLECTION_ACTIVE_ORDERS)
+                .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, restaurantId)
+                .get()
+                .await()
+            snapshot.documents
+        } catch (e: Exception) {
+            Log.e(TAG, "getAll collectionGroup query failed for $restaurantId: ${e.message}", e)
+            emptyList()
         }
-        return orders
     }
 }

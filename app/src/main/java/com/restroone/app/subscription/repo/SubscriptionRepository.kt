@@ -2,6 +2,7 @@ package com.restroone.app.subscription.repo
 
 import android.content.Context
 import android.util.Log
+import com.google.firebase.Timestamp
 import com.restroone.app.subscription.models.BillingCycle
 import com.restroone.app.subscription.models.PaymentGateway
 import com.restroone.app.subscription.models.PaymentOrderDetails
@@ -20,6 +21,9 @@ class SubscriptionRepository(private val context: Context) {
     companion object {
         private const val TAG = "SubscriptionRepository"
         private const val COLLECTION_SUBSCRIPTIONS = "subscriptions"
+        private var cachedSubscriptionInfo: UserSubscriptionInfo? = null
+        private var lastSubscriptionFetchTime: Long = 0L
+        private const val CACHE_EXPIRY_MS = 60_000L // 1 minute cache
     }
 
     private val sessionManager = SessionManager(context)
@@ -80,6 +84,12 @@ class SubscriptionRepository(private val context: Context) {
     }
 
     suspend fun getUserSubscriptionInfo(): UserSubscriptionInfo {
+        val now = System.currentTimeMillis()
+        if (cachedSubscriptionInfo != null && (now - lastSubscriptionFetchTime) < CACHE_EXPIRY_MS) {
+            Log.d(TAG, "getUserSubscriptionInfo: Returning cached subscription info")
+            return cachedSubscriptionInfo!!
+        }
+
         val resId = sessionManager.getRestaurantId().ifEmpty { sessionManager.getUid() }
         val ownerUid = sessionManager.getUid().ifEmpty { resId }
 
@@ -106,11 +116,10 @@ class SubscriptionRepository(private val context: Context) {
                         val planId = subDoc.getString("planId")
                         val autoRenew = subDoc.getBoolean("autoRenew") ?: true
 
-                        val now = System.currentTimeMillis()
                         val daysLeft = if (expiry > now) ((expiry - now) / (1000 * 60 * 60 * 24)).toInt() else 0
                         val status = parseSubscriptionStatus(statusStr, daysLeft)
 
-                        return UserSubscriptionInfo(
+                        val info = UserSubscriptionInfo(
                             status = status,
                             planId = planId,
                             subscriptionId = subId,
@@ -119,6 +128,9 @@ class SubscriptionRepository(private val context: Context) {
                             expiryDateTimestamp = expiry,
                             autoRenew = autoRenew
                         )
+                        cachedSubscriptionInfo = info
+                        lastSubscriptionFetchTime = now
+                        return info
                     }
                 }
 
@@ -129,7 +141,7 @@ class SubscriptionRepository(private val context: Context) {
 
                     val expiry = when (val exp = subMap["expiryDateTimestamp"]) {
                         is Number -> exp.toLong()
-                        is com.google.firebase.Timestamp -> exp.toDate().time
+                        is Timestamp -> exp.toDate().time
                         is java.util.Date -> exp.time
                         is String -> exp.toLongOrNull() ?: (System.currentTimeMillis() + 30L * 24 * 3600 * 1000)
                         else -> (System.currentTimeMillis() + 30L * 24 * 3600 * 1000)
@@ -137,18 +149,17 @@ class SubscriptionRepository(private val context: Context) {
 
                     val start = when (val st = subMap["startDateTimestamp"]) {
                         is Number -> st.toLong()
-                        is com.google.firebase.Timestamp -> st.toDate().time
+                        is Timestamp -> st.toDate().time
                         is java.util.Date -> st.time
                         is String -> st.toLongOrNull() ?: System.currentTimeMillis()
                         else -> System.currentTimeMillis()
                     }
 
                     val autoRenew = subMap["autoRenew"] as? Boolean ?: true
-                    val now = System.currentTimeMillis()
                     val daysLeft = if (expiry > now) ((expiry - now) / (1000 * 60 * 60 * 24)).toInt() else 0
                     val status = parseSubscriptionStatus(statusStr, daysLeft)
 
-                    return UserSubscriptionInfo(
+                    val info = UserSubscriptionInfo(
                         status = status,
                         planId = planId,
                         subscriptionId = null,
@@ -157,9 +168,15 @@ class SubscriptionRepository(private val context: Context) {
                         expiryDateTimestamp = expiry,
                         autoRenew = autoRenew
                     )
+                    cachedSubscriptionInfo = info
+                    lastSubscriptionFetchTime = now
+                    return info
                 }
             }
-            UserSubscriptionInfo()
+            val defaultInfo = UserSubscriptionInfo()
+            cachedSubscriptionInfo = defaultInfo
+            lastSubscriptionFetchTime = now
+            defaultInfo
         } catch (e: Exception) {
             Log.e(TAG, "getUserSubscriptionInfo: Error fetching subscription", e)
             UserSubscriptionInfo()

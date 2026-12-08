@@ -2,14 +2,11 @@ package com.restroone.app.staff_dash.waiter_screens.order.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.restroone.app.R
 import com.restroone.app.databinding.ItemActiveOrderCardBinding
 import com.restroone.app.staff_dash.waiter_screens.order.models.ActiveOrderCardData
-import com.restroone.app.staff_dash.waiter_screens.order.models.ActiveOrderStatus
 
 import com.restroone.app.staff_dash.utils.StatusUIUtils
 

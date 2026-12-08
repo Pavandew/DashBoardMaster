@@ -14,6 +14,7 @@ import com.restroone.app.R
 import com.restroone.app.databinding.FragmentHelpSupportBinding
 import com.restroone.app.manager_single_res_dash.settings.adapter.TermsClauseAdapter
 import com.restroone.app.manager_single_res_dash.settings.adapter.TermsClauseModel
+import com.restroone.app.utils.LegalNavigationUtils
 
 class HelpSupportFragment : Fragment() {
 
@@ -81,11 +82,11 @@ class HelpSupportFragment : Fragment() {
         }
 
         binding.btnReadFullTermsConditions.setOnClickListener {
-            com.restroone.app.utils.LegalNavigationUtils.openTermsAndConditions(requireContext())
+           LegalNavigationUtils.openTermsAndConditions(requireContext())
         }
 
         binding.btnReadFullPrivacyPolicy.setOnClickListener {
-            com.restroone.app.utils.LegalNavigationUtils.openPrivacyPolicy(requireContext())
+            LegalNavigationUtils.openPrivacyPolicy(requireContext())
         }
 
         binding.btnRequestAccountDeletion.setOnClickListener {
@@ -98,7 +99,7 @@ class HelpSupportFragment : Fragment() {
             .setTitle("Account Deletion Request")
             .setMessage("Under Google Play policy and DPDP guidelines, you can request full deletion of your account and personal data.\n\n• Staff Users: Credential & profile deletion.\n• Restaurant Owners: Account closure & subscription cancellation (financial records retained as per law).\n\nWould you like to open the official deletion portal?")
             .setPositiveButton("Open Web Portal") { _, _ ->
-                com.restroone.app.utils.LegalNavigationUtils.openAccountDeletion(requireContext())
+                LegalNavigationUtils.openAccountDeletion(requireContext())
             }
             .setNegativeButton("Cancel", null)
             .show()

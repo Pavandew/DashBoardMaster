@@ -11,6 +11,7 @@ import com.restroone.app.subscription.repo.SubscriptionRepository
 import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.SessionManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.restroone.app.utils.AppRoleConstants
 import kotlinx.coroutines.launch
 
 class ProfileInfoSettingsBottomSheet : BottomSheetDialogFragment() {
@@ -50,8 +51,8 @@ class ProfileInfoSettingsBottomSheet : BottomSheetDialogFragment() {
         val userName = sessionManager.getUserName() ?: "User"
         val rawRole = sessionManager.getRole()
         val displayRole = when (rawRole) {
-            AppConstants.ROLE_OWNER_SINGLE -> "Single Restaurant Owner"
-            AppConstants.ROLE_MANAGER -> "Restaurant Manager"
+            AppRoleConstants.ROLE_OWNER_SINGLE -> "Single Restaurant Owner"
+            AppRoleConstants.ROLE_MANAGER -> "Restaurant Manager"
             else -> rawRole.replace("_", " ").lowercase().replaceFirstChar { it.uppercase() }
         }
 

@@ -271,6 +271,8 @@ class OrderTakingRepository {
                 AppConstants.FIELD_ORDER_TYPE to orderData.orderType,
                 AppConstants.FIELD_SPECIAL_NOTES to orderData.specialNotes,
                 AppConstants.FIELD_WAITER_ID to orderData.waiterId,
+                AppConstants.FIELD_ORDER_STATUS to orderData.orderStatus,
+                AppConstants.FIELD_PAYMENT_METHOD to orderData.paymentMethod,
                 "items" to orderData.items.map { item ->
                     mapOf(
                         "itemId" to item.itemId,

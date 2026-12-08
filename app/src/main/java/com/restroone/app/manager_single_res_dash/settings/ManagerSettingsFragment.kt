@@ -20,6 +20,7 @@ import com.restroone.app.manager_single_res_dash.settings.model.SettingsOption
 import com.restroone.app.manager_single_res_dash.repo.RestaurantDetailsRepository
 import com.restroone.app.subscription.views.SubscriptionPlansFragment
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.LogoutManager
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -187,8 +188,8 @@ class ManagerSettingsFragment : Fragment() {
         val userName = sessionManager.getUserName() ?: "User"
         val rawRole = sessionManager.getRole()
         val displayRole = when (rawRole) {
-            AppConstants.ROLE_OWNER_SINGLE -> "Single Restaurant Owner"
-            AppConstants.ROLE_MANAGER -> "Restaurant Manager"
+            AppRoleConstants.ROLE_OWNER_SINGLE -> "Single Restaurant Owner"
+            AppRoleConstants.ROLE_MANAGER -> "Restaurant Manager"
             else -> rawRole.replace("_", " ").lowercase().replaceFirstChar { it.uppercase() }
         }
 

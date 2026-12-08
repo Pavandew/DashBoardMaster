@@ -18,6 +18,7 @@ import com.restroone.app.staff_dash.kitchen_screens.model.InventoryItem
 import com.restroone.app.staff_dash.kitchen_screens.viewModel.KitchenInventoryViewModel
 import com.restroone.app.staff_dash.kitchen_screens.utils.KitchenDialogHelper
 import com.restroone.app.staff_dash.waiter_screens.table.adapter.FloorChipsAdapter
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -53,8 +54,8 @@ class KitchenInventoryFragment : Fragment() {
         
         Log.d(TAG, "onViewCreated: Initialized for Restaurant: $restaurantId")
 
-        val userRole = sessionManager.getRole().lowercase()
-        val canEdit = userRole == "manager" || userRole == "chef" || userRole == "owner_single" || userRole == "owner_multi"
+        val userRole = sessionManager.getRole()
+        val canEdit = AppRoleConstants.isManagerRole(userRole) || AppRoleConstants.isKitchenRole(userRole)
 
         setupToolbar()
         setupFilters()

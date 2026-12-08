@@ -20,6 +20,7 @@ import com.restroone.app.manager_single_res_dash.models.MenuFoodItemsData
 import com.restroone.app.manager_single_res_dash.uistate.MenuItemUiState
 import com.restroone.app.manager_single_res_dash.viewModel.MenuItemViewModel
 import com.restroone.app.utils.AppConstants
+import com.restroone.app.utils.AppRoleConstants
 import com.restroone.app.utils.MenuDialogHelper
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -101,7 +102,7 @@ class MenuItemListFragment : Fragment() {
             onItemClick = { selectedFoodItem ->
                 Log.d(TAG, "Selected food item: ${selectedFoodItem.itemName} -> ID: ${selectedFoodItem.id}")
                 val hasMenuPermission = sessionManager.hasPermission("menu_access")
-                val canManageMenu = (userRole != AppConstants.ROLE_STAFF) || hasMenuPermission
+                val canManageMenu = AppRoleConstants.isManagerRole(userRole) || hasMenuPermission
 
                 if (!canManageMenu) {
                     return@FoodItemListAdapter
@@ -124,7 +125,7 @@ class MenuItemListFragment : Fragment() {
             },
             onItemLongClick = { targetFoodItem ->
                 val hasMenuPermission = sessionManager.hasPermission("menu_access")
-                if (userRole != AppConstants.ROLE_STAFF || hasMenuPermission) {
+                if (AppRoleConstants.isManagerRole(userRole) || hasMenuPermission) {
                     showDeleteConfirmationPopup(targetFoodItem)
                 } else {
                     Log.w(TAG, "Action Denied: Staff roles are unauthorized to delete menu items.")
@@ -141,7 +142,7 @@ class MenuItemListFragment : Fragment() {
 
     private fun setupRoleBasedAccess() {
         val hasMenuPermission = sessionManager.hasPermission("menu_access")
-        val canManageMenu = (userRole != AppConstants.ROLE_STAFF) || hasMenuPermission
+        val canManageMenu = AppRoleConstants.isManagerRole(userRole) || hasMenuPermission
 
         if (!canManageMenu) {
             Log.i(TAG, "Staff member without menu permission detected. Hiding add item button.")
