@@ -252,15 +252,15 @@ service cloud.firestore {
     }
 
     match /restaurants/{restaurantId}/menu_categories/{categoryId} {
-      allow read: if isTenantMember(restaurantId);
+      allow read: if true;
       allow write: if isOwnerOrManager(restaurantId);
 
       match /menu_food_items/{itemId} {
-        allow read: if isTenantMember(restaurantId);
+        allow read: if true;
         allow write: if isOwnerOrManager(restaurantId);
 
         match /addons/{addonId} {
-          allow read: if isTenantMember(restaurantId);
+          allow read: if true;
           allow write: if isOwnerOrManager(restaurantId);
         }
       }

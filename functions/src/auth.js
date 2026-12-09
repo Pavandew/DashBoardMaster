@@ -68,10 +68,51 @@ exports.registerUser = onAppCheckCall(async (request) => {
 });
 
 exports.isMobileRegistered = onAppCheckCall(async (request) => {
-    const mobile = normalizeMobile(request.data?.mobile);
-    if (!/^\+91\d{10}$/.test(mobile)) {
+    const rawMobile = request.data?.mobile || "";
+    const cleanDigits = String(rawMobile).replace(/[^\d]/g, "");
+    if (cleanDigits.length < 10) {
         throw new HttpsError("invalid-argument", "A valid Indian mobile number is required.");
     }
+    const tenDigits = cleanDigits.slice(-10);
+    const formattedMobile = `+91${tenDigits}`;
+    const variations = [formattedMobile, tenDigits, `+91 ${tenDigits}`];
+
+    // 1. Check mobileMappings document first
+    for (const varMobile of variations) {
+        try {
+            const mappingDoc = await db.collection("mobileMappings").doc(varMobile).get();
+            if (mappingDoc.exists && typeof mappingDoc.get("uid") === "string" && mappingDoc.get("uid")) {
+                console.log(`🟢 [isMobileRegistered] Found registered mobile in mobileMappings: ${varMobile}`);
+                return { registered: true, uid: mappingDoc.get("uid") };
+            }
+        } catch (e) {
+            console.warn(`⚠️ [isMobileRegistered] Error checking mobileMappings for ${varMobile}:`, e.message);
+        }
+    }
+
+    // 2. Query users collection by mobile or phone
+    for (const varMobile of variations) {
+        try {
+            let userQuery = await db.collection("users").where("mobile", "==", varMobile).limit(1).get();
+            if (userQuery.empty) {
+                userQuery = await db.collection("users").where("phone", "==", varMobile).limit(1).get();
+            }
+            if (!userQuery.empty) {
+                const foundUid = userQuery.docs[0].id;
+                console.log(`🟢 [isMobileRegistered] Found user in users collection: ${varMobile}, UID: ${foundUid}`);
+                // Auto-heal mobileMappings
+                await db.collection("mobileMappings").doc(formattedMobile).set({
+                    uid: foundUid,
+                    createdAt: Date.now()
+                }, { merge: true });
+                return { registered: true, uid: foundUid };
+            }
+        } catch (e) {
+            console.warn(`⚠️ [isMobileRegistered] Error querying users collection for ${varMobile}:`, e.message);
+        }
+    }
+
+    console.log(`🔴 [isMobileRegistered] Mobile ${formattedMobile} is NOT registered.`);
     return { registered: false };
 });
 

@@ -22,9 +22,21 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
     if (requestedOrderId.length > 120 || requestedOrderId.includes("/")) {
         throw new HttpsError("invalid-argument", "Order ID is invalid.");
     }
-    const actor = await assertRestaurantRole(request, restaurantId, [
-        "waiter", "head waiter", "waiter_staff", "manager", "cashier", "billing"
-    ]);
+
+    const isQrGuest = String(order.waiterId || "").toLowerCase() === "qr_guest"
+        || (String(order.orderType || "").toUpperCase() === "DINE_IN" && !request.auth?.uid);
+
+    let actor = { staffDocId: "", user: {} };
+    if (!isQrGuest && request.auth?.uid) {
+        try {
+            actor = await assertRestaurantRole(request, restaurantId, [
+                "waiter", "head waiter", "waiter_staff", "manager", "cashier", "billing"
+            ]);
+        } catch (e) {
+            actor = { staffDocId: "", user: {} };
+        }
+    }
+
     const restaurantRef = db.collection("restaurants").doc(restaurantId);
     const isCounterOrder = String(floorId || "").toLowerCase().includes("counter")
         || String(floorId || "").toLowerCase().includes("takeaway")
@@ -42,7 +54,7 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
     const orderRef = existingOrderDocId
         ? orderCollection.doc(String(existingOrderDocId))
         : orderCollection.doc();
-    const userRef = db.collection("users").doc(request.auth.uid);
+    const userRef = request.auth?.uid ? db.collection("users").doc(request.auth.uid) : null;
     const staffRef = actor.staffDocId
         ? restaurantRef.collection("staff").doc(actor.staffDocId)
         : null;
@@ -50,18 +62,20 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
     await db.runTransaction(async (transaction) => {
         const [userSnapshot, restaurantSnapshot, tableSnapshot, existingSnapshot, staffSnapshot] =
             await Promise.all([
-                transaction.get(userRef),
+                userRef ? transaction.get(userRef) : Promise.resolve(null),
                 transaction.get(restaurantRef),
                 tableRef ? transaction.get(tableRef) : Promise.resolve(null),
-                transaction.get(orderRef),
+                orderRef ? transaction.get(orderRef) : Promise.resolve(null),
                 staffRef ? transaction.get(staffRef) : Promise.resolve(null)
             ]);
-        const role = String(userSnapshot.get("role") || "").toLowerCase();
-        const owner = ["owner_single", "owner_multi"].includes(role)
+        const role = userSnapshot?.exists ? String(userSnapshot.get("role") || "").toLowerCase() : "";
+        const owner = userSnapshot?.exists
+            && ["owner_single", "owner_multi"].includes(role)
             && userSnapshot.get("status") === "Active"
             && userSnapshot.get("isVerified") === true
-            && restaurantSnapshot.get("ownerUid") === request.auth.uid;
-        const staffAllowed = userSnapshot.get("restaurantId") === restaurantId
+            && restaurantSnapshot.get("ownerUid") === request.auth?.uid;
+        const staffAllowed = userSnapshot?.exists
+            && userSnapshot.get("restaurantId") === restaurantId
             && userSnapshot.get("status") === "Active"
             && staffSnapshot?.exists
             && userSnapshot.get("staffDocId") === actor.staffDocId
@@ -69,8 +83,11 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
             && staffSnapshot.get("status") === "Active"
             && String(staffSnapshot.get("role") || "").toLowerCase() === role
             && ["waiter", "head waiter", "waiter_staff", "manager", "cashier", "billing"].includes(role);
-        if (!restaurantSnapshot.exists || (!isCounterOrder && (!tableSnapshot || !tableSnapshot.exists))
-            || (!owner && !staffAllowed)
+
+        const isQrGuestOrder = isQrGuest && Boolean(tableId);
+
+        if (!restaurantSnapshot.exists
+            || (!owner && !staffAllowed && !isQrGuestOrder)
             || (existingOrderDocId && !existingSnapshot.exists)) {
             throw new HttpsError("permission-denied", "Order actor, table, or existing order is not authorized.");
         }
@@ -171,9 +188,9 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
             paymentMethod: targetPaymentMethod,
             paidAt: isPaidAtSubmission ? now : (existingSnapshot.exists ? existingSnapshot.get("paidAt") || null : null),
             restaurantId,
-            waiterId: request.auth.uid,
-            orderSource: "WAITER",
-            orderedBy: String(actor.user?.fullName || actor.user?.staffName || actor.user?.name || ""),
+            waiterId: request.auth?.uid || "qr_guest",
+            orderSource: isQrGuest ? "QR_GUEST" : "WAITER",
+            orderedBy: String(actor.user?.fullName || actor.user?.staffName || order.customerName || "QR Guest"),
             timestamp: existingSnapshot.exists ? existingSnapshot.get("timestamp") || now : now,
             orderDocPath: orderRef.path
         });
