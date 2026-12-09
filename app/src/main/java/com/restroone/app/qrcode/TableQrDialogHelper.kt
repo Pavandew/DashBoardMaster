@@ -29,7 +29,7 @@ object TableQrDialogHelper {
         val orderingUrl = "https://restroone.app/order?restaurantId=$restaurantId&tableId=$tableId&tableName=$tableName"
 
         binding.tvTableInfo.text = "Table: $tableName • Floor: $floorName"
-        binding.tvQrUrl.text = orderingUrl
+        binding.tvQrUrl.visibility = android.view.View.GONE
 
         // Generate QR Code bitmap
         val qrBitmap = QRCodeGenerator.generateQRCode(orderingUrl, 512, 512)
