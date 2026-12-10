@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 sealed interface PhoneCheckState {
     object Idle : PhoneCheckState
@@ -99,16 +102,19 @@ class StaffFormViewModel(
         val generatedStaffId = "${cleanedName}${mobileSuffix}"
         val generatedPassword = generateRandomPin()
 
+        val currentTimestamp = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
+
         // Appends step 2 validation criteria and newly generated credentials
         val finalData = _currentStaffData.value.copy(
             staffId = generatedStaffId,
             password = generatedPassword,
             documentType = documentType,
             documentNumber = documentNumber,
-            permissions = permission
+            permissions = permission,
+            updatedAt = currentTimestamp
         )
 
-        Log.d(TAG, "FINAL SUBMISSION PAYLOAD: ID=$generatedStaffId")
+        Log.d(TAG, "FINAL SUBMISSION PAYLOAD: ID=$generatedStaffId, RegisteredAt=$currentTimestamp")
 
         viewModelScope.launch {
             _uiState.value = FirebaseUiState.Loading
@@ -121,13 +127,16 @@ class StaffFormViewModel(
     private fun handleUpdateStaff(
         context: android.content.Context, ownerUid: String, documentType: String, documentNumber: String, permission: List<String>
     ) {
+        val lastUpdatedTimestamp = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date())
+
         val finalData = _currentStaffData.value.copy(
             documentType = documentType,
             documentNumber = documentNumber,
-            permissions = permission
+            permissions = permission,
+            updatedAt = lastUpdatedTimestamp
         )
 
-        Log.d(TAG, "FINAL UPDATE PAYLOAD: ID=${finalData.id}, Name=${finalData.staffName}")
+        Log.d(TAG, "FINAL UPDATE PAYLOAD: ID=${finalData.id}, Name=${finalData.staffName}, UpdatedAt=$lastUpdatedTimestamp")
 
         viewModelScope.launch {
             _uiState.value = FirebaseUiState.Loading

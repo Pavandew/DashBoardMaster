@@ -12,8 +12,8 @@ import com.restroone.app.databinding.ItemFormHeaderBinding
 import com.restroone.app.databinding.ItemFormPersonalBinding
 import com.restroone.app.databinding.ItemFormWorkBinding
 import com.restroone.app.manager_single_res_dash.models.StaffDataModel
+import com.restroone.app.utils.AppRoleConstants
 import com.google.android.material.datepicker.MaterialDatePicker
-import coil.load
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -71,44 +71,43 @@ class AddStaffFormAdapter(
         when (holder) {
             is WorkViewHolder -> {
                 val context = holder.itemView.context
+                val b = holder.binding
 
-                // 1. Set up Roles Spinner
-                val roles = listOf("Waiter", "Head Waiter", "Chef", "Master Chef", "Cashier", "Manager")
+                // 1. Set up Roles Dropdown
+                val roles = AppRoleConstants.STAFF_ASSIGNABLE_ROLES
                 val rolesAdapter = ArrayAdapter(context, R.layout.item_dropdown_menu_popup, roles)
-                rolesAdapter.setDropDownViewResource(R.layout.item_dropdown_menu_popup)
-                holder.binding.spinnerRole.adapter = rolesAdapter
-                
-                // Pre-fill role if exists
-                initialData?.role?.let { role ->
-                    val index = roles.indexOf(role)
-                    if (index >= 0) {
-                        holder.binding.spinnerRole.post {
-                            holder.binding.spinnerRole.setSelection(index, false)
-                        }
-                    }
+                b.etRole.setAdapter(rolesAdapter)
+                b.etRole.setDropDownBackgroundResource(R.drawable.bg_dark_dropdown_popup)
+
+                if (!initialData?.role.isNullOrEmpty()) {
+                    b.etRole.setText(initialData.role, false)
+                } else {
+                    b.etRole.text = null
                 }
 
-                // 2. Set up Shifts Spinner
+                b.etRole.setOnClickListener { b.etRole.showDropDown() }
+                b.ivRoleDropdownArrow.setOnClickListener { b.etRole.showDropDown() }
+
+                // 2. Set up Shifts Dropdown
                 val shifts = listOf("Morning", "Evening", "Night")
                 val shiftsAdapter = ArrayAdapter(context, R.layout.item_dropdown_menu_popup, shifts)
-                shiftsAdapter.setDropDownViewResource(R.layout.item_dropdown_menu_popup)
-                holder.binding.spinnerRoleShift.adapter = shiftsAdapter
+                b.etShift.setAdapter(shiftsAdapter)
+                b.etShift.setDropDownBackgroundResource(R.drawable.bg_dark_dropdown_popup)
 
-                // Pre-fill shift if exists
-                initialData?.shift?.let { shift ->
-                    val index = shifts.indexOf(shift)
-                    if (index >= 0) {
-                        holder.binding.spinnerRoleShift.post {
-                            holder.binding.spinnerRoleShift.setSelection(index, false)
-                        }
-                    }
+                if (!initialData?.shift.isNullOrEmpty()) {
+                    b.etShift.setText(initialData.shift, false)
+                } else {
+                    b.etShift.text = null
                 }
 
-                // Pre-fill joining date and salary
-                holder.binding.etJoiningDate.setText(inputJoiningDate)
-                holder.binding.etSalary.setText(inputSalary)
+                b.etShift.setOnClickListener { b.etShift.showDropDown() }
+                b.ivShiftDropdownArrow.setOnClickListener { b.etShift.showDropDown() }
 
-                holder.binding.etJoiningDate.addTextChangedListener(object : TextWatcher {
+                // Pre-fill joining date and salary
+                b.etJoiningDate.setText(inputJoiningDate)
+                b.etSalary.setText(inputSalary)
+
+                b.etJoiningDate.addTextChangedListener(object : TextWatcher {
                     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                         inputJoiningDate = s?.toString()?.trim() ?: ""
@@ -116,7 +115,7 @@ class AddStaffFormAdapter(
                     override fun afterTextChanged(s: Editable?) {}
                 })
 
-                holder.binding.etSalary.addTextChangedListener(object : TextWatcher {
+                b.etSalary.addTextChangedListener(object : TextWatcher {
                     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                         inputSalary = s?.toString()?.trim() ?: ""
@@ -124,7 +123,7 @@ class AddStaffFormAdapter(
                     override fun afterTextChanged(s: Editable?) {}
                 })
 
-                holder.binding.etJoiningDate.setOnClickListener {
+                b.etJoiningDate.setOnClickListener {
                     val datePicker = MaterialDatePicker.Builder.datePicker()
                         .setTitleText("Select Joining Date")
                         .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
@@ -142,23 +141,23 @@ class AddStaffFormAdapter(
                         }
 
                         val formattedDate = outputFormat.format(Date(selectionTimestamp))
-                        holder.binding.etJoiningDate.setText(formattedDate)
+                        b.etJoiningDate.setText(formattedDate)
                         inputJoiningDate = formattedDate
                     }
                 }
 
                 // 3. Handle the action click
-                holder.binding.btnNext.setOnClickListener {
+                b.btnNext.setOnClickListener {
                     val pHolder = personalHolder
                     val wHolder = workHolder
 
                     val fullName = pHolder?.binding?.etFullName?.text?.toString()?.trim() ?: inputName
                     val mobileNum = pHolder?.binding?.etMobileNumber?.text?.toString()?.trim() ?: inputMobile
                     val emailAddr = pHolder?.binding?.etEmailAddress?.text?.toString()?.trim() ?: inputEmail
-                    val roleStr = wHolder?.binding?.spinnerRole?.selectedItem?.toString() ?: initialData?.role ?: "Waiter"
+                    val roleStr = wHolder?.binding?.etRole?.text?.toString()?.trim() ?: initialData?.role ?: "Waiter"
                     val deptStr = getDepartmentForRole(roleStr)
                     val joiningDateStr = wHolder?.binding?.etJoiningDate?.text?.toString()?.trim() ?: inputJoiningDate
-                    val shiftStr = wHolder?.binding?.spinnerRoleShift?.selectedItem?.toString() ?: initialData?.shift ?: "Morning"
+                    val shiftStr = wHolder?.binding?.etShift?.text?.toString()?.trim() ?: initialData?.shift ?: "Morning"
                     val salaryStr = wHolder?.binding?.etSalary?.text?.toString()?.trim() ?: inputSalary
 
                     onNextClicked(
@@ -176,15 +175,6 @@ class AddStaffFormAdapter(
             }
             is PersonalViewHolder -> {
                 val b = holder.binding
-
-                // Pre-fill profile photo if available
-                initialData?.profilePhotoUrl?.takeIf { it.isNotEmpty() }?.let { photoUrl ->
-                    b.ivAvatar.load(photoUrl) {
-                        crossfade(true)
-                        placeholder(R.drawable.person)
-                        error(R.drawable.person)
-                    }
-                }
 
                 // Pre-fill text fields
                 b.etFullName.setText(inputName)
@@ -242,10 +232,10 @@ class AddStaffFormAdapter(
     }
 
     private fun getDepartmentForRole(role: String): String {
-        return when (role.lowercase()) {
-            "chef", "kitchen", "cook" -> "Kitchen"
-            "cashier", "billing" -> "Billing"
-            "manager" -> "Management"
+        return when {
+            AppRoleConstants.isKitchenRole(role) -> "Kitchen"
+            AppRoleConstants.isCashierRole(role) -> "Billing"
+            AppRoleConstants.isManagerRole(role) -> "Management"
             else -> "Service"
         }
     }

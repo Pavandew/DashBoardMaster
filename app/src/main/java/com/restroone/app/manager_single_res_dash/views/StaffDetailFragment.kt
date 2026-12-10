@@ -49,7 +49,7 @@ class StaffDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
-            parentFragmentManager.popBackStack()
+            handleBackNavigation()
         }
 
         setupToolbar()
@@ -74,6 +74,19 @@ class StaffDetailFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        @Suppress("DEPRECATION")
+        val initialStaff = arguments?.getSerializable("STAFF_MODEL") as? StaffDataModel
+        val staffDocId = arguments?.getString("STAFF_DOCUMENT_ID") ?: initialStaff?.id ?: ""
+        val ownerUid = SessionManager(requireContext()).getRestaurantId()
+
+        if (ownerUid.isNotEmpty() && staffDocId.isNotEmpty()) {
+            Log.d(TAG, "onResume Sync matching Staff ID: '$staffDocId'")
+            viewModel.loadStaffProfile(ownerUid, staffDocId)
+        }
+    }
+
     private fun setupToolbar() {
         val toolbar = binding.detailToolbar
         val context = requireContext()
@@ -89,7 +102,7 @@ class StaffDetailFragment : Fragment() {
         // Use Notification icon slot as Edit button for Details view
         toolbar.toolbarImgNotification.apply {
             visibility = View.VISIBLE
-            setImageResource(R.drawable.person) // I will use 'person' for now if edit icon isn't found, but user should change it
+            setImageResource(R.drawable.ic_edit_24dp)
             setColorFilter(whiteColor)
             setOnClickListener {
                 val state = viewModel.uiState.value
@@ -103,8 +116,21 @@ class StaffDetailFragment : Fragment() {
             }
         }
 
-        toolbar.toolbarImgMenu.setOnClickListener {
+        toolbar.toolbarImgMenu.apply {
+            setColorFilter(whiteColor)
+            setOnClickListener {
+                handleBackNavigation()
+            }
+        }
+    }
+
+    private fun handleBackNavigation() {
+        if (parentFragmentManager.backStackEntryCount > 0) {
             parentFragmentManager.popBackStack()
+        } else {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.manager_fragmentContainer, StaffManagementFragment())
+                .commit()
         }
     }
 
@@ -151,6 +177,7 @@ class StaffDetailFragment : Fragment() {
         binding.tvDetailDepartment.text = data.department.ifEmpty { "General" }
         binding.tvDetailShift.text = data.shift.ifEmpty { "Not Allocated" }
         binding.tvDetailSalary.text = if (data.salary.isNotEmpty()) "₹ ${data.salary}" else "Confidential"
+        binding.tvDetailLastUpdated.text = data.updatedAt.ifEmpty { data.joiningDate.ifEmpty { "Recently Added" } }
 
         binding.tvDetailMobile.text = data.mobile.ifEmpty { "N/A" }
         binding.tvDetailEmail.text = data.email.ifEmpty { "N/A" }

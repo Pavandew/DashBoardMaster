@@ -71,7 +71,8 @@ function staffProfileFromInput(input) {
         documentType: String(input.documentType || "").trim(),
         documentNumber: String(input.documentNumber || "").trim(),
         profilePhotoUrl: String(input.profilePhotoUrl || "").trim(),
-        documentImageUrl: String(input.documentImageUrl || "").trim()
+        documentImageUrl: String(input.documentImageUrl || "").trim(),
+        updatedAt: String(input.updatedAt || "").trim()
     };
 
     if (!profile.staffId || !profile.staffName || !profile.mobile) {

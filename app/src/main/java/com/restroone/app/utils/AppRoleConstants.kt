@@ -29,6 +29,31 @@ object AppRoleConstants {
     const val ROLE_BILLING = "billing"
 
     /**
+     * List of assignable staff roles for creation & edit forms.
+     * Uses exact mapped values matching AppRoleConstants role definitions.
+     */
+    val STAFF_ASSIGNABLE_ROLES = listOf(
+        "Waiter",
+        "Head Waiter",
+        "Chef",
+        "Master Chef",
+        "Cashier",
+        "Manager"
+    )
+
+    /**
+     * List of raw backend role string constants.
+     */
+    val RAW_STAFF_ROLES = listOf(
+        ROLE_WAITER,
+        ROLE_HEAD_WAITER,
+        ROLE_CHEF,
+        ROLE_MASTER_CHEF,
+        ROLE_CASHIER,
+        ROLE_MANAGER
+    )
+
+    /**
      * Checks if the given role string represents a Manager or Owner.
      */
     fun isManagerRole(role: String): Boolean {

@@ -4,27 +4,29 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="4dp"
-    app:cardBackgroundColor="#131926"
-    app:cardCornerRadius="12dp"
-    app:strokeWidth="1dp"
-    app:strokeColor="#222C3F">
+    android:layout_marginVertical="5dp"
+    android:layout_marginHorizontal="2dp"
+    app:cardBackgroundColor="#131826"
+    app:cardCornerRadius="14dp"
+    app:strokeColor="#222E45"
+    app:strokeWidth="1dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:padding="12dp">
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="14dp">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivDocIcon"
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:layout_centerVertical="true"
-            android:background="#1C2434"
+            android:background="#1E2738"
             android:padding="10dp"
-            android:src="@drawable/person"
+            android:src="@drawable/ic_badge_24dp"
             app:shapeAppearanceOverlay="@style/CircleImage"
-            app:tint="#FFFFFF" />
+            app:tint="#3B82F6" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -33,39 +35,42 @@
             android:layout_toStartOf="@id/btnUploadDoc"
             android:layout_centerVertical="true"
             android:layout_marginStart="14dp"
-            android:layout_marginEnd="14dp"
+            android:layout_marginEnd="12dp"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tvDocTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Aadhar Card *"
+                android:text="Identity Document *"
+                android:fontFamily="@font/poppins_semibold"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/tvDocSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Upload Aadhar Card"
-                android:textColor="#8C96A5"
-                android:textSize="13sp" />
+                android:text="Upload verification copy"
+                android:fontFamily="@font/poppins_regular"
+                android:textColor="#94A3B8"
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <ImageView
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/btnUploadDoc"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
-            android:src="@android:drawable/stat_sys_upload"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_upload_24dp"
+            android:background="#1E2738"
+            android:padding="9dp"
             android:clickable="true"
             android:focusable="true"
-            app:tint="#8C96A5" />
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            app:tint="#3B82F6" />
 
     </RelativeLayout>
 </com.google.android.material.card.MaterialCardView>

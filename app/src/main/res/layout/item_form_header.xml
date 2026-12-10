@@ -1,76 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout android:layout_width="match_parent"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:paddingHorizontal="20dp"
-    android:paddingTop="12dp"
-    android:paddingBottom="20dp"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    android:layout_marginHorizontal="4dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginBottom="16dp"
+    app:cardBackgroundColor="#131826"
+    app:cardCornerRadius="16dp"
+    app:strokeColor="#222E45"
+    app:strokeWidth="1dp">
 
-    <!-- STEP 1 -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center">
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp">
 
-        <TextView
-            android:id="@+id/tvStepOneCircle"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_circle_primary"
-            android:gravity="center"
-            android:text="1"
-            android:textColor="@android:color/white"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvStepOneLabel"
+        <!-- STEP 1 -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Staff Details"
-            android:textColor="@color/blue_gradient_end"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-    <!-- CONNECTOR -->
-    <View
-        android:id="@+id/viewProgressLine"
-        android:layout_width="0dp"
-        android:layout_height="2dp"
-        android:layout_weight="1"
-        android:layout_marginHorizontal="12dp"
-        android:background="#2D3750" />
+            <TextView
+                android:id="@+id/tvStepOneCircle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_circle_primary"
+                android:gravity="center"
+                android:text="1"
+                android:fontFamily="@font/poppins_bold"
+                android:textColor="@android:color/white"
+                android:textSize="14sp" />
 
-    <!-- STEP 2 -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="center">
+            <TextView
+                android:id="@+id/tvStepOneLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="Staff Details"
+                android:fontFamily="@font/poppins_semibold"
+                android:textColor="#3B82F6"
+                android:textSize="13sp" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvStepTwoCircle"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_circle_inactive"
-            android:gravity="center"
-            android:text="2"
-            android:textColor="#8C96A5"
-            android:textStyle="bold" />
+        <!-- CONNECTOR -->
+        <View
+            android:id="@+id/viewProgressLine"
+            android:layout_width="0dp"
+            android:layout_height="3dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="12dp"
+            android:background="#222E45" />
 
-        <TextView
-            android:id="@+id/tvStepTwoLabel"
-            android:layout_width="90dp"
+        <!-- STEP 2 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:text="Permissions\n&amp; Documents"
-            android:textColor="#8C96A5"
-            android:textSize="12sp" />
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvStepTwoCircle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/bg_circle_inactive"
+                android:gravity="center"
+                android:text="2"
+                android:fontFamily="@font/poppins_bold"
+                android:textColor="#64748B"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvStepTwoLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="Permissions &amp; Docs"
+                android:fontFamily="@font/poppins_medium"
+                android:textColor="#64748B"
+                android:textSize="13sp" />
+        </LinearLayout>
+
     </LinearLayout>
 
-</LinearLayout>
+</com.google.android.material.card.MaterialCardView>

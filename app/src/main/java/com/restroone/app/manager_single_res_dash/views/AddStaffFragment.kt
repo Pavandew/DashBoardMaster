@@ -82,7 +82,7 @@ class AddStaffFragment : Fragment() {
         formAdapter = AddStaffFormAdapter(currentData) { name, mobile, email, gender, role, department, joiningDate, shift, salary ->
 
             // 1. Run required fields validations
-            if (!isValidInput(name, mobile, email, role, department, joiningDate, shift)) {
+            if (!isValidInput(name, mobile, email, role, department, joiningDate, shift, salary)) {
                 return@AddStaffFormAdapter
             }
 
@@ -128,10 +128,11 @@ class AddStaffFragment : Fragment() {
 
     private fun isValidInput(
         staffName: String, mobile: String, email: String, role: String,
-        department: String, joiningDate: String, shift: String
+        department: String, joiningDate: String, shift: String, salary: String
     ): Boolean {
-        if (staffName.isEmpty() || mobile.isEmpty() || role.isEmpty() ||
-            department.isEmpty() || joiningDate.isEmpty() || shift.isEmpty()) {
+        if (staffName.isEmpty() || mobile.isEmpty() || role.isEmpty() || role == "Choose Role" || role == "Select Role" ||
+            department.isEmpty() || joiningDate.isEmpty() || shift.isEmpty() || shift == "Choose Shift" || shift == "Select Shift" ||
+            salary.isEmpty()) {
             Toast.makeText(requireContext(), "Please fill all required fields (*)", Toast.LENGTH_SHORT).show()
             return false
         }

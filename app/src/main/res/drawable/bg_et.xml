@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Card Background Color -->
-    <solid android:color="#131926" />
+    <!-- Clean High-Contrast Dark Input Surface -->
+    <solid android:color="#182032" />
 
     <!-- Smooth Rounded Corners -->
     <corners android:radius="12dp" />
 
-    <!-- Subtle Border (Stroke) -->
+    <!-- High-Contrast Clearly Visible Border -->
     <stroke
-        android:width="1dp"
-        android:color="@color/bg_card" /> <!-- A sleek, slightly lighter dark grey for contrast -->
+        android:width="1.5dp"
+        android:color="#35476E" />
 </shape>

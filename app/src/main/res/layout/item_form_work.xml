@@ -8,74 +8,166 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        app:cardBackgroundColor="@color/bg_card"
-        app:cardCornerRadius="14dp"
-        app:strokeWidth="0dp">
+        android:layout_marginBottom="20dp"
+        app:cardBackgroundColor="#131826"
+        app:cardCornerRadius="16dp"
+        app:strokeColor="#222E45"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="20dp">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <!-- SECTION HEADER -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Work Details"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="16dp"/>
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="20dp">
 
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="20dp"
+                    android:background="#3B82F6"
+                    android:layout_marginEnd="10dp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Work Details"
+                    android:fontFamily="@font/poppins_bold"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <!-- ROLE / DESIGNATION -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Role / Designation *"
-                android:textColor="#8C96A5"/>
+                android:fontFamily="@font/poppins_medium"
+                android:textColor="#94A3B8"
+                android:textSize="13sp"/>
 
-            <Spinner android:id="@+id/spinnerRole"
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:background="@drawable/bg_et"
                 android:layout_marginTop="6dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_et">
 
-            <TextView android:layout_width="wrap_content"
+                <AutoCompleteTextView
+                    android:id="@+id/etRole"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_toStartOf="@id/ivRoleDropdownArrow"
+                    android:background="@android:color/transparent"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:ellipsize="end"
+                    android:focusable="false"
+                    android:fontFamily="@font/poppins_regular"
+                    android:hint="Choose Role"
+                    android:inputType="none"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="8dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#64748B"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/ivRoleDropdownArrow"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="12dp"
+                    android:src="@drawable/ic_arrow_drop_down_24dp"
+                    app:tint="#3B82F6" />
+            </RelativeLayout>
+
+            <!-- DATE OF JOINING -->
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Date of Joining *"
-                android:textColor="#8C96A5"/>
+                android:fontFamily="@font/poppins_medium"
+                android:textColor="#94A3B8"
+                android:textSize="13sp"/>
 
             <EditText
                 android:id="@+id/etJoiningDate"
                 style="@style/FormEditTextStyle"
-                android:hint="Select Date"
+                android:hint="Select joining date"
+                android:fontFamily="@font/poppins_regular"
                 android:clickable="true"
                 android:focusable="false"/>
 
+            <!-- SHIFT -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Shift *"
-                android:textColor="#8C96A5"/>
+                android:text="Duty Shift *"
+                android:fontFamily="@font/poppins_medium"
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:layout_marginTop="4dp"/>
 
-            <Spinner
-                android:id="@+id/spinnerRole_shift"
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:background="@drawable/bg_et"
                 android:layout_marginTop="6dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_et">
 
+                <AutoCompleteTextView
+                    android:id="@+id/etShift"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_toStartOf="@id/ivShiftDropdownArrow"
+                    android:background="@android:color/transparent"
+                    android:clickable="true"
+                    android:cursorVisible="false"
+                    android:ellipsize="end"
+                    android:focusable="false"
+                    android:fontFamily="@font/poppins_regular"
+                    android:hint="Choose Shift"
+                    android:inputType="none"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="8dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#64748B"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/ivShiftDropdownArrow"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="12dp"
+                    android:src="@drawable/ic_arrow_drop_down_24dp"
+                    app:tint="#3B82F6" />
+            </RelativeLayout>
+
+            <!-- SALARY -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Salary (Optional)"
-                android:textColor="#8C96A5"/>
+                android:text="Salary *"
+                android:fontFamily="@font/poppins_medium"
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:layout_marginTop="4dp"/>
 
             <EditText
                 android:id="@+id/etSalary"
                 style="@style/FormEditTextStyle"
+                android:hint="Enter monthly salary (e.g. 25000)"
+                android:fontFamily="@font/poppins_regular"
                 android:inputType="number"
                 android:imeOptions="actionDone"
                 android:importantForAutofill="no" />
@@ -83,17 +175,18 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- NEXT BUTTON -->
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnNext"
         android:layout_width="match_parent"
         android:layout_height="54dp"
         android:background="@drawable/bg_btn_color_gradient"
-        android:text="Next"
-        android:layout_margin="10dp"
+        android:text="Next: Permissions &amp; Documents →"
+        android:fontFamily="@font/poppins_bold"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp"/>
+        android:textSize="16sp"
+        android:layout_marginHorizontal="4dp"
+        android:layout_marginBottom="24dp"/>
 
 </LinearLayout>

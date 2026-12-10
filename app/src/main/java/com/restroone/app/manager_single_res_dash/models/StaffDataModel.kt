@@ -24,7 +24,8 @@ data class StaffDataModel(
     val documentType: String = "",
     val documentNumber: String = "",
     val profilePhotoUrl: String = "",
-    val documentImageUrl: String = ""
+    val documentImageUrl: String = "",
+    val updatedAt: String = ""
 ): Serializable {
     /**
      * Helper to get the correct number regardless of which field name is used in the database.
@@ -51,7 +52,8 @@ data class StaffDataModel(
             AppConstants.FIELD_DOCUMENT_TYPE to documentType,
             AppConstants.FIELD_DOCUMENT_NUMBER to documentNumber,
             "profilePhotoUrl" to profilePhotoUrl,
-            "documentImageUrl" to documentImageUrl
+            "documentImageUrl" to documentImageUrl,
+            "updatedAt" to updatedAt
         )
     }
 }

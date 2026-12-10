@@ -221,11 +221,8 @@ class PermissionsAndDocumentsFragment : Fragment() {
                 val wasEdit = sharedViewModel.isEditMode.value
                 sharedViewModel.clearFormData()
                 if (wasEdit) {
-                    // If editing, pop back twice to reach list (or pop back once to reach detail which will reload)
-                    // Better to pop back to the list to see the update
-                    parentFragmentManager.popBackStack(AppConstants.BACKSTACK_ADD_STAFF, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
-                    // Detail view is also in backstack, we might want to pop it too or let it stay.
-                    // popBackStack("staff_detail_view", FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                    // Navigate back to StaffDetailFragment to see the updated profile details & timestamp
+                    parentFragmentManager.popBackStack("staff_detail_view", 0)
                 } else {
                     parentFragmentManager.popBackStack(AppConstants.BACKSTACK_ADD_STAFF, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
                 }
@@ -239,25 +236,27 @@ class PermissionsAndDocumentsFragment : Fragment() {
                 sharedViewModel.uiState.collect { state ->
                     when (state) {
                         is FirebaseUiState.Loading -> {
-                            binding.progressBar.visibility = View.VISIBLE
+                            val isEditMode = sharedViewModel.isEditMode.value
+                            binding.tvLoadingTitle.text = if (isEditMode) "Updating Profile..." else "Registering Staff..."
+                            binding.loadingOverlay.visibility = View.VISIBLE
                             binding.btnSubmit.isEnabled = false
                             binding.btnSubmit.text = "Uploading..."
                         }
                         is FirebaseUiState.Success -> {
-                            binding.progressBar.visibility = View.GONE
+                            binding.loadingOverlay.visibility = View.GONE
                             val finalData = sharedViewModel.currentStaffData.value
                             showSuccessDialog(finalData.staffId, finalData.password)
                             sharedViewModel.resetState()
                         }
                         is FirebaseUiState.Error -> {
-                            binding.progressBar.visibility = View.GONE
+                            binding.loadingOverlay.visibility = View.GONE
                             binding.btnSubmit.isEnabled = true
                             binding.btnSubmit.text = "Submit"
                             Toast.makeText(requireContext(), "Error: ${state.message}", Toast.LENGTH_LONG).show()
                             sharedViewModel.resetState()
                         }
                         is FirebaseUiState.Idle -> {
-                            binding.progressBar.visibility = View.GONE
+                            binding.loadingOverlay.visibility = View.GONE
                             binding.btnSubmit.isEnabled = true
                             binding.btnSubmit.text = "Submit"
                         }
