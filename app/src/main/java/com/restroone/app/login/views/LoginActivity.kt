@@ -36,6 +36,7 @@ class LoginActivity : AppCompatActivity() {
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var sessionManager: SessionManager
     private val TAG = "LoginActivity"
+    private var portalAccentColor: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,8 +61,9 @@ class LoginActivity : AppCompatActivity() {
         // +91 is rendered separately in the XML layout for exact baseline alignment.
         when (selectedPortal) {
             AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
+                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.blue_gradient_start)
+                val blueColor = portalAccentColor
                 portalBadge.text = "Multi-Restaurant Portal"
-                val blueColor = androidx.core.content.ContextCompat.getColor(this, R.color.blue_gradient_start)
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(blueColor)
                 binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(blueColor)
                 binding.loginItem.loginTvForgotPassword.setTextColor(blueColor)
@@ -72,8 +74,10 @@ class LoginActivity : AppCompatActivity() {
                 binding.loginItem.loginPasswordLayout.setEndIconTintList(accentTint)
             }
             AppRoleConstants.PORTAL_STAFF -> {
+                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.orange_gradient_start)
+                val orangeColor = portalAccentColor
+
                 portalBadge.text = "Staff Portal"
-                val orangeColor = androidx.core.content.ContextCompat.getColor(this, R.color.orange_gradient_start)
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(orangeColor)
                 binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(orangeColor)
                 binding.loginItem.loginTvForgotPassword.setTextColor(orangeColor)
@@ -87,8 +91,10 @@ class LoginActivity : AppCompatActivity() {
                 binding.loginItem.loginDontHaveCreateAccTv.visibility = View.GONE
             }
             else -> {
+                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.portal_restaurant_primary)
+                val purpleColor = portalAccentColor
+
                 portalBadge.text = "Single Restaurant Portal"
-                val purpleColor = androidx.core.content.ContextCompat.getColor(this, R.color.portal_restaurant_primary)
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(purpleColor)
                 binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(purpleColor)
                 binding.loginItem.loginCreateAccTv.setTextColor(purpleColor)
@@ -103,11 +109,11 @@ class LoginActivity : AppCompatActivity() {
 
     private fun clickListeners() {
         binding.loginItem.loginPhoneEt.doOnTextChanged { _, _, _, _ ->
-            binding.loginItem.loginPhoneLayout.error = null
+            clearLoginError()
         }
 
         binding.loginItem.loginPasswordEt.doOnTextChanged { _, _, _, _ ->
-            binding.loginItem.loginPasswordLayout.error = null
+            clearLoginError()
         }
 
         binding.loginItem.loginCreateAccTv.setOnClickListener {
@@ -121,26 +127,30 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.loginItem.loginBtn.setOnClickListener {
-            binding.loginItem.loginPhoneLayout.error = null
-            binding.loginItem.loginPasswordLayout.error = null
+            clearLoginError()
 
             if (!NetworkUtils.isNetworkAvailable(this)) {
-                Toast.makeText(this, "No internet connection. Please check your network and try again.", Toast.LENGTH_LONG).show()
+                showLoginError(
+                    title = "No internet connection",
+                    message = "Please check your network and try again.",
+                    highlightFields = false
+                )
                 return@setOnClickListener
             }
 
-            val phone =
-                binding.loginItem.loginPhoneEt.text.toString().trim()
-
-            val password =
-                binding.loginItem.loginPasswordEt.text.toString().trim()
+            val phone = binding.loginItem.loginPhoneEt.text.toString().trim()
+            val password = binding.loginItem.loginPasswordEt.text.toString().trim()
 
             viewModel.loginUser(phone, password)
         }
 
         binding.loginItem.loginTvForgotPassword.setOnClickListener {
             if (!NetworkUtils.isNetworkAvailable(this)) {
-                Toast.makeText(this, "No internet connection. Please check your network and try again.", Toast.LENGTH_LONG).show()
+                showLoginError(
+                    title = "No internet connection",
+                    message = "Please check your network and try again.",
+                    highlightFields = false
+                )
                 return@setOnClickListener
             }
             val typedPhone = binding.loginItem.loginPhoneEt.text.toString().trim()
@@ -186,14 +196,11 @@ class LoginActivity : AppCompatActivity() {
                                 )
 
                             if (!isValidPortal) {
-                                binding.loginItem.loginPhoneLayout.error = "Access denied for this portal"
-
-                                Toast.makeText(
-                                    this@LoginActivity,
-                                    "Access denied for this portal",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-
+                                showLoginError(
+                                    title = "Portal access denied",
+                                    message = "This account is not allowed to access the selected portal.",
+                                    highlightFields = true
+                                )
                                 return@collect
                             }
 
@@ -246,33 +253,45 @@ class LoginActivity : AppCompatActivity() {
 
                             setInputsEnabled(true)
                             binding.loginItem.loginBtn.text = "Login"
-
-                            binding.loginItem.loginPhoneLayout.error = null
-                            binding.loginItem.loginPasswordLayout.error = null
+                            clearFieldErrors()
 
                             when (state.field) {
                                 "BOTH" -> {
-                                    binding.loginItem.loginPhoneLayout.error = "Phone number required"
-                                    binding.loginItem.loginPasswordLayout.error = "Password required"
+                                    binding.loginItem.loginPhoneLayout.error = "Enter your mobile number"
+                                    binding.loginItem.loginPasswordLayout.error = "Enter your password"
+                                    showLoginError(
+                                        title = "Missing information",
+                                        message = "Enter both mobile number and password.",
+                                        highlightFields = true
+                                    )
                                 }
-                                "PHONE" -> {
-                                    binding.loginItem.loginPhoneLayout.error = state.message
-                                }
-                                "PASSWORD" -> {
-                                    binding.loginItem.loginPasswordLayout.error = state.message
+                                "PHONE", "PASSWORD" -> {
+                                    val credentialFailure = state.message.contains("invalid", ignoreCase = true) ||
+                                        state.message.contains("incorrect", ignoreCase = true) ||
+                                        state.message.contains("not found", ignoreCase = true) ||
+                                        state.message.contains("mobile", ignoreCase = true) ||
+                                        state.message.contains("password", ignoreCase = true)
+
+                                    if (credentialFailure) {
+                                        showLoginError(
+                                            title = "Login unsuccessful",
+                                            message = "Invalid mobile number or password. Please try again.",
+                                            highlightFields = true
+                                        )
+                                    } else {
+                                        showLoginError(
+                                            title = "Unable to login",
+                                            message = state.message,
+                                            highlightFields = state.field == "PASSWORD"
+                                        )
+                                    }
                                 }
                                 else -> {
-                                    if (state.message.contains("phone", ignoreCase = true) || state.message.contains("user", ignoreCase = true) || state.message.contains("mobile", ignoreCase = true)) {
-                                        binding.loginItem.loginPhoneLayout.error = state.message
-                                    } else if (state.message.contains("password", ignoreCase = true)) {
-                                        binding.loginItem.loginPasswordLayout.error = state.message
-                                    } else {
-                                        Toast.makeText(
-                                            this@LoginActivity,
-                                            state.message,
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    }
+                                    showLoginError(
+                                        title = "Unable to login",
+                                        message = state.message,
+                                        highlightFields = false
+                                    )
                                 }
                             }
                         }
@@ -432,6 +451,40 @@ class LoginActivity : AppCompatActivity() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Safe FCM token handling encountered exception", e)
+        }
+    }
+
+    private fun showLoginError(title: String, message: String, highlightFields: Boolean) {
+        binding.loginItem.loginErrorTitle.text = title
+        binding.loginItem.loginErrorMessage.text = message
+        binding.loginItem.loginErrorCard.visibility = View.VISIBLE
+
+        val red = androidx.core.content.ContextCompat.getColor(this, R.color.error_dark_red)
+        if (highlightFields) {
+            binding.loginItem.loginPhoneLayout.boxStrokeColor = red
+            binding.loginItem.loginPasswordLayout.boxStrokeColor = red
+        } else {
+            clearFieldHighlights()
+        }
+
+        binding.loginItem.loginErrorCard.requestFocus()
+    }
+
+    private fun clearLoginError() {
+        binding.loginItem.loginErrorCard.visibility = View.GONE
+        clearFieldErrors()
+    }
+
+    private fun clearFieldErrors() {
+        binding.loginItem.loginPhoneLayout.error = null
+        binding.loginItem.loginPasswordLayout.error = null
+        clearFieldHighlights()
+    }
+
+    private fun clearFieldHighlights() {
+        if (portalAccentColor != 0) {
+            binding.loginItem.loginPhoneLayout.boxStrokeColor = portalAccentColor
+            binding.loginItem.loginPasswordLayout.boxStrokeColor = portalAccentColor
         }
     }
 

@@ -108,15 +108,27 @@ class LoginViewModel: ViewModel() {
                 onFailure = { error ->
                     Log.e("LoginVM", "Authentication Cloud Function failed", error)
                     val errMsg = error.message ?: "Invalid mobile number or password"
-                    val field = if (errMsg.contains("profile", ignoreCase = true) ||
-                        errMsg.contains("not found", ignoreCase = true) ||
-                        errMsg.contains("register", ignoreCase = true) ||
-                        errMsg.contains("mobile", ignoreCase = true) ||
-                        errMsg.contains("phone", ignoreCase = true) ||
-                        errMsg.contains("sign up", ignoreCase = true)) "PHONE" else "PASSWORD"
+                    val lowerMsg = errMsg.lowercase()
+                    val isCredentialFailure = lowerMsg.contains("invalid") ||
+                        lowerMsg.contains("incorrect") ||
+                        lowerMsg.contains("wrong") ||
+                        lowerMsg.contains("not found") ||
+                        lowerMsg.contains("unauthorized") ||
+                        lowerMsg.contains("credential")
+
+                    val field = if (isCredentialFailure) {
+                        "PASSWORD"
+                    } else if (lowerMsg.contains("profile") || lowerMsg.contains("mobile") ||
+                        lowerMsg.contains("phone") || lowerMsg.contains("register") ||
+                        lowerMsg.contains("sign up")) {
+                        "PHONE"
+                    } else {
+                        ""
+                    }
+
                     _loginState.value = LoginUiState.Error(
                         field = field,
-                        message = errMsg
+                        message = if (isCredentialFailure) "Invalid mobile number or password" else errMsg
                     )
                 }
             )
