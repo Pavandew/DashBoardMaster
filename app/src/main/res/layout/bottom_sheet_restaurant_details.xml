@@ -1,57 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/bg_form_light"
-    android:paddingBottom="24dp">
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_form_light">
 
+    <!-- DRAG HANDLE -->
     <View
         android:id="@+id/viewHandle"
         android:layout_width="40dp"
         android:layout_height="4dp"
-        android:layout_marginTop="12dp"
-        android:background="#D1D5DB"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="#CBD5E1" />
 
-    <TextView
-        android:id="@+id/tvSheetTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:layout_marginStart="20dp"
-        android:text="Restaurant Details"
-        android:textColor="@color/text_form_primary"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/viewHandle" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvDetails"
+    <!-- TOP HEADER LAYOUT -->
+    <RelativeLayout
+        android:id="@+id/layoutTopHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:nestedScrollingEnabled="false"
-        app:layout_constraintTop_toBottomOf="@id/tvSheetTitle"
-        app:layout_constraintBottom_toTopOf="@id/btnClose"
-        tools:listitem="@layout/item_form_review_card" />
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnClose"
+        <TextView
+            android:id="@+id/tvSheetTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@id/btnCloseHeader"
+            android:text="Restaurant Details"
+            android:fontFamily="@font/poppins_bold"
+            android:textColor="#111827"
+            android:textSize="18sp" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/btnCloseHeader"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="#E2E8F0"
+            android:padding="8dp"
+            android:src="@drawable/ic_close_24dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            app:tint="#64748B" />
+    </RelativeLayout>
+
+    <View
+        android:id="@+id/dividerHeader"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="16dp"
-        android:text="Close"
-        android:textAllCaps="false"
-        android:textStyle="bold"
-        app:cornerRadius="12dp"
-        android:backgroundTint="@color/primary_purple"
-        app:layout_constraintTop_toBottomOf="@id/rvDetails"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        android:layout_height="1dp"
+        android:background="#E2E8F0" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- SCROLLABLE RECYCLERVIEW CONTAINER -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollDetails"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:clipToPadding="false"
+        android:paddingHorizontal="14dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            tools:listitem="@layout/item_form_review_card" />
+
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- BOTTOM ACTION CONTAINER -->
+    <LinearLayout
+        android:id="@+id/layoutBottomAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp"
+        android:background="@color/white"
+        android:elevation="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClose"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Close Details"
+            android:fontFamily="@font/poppins_bold"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            app:cornerRadius="14dp"
+            android:backgroundTint="#3B82F6" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -4,45 +4,72 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="16dp"
-    android:backgroundTint="#1F1F2E"
+    app:cardBackgroundColor="#182032"
     app:cardCornerRadius="20dp"
-    app:cardElevation="10dp"
-    app:strokeWidth="0dp">
+    app:cardElevation="12dp"
+    app:strokeColor="#2B384E"
+    app:strokeWidth="1.5dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="20dp">
 
-        <TextView
-            android:id="@+id/tvPopupTitle"
-            android:layout_width="wrap_content"
+        <!-- HEADER TITLE & SUBTITLE CONTAINER -->
+        <LinearLayout
+            android:id="@+id/llTitleContainer"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
+            android:layout_toStartOf="@id/btnClose"
             android:layout_centerVertical="true"
-            android:text="KYC Document Proof 📄"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:layout_marginEnd="12dp"
+            android:orientation="vertical">
 
-        <ImageButton
+            <TextView
+                android:id="@+id/tvPopupTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Document Preview"
+                android:fontFamily="@font/poppins_bold"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/tvPopupSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="KYC Verification Copy"
+                android:fontFamily="@font/poppins_regular"
+                android:textColor="#94A3B8"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- CLOSE BUTTON WITH X ICON -->
+        <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/btnClose"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_alignParentEnd="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_delete_24dp"
-            app:tint="@android:color/white" />
+            android:layout_centerVertical="true"
+            android:background="#222E45"
+            android:padding="9dp"
+            android:src="@drawable/ic_close_24dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:shapeAppearanceOverlay="@style/CircleImage"
+            app:tint="#FFFFFF" />
 
+        <!-- IMAGE PREVIEW -->
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivPreview"
             android:layout_width="match_parent"
-            android:layout_height="320dp"
-            android:layout_below="@id/tvPopupTitle"
-            android:layout_marginTop="16dp"
+            android:layout_height="340dp"
+            android:layout_below="@id/llTitleContainer"
+            android:layout_marginTop="18dp"
             android:scaleType="fitCenter"
-            android:background="#12121A"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.MaterialComponents.SmallComponent" />
+            android:background="#111622"
+            app:shapeAppearanceOverlay="@style/RoundedSquare" />
 
     </RelativeLayout>
 </com.google.android.material.card.MaterialCardView>

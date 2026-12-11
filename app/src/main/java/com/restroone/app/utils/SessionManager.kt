@@ -114,6 +114,11 @@ class SessionManager(context: Context) {
         return name
     }
 
+    fun saveUserName(name: String) {
+        Log.d(TAG, "saveUserName: $name")
+        prefs.edit { putString(AppConstants.KEY_NAME, name) }
+    }
+
     // Added to resolve SplashActivity log compilation mapping requirements
     fun getPhone(): String? {
         val mobile = prefs.getString(AppConstants.KEY_MOBILE, null)

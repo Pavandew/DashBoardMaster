@@ -13,6 +13,7 @@ import com.restroone.app.databinding.BottomSheetRestaurantDetailsBinding
 import com.restroone.app.manager_single_res_dash.registration_form_screen.adapter.FormAdapter
 import com.restroone.app.manager_single_res_dash.registration_form_screen.model.FormItem
 import com.restroone.app.manager_single_res_dash.registration_form_screen.model.RegistrationDataModel
+import com.restroone.app.manager_single_res_dash.registration_form_screen.model.formatPhoneNumber
 import com.restroone.app.manager_single_res_dash.uistate.RestaurantDetailsUiState
 import com.restroone.app.manager_single_res_dash.viewModel.RestaurantDetailsViewModel
 import com.restroone.app.utils.AppConstants
@@ -64,6 +65,7 @@ class RestaurantDetailsBottomSheet : BottomSheetDialogFragment() {
         sessionManager = SessionManager(requireContext())
         
         binding.btnClose.setOnClickListener { dismiss() }
+        binding.btnCloseHeader.setOnClickListener { dismiss() }
         
         setupRecyclerView()
         observeViewModel()
@@ -72,6 +74,22 @@ class RestaurantDetailsBottomSheet : BottomSheetDialogFragment() {
             viewModel.fetchRestaurantDetails(ownerUid, sessionManager)
         } else {
             dismiss()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val dialog = dialog as? com.google.android.material.bottomsheet.BottomSheetDialog
+        val bottomSheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        bottomSheet?.let {
+            val behavior = com.google.android.material.bottomsheet.BottomSheetBehavior.from(it)
+            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            behavior.skipCollapsed = true
+
+            val displayMetrics = resources.displayMetrics
+            val maxHeight = (displayMetrics.heightPixels * 0.82).toInt()
+            it.layoutParams.height = maxHeight
+            it.requestLayout()
         }
     }
 
@@ -116,7 +134,7 @@ class RestaurantDetailsBottomSheet : BottomSheetDialogFragment() {
 
         val ownerName = data.getUnifiedFullName().ifEmpty { sessionManager.getUserName().orEmpty() }
         val ownerEmail = data.getUnifiedEmail()
-        val ownerMobile = data.getUnifiedMobile().ifEmpty { sessionManager.getPhone().orEmpty() }
+        val ownerMobile = formatPhoneNumber(data.getUnifiedMobile().ifEmpty { sessionManager.getPhone().orEmpty() })
 
         // 1. OWNER CARD - Using unified getters to handle old and new data formats with session fallback
         reviewItems.add(FormItem.ReviewCard(
@@ -150,7 +168,7 @@ class RestaurantDetailsBottomSheet : BottomSheetDialogFragment() {
             details = listOf(
                 "Address" to "${effectiveAddress.address}, ${effectiveAddress.city}, ${effectiveAddress.state}",
                 "PIN Code" to effectiveAddress.pinCode,
-                "Contact" to effectiveAddress.contactNumber
+                "Contact" to formatPhoneNumber(effectiveAddress.contactNumber)
             ),
             onEditClick = { startEditAction(2) }
         ))

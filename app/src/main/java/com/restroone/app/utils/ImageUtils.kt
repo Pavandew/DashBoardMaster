@@ -9,10 +9,28 @@ import java.io.ByteArrayOutputStream
 object ImageUtils {
 
     /**
-     * Compresses and resizes an image from a Uri.
+     * Crops a bitmap to a 1:1 square centered around the middle (WhatsApp DP style).
+     */
+    fun cropToSquare(bitmap: Bitmap): Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        val side = Math.min(width, height)
+        val cropX = (width - side) / 2
+        val cropY = (height - side) / 2
+        return Bitmap.createBitmap(bitmap, cropX, cropY, side, side)
+    }
+
+    /**
+     * Compresses, crops to a 1:1 square (WhatsApp DP style), and resizes an image from a Uri.
      * Returns a ByteArray ready for Firebase Storage upload.
      */
-    fun compressImage(context: Context, imageUri: Uri, quality: Int = 70, maxDimension: Int = 800): ByteArray? {
+    fun compressImage(
+        context: Context,
+        imageUri: Uri,
+        quality: Int = 80,
+        maxDimension: Int = 600,
+        squareCrop: Boolean = true
+    ): ByteArray? {
         return try {
             val inputStream = context.contentResolver.openInputStream(imageUri)
             val originalBitmap = BitmapFactory.decodeStream(inputStream)
@@ -20,37 +38,36 @@ object ImageUtils {
 
             if (originalBitmap == null) return null
 
-            // 1. Calculate new dimensions while maintaining aspect ratio
-            val width = originalBitmap.width
-            val height = originalBitmap.height
-            
-            val (newWidth, newHeight) = if (width > height) {
-                if (width > maxDimension) {
-                    val ratio = maxDimension.toFloat() / width
-                    maxDimension to (height * ratio).toInt()
-                } else width to height
+            // 1. WhatsApp DP style center 1:1 square crop
+            val processedBitmap = if (squareCrop) {
+                cropToSquare(originalBitmap)
             } else {
-                if (height > maxDimension) {
-                    val ratio = maxDimension.toFloat() / height
-                    (width * ratio).toInt() to maxDimension
-                } else width to height
+                originalBitmap
             }
 
-            // 2. Resize
-            val scaledBitmap = Bitmap.createScaledBitmap(originalBitmap, newWidth, newHeight, true)
-            
-            // 3. Compress
+            // 2. Resize to max dimension
+            val width = processedBitmap.width
+            val height = processedBitmap.height
+            val scaleRatio = maxDimension.toFloat() / Math.max(width, height)
+
+            val finalWidth = if (width > maxDimension || height > maxDimension) (width * scaleRatio).toInt() else width
+            val finalHeight = if (width > maxDimension || height > maxDimension) (height * scaleRatio).toInt() else height
+
+            val scaledBitmap = Bitmap.createScaledBitmap(processedBitmap, finalWidth, finalHeight, true)
+
+            // 3. Compress to JPEG
             val outputStream = ByteArrayOutputStream()
             scaledBitmap.compress(Bitmap.CompressFormat.JPEG, quality, outputStream)
-            
+
             val result = outputStream.toByteArray()
-            
+
             // Cleanup
+            if (processedBitmap != originalBitmap) processedBitmap.recycle()
             originalBitmap.recycle()
-            if (scaledBitmap != originalBitmap) {
+            if (scaledBitmap != processedBitmap && scaledBitmap != originalBitmap) {
                 scaledBitmap.recycle()
             }
-            
+
             result
         } catch (e: Exception) {
             e.printStackTrace()

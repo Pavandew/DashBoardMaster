@@ -31,19 +31,29 @@
 
         <TextView
             android:id="@+id/txtGreeting"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Good Morning, Manager 👋"
             android:textColor="#9CA3AF"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:ellipsize="end"
             android:textSize="13sp" />
 
         <TextView
             android:id="@+id/txtRestaurantName"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Burger Hub ▾"
             android:textColor="@color/white"
-            android:textSize="22sp"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:ellipsize="end"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="12sp"
+            app:autoSizeMaxTextSize="20sp"
+            app:autoSizeStepGranularity="1sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
     </LinearLayout>
@@ -52,8 +62,9 @@
         android:id="@+id/imgProfile"
         android:layout_width="44dp"
         android:layout_height="44dp"
+        android:scaleType="centerCrop"
         android:src="@drawable/app_logo"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.MaterialComponents.SmallComponent"
+        app:shapeAppearanceOverlay="@style/CircleImage"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
