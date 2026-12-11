@@ -6,13 +6,16 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.restroone.app.databinding.FragmentCashierOrderBinding
 import com.restroone.app.R
+import com.restroone.app.manager_single_res_dash.views.ManagerDashboardFragment
 import com.restroone.app.staff_dash.billing_screens.CashierHomeActivity
 import com.restroone.app.staff_dash.waiter_screens.table.repo.OrderTakingRepository
 import com.restroone.app.staff_dash.waiter_screens.table.viewModels.OrderTakingViewModel
+import com.restroone.app.staff_dash.waiter_screens.table.views.WaiterTablesFragment
 import com.restroone.app.utils.NavigationUtils
 
 class CashierOrderFragment : Fragment() {
@@ -46,6 +49,7 @@ class CashierOrderFragment : Fragment() {
 
         setupToolbar()
         setupClickListeners()
+        setupBackPress()
         selectOrderType("TAKE_AWAY") // Default selection
     }
 
@@ -53,15 +57,39 @@ class CashierOrderFragment : Fragment() {
         binding.orderToolbar.apply {
             tvToolbarTitle.text = getString(R.string.title_quick_bill_counter)
             toolbarImgNotification.visibility = View.GONE
+            toolbarImgMenu.visibility = View.VISIBLE
+            toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
+            toolbarImgMenu.setOnClickListener {
+                handleBackPress()
+            }
+        }
+    }
 
-            if (parentFragmentManager.backStackEntryCount > 0) {
-                toolbarImgMenu.visibility = View.VISIBLE
-                toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
-                toolbarImgMenu.setOnClickListener {
-                    parentFragmentManager.popBackStack()
+    private fun setupBackPress() {
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPress()
                 }
+            }
+        )
+    }
+
+    private fun handleBackPress() {
+        if (parentFragmentManager.backStackEntryCount > 0) {
+            parentFragmentManager.popBackStack()
+        } else {
+            val cashierActivity = activity as? CashierHomeActivity
+            if (cashierActivity != null) {
+                cashierActivity.openBills()
             } else {
-                toolbarImgMenu.visibility = View.GONE
+                val containerId = NavigationUtils.getHostContainerId(activity)
+                if (containerId != 0) {
+                    parentFragmentManager.beginTransaction()
+                        .replace(containerId, ManagerDashboardFragment())
+                        .commit()
+                }
             }
         }
     }
@@ -100,7 +128,11 @@ class CashierOrderFragment : Fragment() {
             viewModel.setCustomerDetails(name, phone, selectedOrderType)
             viewModel.clearCart() // Reset previous session items if any
 
-            navigateToOrderTaking()
+            if (selectedOrderType == "DINE_IN") {
+                navigateToTableSelection()
+            } else {
+                navigateToOrderTaking()
+            }
         }
     }
 
@@ -161,6 +193,21 @@ class CashierOrderFragment : Fragment() {
         if (containerId != 0) {
             parentFragmentManager.beginTransaction()
                 .replace(containerId, orderTakingFragment)
+                .addToBackStack(null)
+                .commit()
+        }
+    }
+
+    /**
+     * Navigates to the Table Selection screen for DINE_IN orders.
+     */
+    private fun navigateToTableSelection() {
+        Log.i(TAG, "Navigating to Table Selection (WaiterTablesFragment) for DINE_IN order")
+        val tablesFragment = WaiterTablesFragment()
+        val containerId = NavigationUtils.getHostContainerId(activity)
+        if (containerId != 0) {
+            parentFragmentManager.beginTransaction()
+                .replace(containerId, tablesFragment)
                 .addToBackStack(null)
                 .commit()
         }

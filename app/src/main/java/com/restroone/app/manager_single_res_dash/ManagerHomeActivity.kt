@@ -66,8 +66,18 @@ class ManagerHomeActivity : AppCompatActivity() {
     override fun onBackPressed() {
         if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
             binding.drawerLayout.closeDrawer(GravityCompat.START)
+        } else if (supportFragmentManager.backStackEntryCount > 0) {
+            supportFragmentManager.popBackStack()
         } else {
-            super.onBackPressed()
+            val currentFragment = supportFragmentManager.findFragmentById(R.id.manager_fragmentContainer)
+            if (currentFragment != null && currentFragment !is ManagerDashboardFragment) {
+                Log.i("ManagerHomeActivity", "Backpress from ${currentFragment.javaClass.simpleName}: Returning to ManagerDashboardFragment")
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.manager_fragmentContainer, ManagerDashboardFragment())
+                    .commit()
+            } else {
+                super.onBackPressed()
+            }
         }
     }
 

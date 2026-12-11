@@ -64,7 +64,8 @@
             android:name=".manager_single_res_dash.ManagerHomeActivity"
             android:alwaysRetainTaskState="true"
             android:exported="false"
-            android:launchMode="singleTask" />
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".staff_dash.waiter_screens.WaiterHomeActivity"
             android:exported="false"

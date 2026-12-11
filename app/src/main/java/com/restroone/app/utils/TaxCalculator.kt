@@ -1,5 +1,7 @@
 package com.restroone.app.utils
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.util.Locale
 
 /**
@@ -23,6 +25,11 @@ data class TaxBreakdown(
  */
 class TaxCalculator(private val sessionManager: SessionManager) {
 
+    private fun round2(value: Double): Double {
+        if (value.isNaN() || value.isInfinite()) return 0.0
+        return BigDecimal(value).setScale(2, RoundingMode.HALF_UP).toDouble()
+    }
+
     /**
      * Calculates tax, CGST/SGST 50-50 splits, and grand totals for a given subtotal.
      * Supports both tax-exclusive and tax-inclusive pricing rules.
@@ -37,9 +44,13 @@ class TaxCalculator(private val sessionManager: SessionManager) {
         val taxLabel = sessionManager.getTaxLabel()
         val priceIncludesTax = sessionManager.isPriceIncludesTax()
 
-        val taxableBase = Math.max(0.0, subtotal + serviceCharge - discount)
+        val cleanSubtotal = round2(subtotal)
+        val cleanServiceCharge = round2(serviceCharge)
+        val cleanDiscount = round2(discount)
 
-        val taxAmount = if (isTaxEnabled && taxRate > 0.0) {
+        val taxableBase = Math.max(0.0, cleanSubtotal + cleanServiceCharge - cleanDiscount)
+
+        val rawTaxAmount = if (isTaxEnabled && taxRate > 0.0) {
             if (priceIncludesTax) {
                 // Inclusive Tax formula: Tax = Base - (Base / (1 + Rate/100))
                 taxableBase - (taxableBase / (1.0 + (taxRate / 100.0)))
@@ -51,17 +62,20 @@ class TaxCalculator(private val sessionManager: SessionManager) {
             0.0
         }
 
-        val halfRate = taxRate / 2.0
-        val halfTax = taxAmount / 2.0
+        val taxAmount = round2(rawTaxAmount)
+        val halfRate = round2(taxRate / 2.0)
+        val halfTax = round2(taxAmount / 2.0)
 
-        val grandTotal = if (priceIncludesTax) {
+        val rawGrandTotal = if (priceIncludesTax) {
             taxableBase
         } else {
             taxableBase + taxAmount
         }
 
+        val grandTotal = round2(rawGrandTotal)
+
         return TaxBreakdown(
-            subtotal = subtotal,
+            subtotal = cleanSubtotal,
             isTaxEnabled = isTaxEnabled,
             taxRate = taxRate,
             taxLabel = taxLabel,

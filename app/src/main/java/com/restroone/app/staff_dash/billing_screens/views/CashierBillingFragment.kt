@@ -6,9 +6,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.restroone.app.manager_single_res_dash.views.ManagerDashboardFragment
+import com.restroone.app.staff_dash.billing_screens.CashierHomeActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -60,6 +63,7 @@ class CashierBillingFragment : Fragment() {
         setupAdapters()
         setupSearch()
         setupSwipeRefreshAndRetry(managerId)
+        setupBackPress()
         observeViewModel()
 
         Log.d(TAG, "Fetching billing orders for Manager ID: $managerId")
@@ -83,15 +87,39 @@ class CashierBillingFragment : Fragment() {
         binding.billingToolbar.apply {
             tvToolbarTitle.text = getString(R.string.title_settlement_center)
             toolbarImgNotification.visibility = View.GONE
+            toolbarImgMenu.visibility = View.VISIBLE
+            toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
+            toolbarImgMenu.setOnClickListener {
+                handleBackPress()
+            }
+        }
+    }
 
-            if (parentFragmentManager.backStackEntryCount > 0) {
-                toolbarImgMenu.visibility = View.VISIBLE
-                toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
-                toolbarImgMenu.setOnClickListener {
-                    parentFragmentManager.popBackStack()
+    private fun setupBackPress() {
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    handleBackPress()
                 }
+            }
+        )
+    }
+
+    private fun handleBackPress() {
+        if (parentFragmentManager.backStackEntryCount > 0) {
+            parentFragmentManager.popBackStack()
+        } else {
+            val cashierActivity = activity as? CashierHomeActivity
+            if (cashierActivity != null) {
+                cashierActivity.openBills()
             } else {
-                toolbarImgMenu.visibility = View.GONE
+                val containerId = NavigationUtils.getHostContainerId(activity)
+                if (containerId != 0) {
+                    parentFragmentManager.beginTransaction()
+                        .replace(containerId, ManagerDashboardFragment())
+                        .commit()
+                }
             }
         }
     }
