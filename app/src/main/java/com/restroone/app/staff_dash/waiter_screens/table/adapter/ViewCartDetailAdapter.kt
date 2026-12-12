@@ -5,7 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.restroone.app.databinding.ItemOrderDetailRowBinding
+import com.restroone.app.databinding.ItemCartDetailRowBinding
 import com.restroone.app.staff_dash.waiter_screens.table.models.FoodItemData
 
 class ViewCartDetailAdapter(
@@ -14,7 +14,7 @@ class ViewCartDetailAdapter(
 ) : ListAdapter<FoodItemData, ViewCartDetailAdapter.CartViewHolder>(CartDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CartViewHolder {
-        val binding = ItemOrderDetailRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding = ItemCartDetailRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return CartViewHolder(binding, onQuantityIncreased, onQuantityDecreased)
     }
 
@@ -23,7 +23,7 @@ class ViewCartDetailAdapter(
     }
 
     class CartViewHolder(
-        private val binding: ItemOrderDetailRowBinding,
+        private val binding: ItemCartDetailRowBinding,
         private val onQuantityIncreased: (FoodItemData) -> Unit,
         private val onQuantityDecreased: (FoodItemData) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {

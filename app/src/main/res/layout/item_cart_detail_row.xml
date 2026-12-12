@@ -1,0 +1,138 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/cardItemRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="5dp"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#E5E7EB"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="10dp">
+
+        <!-- Status Indicator Strip -->
+        <View
+            android:id="@+id/viewStatusStrip"
+            android:layout_width="4dp"
+            android:layout_height="0dp"
+            android:layout_marginVertical="4dp"
+            android:background="@color/accent_blue"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvExpandedItemName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="8dp"
+            android:textColor="#111827"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@+id/layoutCartStepper"
+            app:layout_constraintStart_toEndOf="@id/viewStatusStrip"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Paneer Pizza (Large)" />
+
+        <TextView
+            android:id="@+id/tvItemStatusLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#6B7280"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="@id/tvExpandedItemName"
+            app:layout_constraintStart_toStartOf="@id/tvExpandedItemName"
+            app:layout_constraintTop_toBottomOf="@id/tvExpandedItemName"
+            tools:text="₹250 each • New Item"
+            tools:visibility="visible" />
+
+        <!-- Modern Capsule Stepper Layout for Cart Screen -->
+        <LinearLayout
+            android:id="@+id/layoutCartStepper"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_cart_stepper_capsule"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/tvExpandedItemRowTotal"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageButton
+                android:id="@+id/btnCartMinus"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Decrease Quantity"
+                android:padding="3dp"
+                android:src="@drawable/ic_remove_24dp"
+                app:tint="#374151" />
+
+            <TextView
+                android:id="@+id/tvCartQuantityText"
+                android:layout_width="22dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#111827"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="2" />
+
+            <ImageButton
+                android:id="@+id/btnCartPlus"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Increase Quantity"
+                android:padding="3dp"
+                android:src="@drawable/ic_add_24dp"
+                app:tint="@color/status_free" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvExpandedItemQtyPrice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="@id/tvExpandedItemName"
+            app:layout_constraintTop_toBottomOf="@id/tvItemStatusLabel"
+            tools:text="1 x ₹200" />
+
+        <TextView
+            android:id="@+id/tvExpandedItemRowTotal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="14dp"
+            android:textColor="#111827"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="₹500" />
+
+        <TextView
+            android:id="@+id/tvExpandedItemCustomization"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="#6B7280"
+            android:textSize="11sp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/tvExpandedItemName"
+            app:layout_constraintStart_toStartOf="@id/tvExpandedItemName"
+            app:layout_constraintTop_toBottomOf="@id/tvItemStatusLabel"
+            tools:text="+ Extra Spices" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>
