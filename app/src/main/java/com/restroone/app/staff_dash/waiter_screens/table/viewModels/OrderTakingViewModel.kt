@@ -11,7 +11,6 @@ import com.restroone.app.notifications.AppNotificationHelper
 import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.SessionManager
 import com.restroone.app.utils.TaxCalculator
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -128,14 +127,30 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
      */
     fun startOrderSession(tableId: String, floorId: String, tableName: String, status: String, orderDocId: String? = null, orderId: String? = null) {
         Log.i(TAG, "Session: Starting for Table $tableName ($tableId). Status: $status, DocId: $orderDocId")
-        
-        // Prevent clearing if we are returning to the same active session
-        if (currentTableId == tableId && (existingOrderDocId == orderDocId || (existingOrderDocId != null && orderDocId.isNullOrEmpty()))) {
-            if (_originalFoodList.value.any { it.currentQuantity > 0 }) {
-                Log.d(TAG, "Session: Returning to active session for $tableId. State preserved.")
-                isViewingCart = false
-                return
-            }
+
+        // 1. SAFE RETURN FROM CART CHECK:
+        // If returning to the EXACT SAME active table session while actively returning from Cart view (isViewingCart == true), preserve cart!
+        if (isViewingCart && currentTableId == tableId && _originalFoodList.value.any { it.currentQuantity > 0 }) {
+            Log.d(TAG, "Session: Returning to active cart session for $tableId from Cart view. State preserved.")
+            isViewingCart = false
+            return
+        }
+
+        // 2. NEW TABLE / FRESH ENTRY FROM TABLES SCREEN:
+        // If opening a FREE table from table selection or switching tables (isViewingCart == false), reset unsaved cart items.
+        val isDifferentTable = !currentTableId.isNullOrEmpty() && currentTableId != tableId
+        val isFreeTable = status.uppercase() == "FREE" || (orderDocId.isNullOrEmpty() && status.uppercase() != "OCCUPIED")
+
+        if (isDifferentTable || isFreeTable || !isViewingCart) {
+            Log.d(TAG, "Session: Fresh or Different table ($tableId, prev: $currentTableId, isFree: $isFreeTable). Clearing previous cart items.")
+            currentTableId = tableId
+            currentFloorId = floorId
+            currentTableName = tableName
+            existingOrderDocId = null
+            existingOrderId = null
+            isViewingCart = false
+            clearCart()
+            return
         }
 
         currentTableId = tableId
@@ -144,12 +159,6 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
         existingOrderDocId = orderDocId
         existingOrderId = orderId
         isViewingCart = false
-
-        // If table is free, clear any leftovers from previous Activity runs
-        if (status.uppercase() == "FREE" || orderDocId.isNullOrEmpty()) {
-            Log.d(TAG, "Session: Fresh table. Clearing local quantities.")
-            clearCart()
-        }
     }
 
     /**
@@ -318,9 +327,60 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
     /**
      * Increments or decrements an item's quantity.
      */
+    /**
+     * Increments or decrements an item's quantity.
+     * If the item has variants, tapping '+' directly on the card adds/increments its default variant line item.
+     */
     fun updateItemQuantity(foodId: String, increase: Boolean) {
         Log.v(TAG, "Cart: Updating quantity for $foodId. Increase: $increase")
-        _originalFoodList.value = _originalFoodList.value.map { item ->
+        val currentList = _originalFoodList.value.toMutableList()
+        
+        val targetIndex = currentList.indexOfFirst { it.id == foodId }
+        val targetItem = if (targetIndex != -1) currentList[targetIndex] else currentList.find { it.catalogItemId == foodId }
+        
+        if (targetItem == null) return
+
+        if (targetItem.hasVariants && targetItem.variantsList.isNotEmpty()) {
+            val defaultVariant = targetItem.variantsList.find { it.isDefault } ?: targetItem.variantsList.first()
+            val variantName = if (targetItem.variantName.isNotEmpty()) targetItem.variantName else defaultVariant.variantName
+            val variantPrice = if (targetItem.price > 0 && targetItem.variantName.isNotEmpty()) targetItem.price else defaultVariant.price.toInt()
+            val catalogId = targetItem.catalogItemId.ifEmpty { targetItem.id }
+            val targetVariantId = if (targetItem.id.contains("_")) targetItem.id else "${catalogId}_$variantName"
+
+            val variantIndex = currentList.indexOfFirst { it.id == targetVariantId }
+            if (variantIndex != -1) {
+                val existingVariant = currentList[variantIndex]
+                val newQty = if (increase) existingVariant.currentQuantity + 1 else maxOf(0, existingVariant.currentQuantity - 1)
+                currentList[variantIndex] = existingVariant.copy(currentQuantity = newQty)
+            } else if (increase) {
+                // Zero out uncommitted base item quantity if present
+                val baseIdx = currentList.indexOfFirst { it.id == catalogId }
+                if (baseIdx != -1) {
+                    val base = currentList[baseIdx]
+                    if (base.currentQuantity > 0 && base.previousQuantity == 0) {
+                        currentList[baseIdx] = base.copy(currentQuantity = 0)
+                    }
+                }
+
+                val newVariantItem = targetItem.copy(
+                    id = targetVariantId,
+                    catalogItemId = catalogId,
+                    variantName = variantName,
+                    price = variantPrice,
+                    currentQuantity = 1,
+                    previousQuantity = 0,
+                    readyQuantity = 0,
+                    itemStatus = AppConstants.STATUS_PENDING
+                )
+                currentList.add(newVariantItem)
+            }
+            _originalFoodList.value = currentList
+            updateTotals()
+            return
+        }
+
+        // Standard item without variants
+        _originalFoodList.value = currentList.map { item ->
             if (item.id == foodId) {
                 val newQty = if (increase) item.currentQuantity + 1 else maxOf(0, item.currentQuantity - 1)
                 item.copy(currentQuantity = newQty)
@@ -337,35 +397,59 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
         Log.d(TAG, "Cart: Applying customization for $foodId. Qty: $quantity, Variant: $variant")
         val currentList = _originalFoodList.value.toMutableList()
         
-        val targetId = if (variant.isNotEmpty()) "${foodId}_$variant" else foodId
+        // Resolve true catalog dish ID (e.g. "AnKbks2TUhNgzNHujvFG" from "AnKbks2TUhNgzNHujvFG_Large")
+        val baseItem = currentList.find { it.id == foodId || it.catalogItemId == foodId }
+        val catalogId = baseItem?.catalogItemId?.ifEmpty { baseItem.id } ?: foodId.substringBefore("_")
         
+        val effectiveVariant = if (variant.isEmpty() && baseItem?.hasVariants == true && baseItem.variantsList.isNotEmpty()) {
+            val defaultV = baseItem.variantsList.find { it.isDefault } ?: baseItem.variantsList.first()
+            defaultV.variantName
+        } else variant
+
+        val effectivePrice = variantPrice ?: if (variant.isEmpty() && baseItem?.hasVariants == true && baseItem.variantsList.isNotEmpty()) {
+            val defaultV = baseItem.variantsList.find { it.isDefault } ?: baseItem.variantsList.first()
+            defaultV.price.toInt()
+        } else baseItem?.price ?: 0
+
+        val targetId = if (effectiveVariant.isNotEmpty()) "${catalogId}_$effectiveVariant" else catalogId
+        
+        // Zero out uncommitted base item quantity if converting to a specific variant
+        if (effectiveVariant.isNotEmpty()) {
+            val baseIndex = currentList.indexOfFirst { it.id == catalogId }
+            if (baseIndex != -1) {
+                val base = currentList[baseIndex]
+                if (base.currentQuantity > 0 && base.previousQuantity == 0) {
+                    currentList[baseIndex] = base.copy(currentQuantity = 0)
+                }
+            }
+        }
+
         val existingIndex = currentList.indexOfFirst { 
-            it.id == targetId || (it.catalogItemId == foodId && it.variantName == variant && variant.isNotEmpty()) 
+            it.id == targetId || (it.catalogItemId == catalogId && it.variantName == effectiveVariant && effectiveVariant.isNotEmpty()) 
         }
 
         if (existingIndex != -1) {
             val existing = currentList[existingIndex]
+            val newQuantity = existing.currentQuantity + quantity
             currentList[existingIndex] = existing.copy(
                 id = targetId,
-                catalogItemId = foodId,
-                currentQuantity = quantity,
-                variantName = variant,
+                catalogItemId = catalogId,
+                currentQuantity = newQuantity,
+                variantName = effectiveVariant,
                 selectedAddons = addons,
-                price = variantPrice ?: existing.price
+                price = effectivePrice
             )
         } else {
-            val baseItem = currentList.find { it.id == foodId || it.catalogItemId == foodId }
-            
             val newVariantItem = FoodItemData(
                 id = targetId,
-                catalogItemId = foodId,
+                catalogItemId = catalogId,
                 name = baseItem?.name ?: "",
-                price = variantPrice ?: baseItem?.price ?: 0,
+                price = effectivePrice,
                 imageUrl = baseItem?.imageUrl ?: "",
                 categoryId = baseItem?.categoryId ?: "",
                 categoryName = baseItem?.categoryName ?: "",
                 isVeg = baseItem?.isVeg ?: true,
-                variantName = variant,
+                variantName = effectiveVariant,
                 selectedAddons = addons,
                 currentQuantity = quantity,
                 previousQuantity = 0,

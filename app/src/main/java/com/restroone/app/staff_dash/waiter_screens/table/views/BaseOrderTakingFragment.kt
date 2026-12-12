@@ -108,16 +108,11 @@ abstract class BaseOrderTakingFragment : Fragment() {
         }
         
         // 3. Load Menu Data (Fragment Local)
-        // CRITICAL: We pass a callback to keep the activity-scoped session in sync with the Firestore stream
-        Log.d(TAG, "UI: Requesting menu catalog fetch from Firestore.")
+        Log.d(TAG, "UI: Initializing Menu Catalog from active session.")
         menuViewModel.loadMenuData(
-            managerId = managerId, 
             currentCart = sessionViewModel.originalFoodList.value,
             initialCategories = sessionViewModel.categories.value
-        ) { fullCatalog ->
-            sessionViewModel.syncMenuCatalog(fullCatalog)
-            searchManager?.updateDataList(fullCatalog)
-        }
+        )
     }
 
     private fun setupCommonUI() {
@@ -153,22 +148,14 @@ abstract class BaseOrderTakingFragment : Fragment() {
         // Setup Main Food Menu List
         foodAdapter = FoodMenuAdapter(
             onQuantityIncreased = { item ->
-                if (item.hasVariants) {
-                    showCustomizationOverlay(item)
-                } else {
-                    sessionViewModel.updateItemQuantity(item.id, true)
-                    menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
-                }
+                sessionViewModel.updateItemQuantity(item.id, true)
             },
             onQuantityDecreased = { item ->
-                if (item.hasVariants) {
-                    showCustomizationOverlay(item)
-                } else {
-                    sessionViewModel.updateItemQuantity(item.id, false)
-                    menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
-                }
+                sessionViewModel.updateItemQuantity(item.id, false)
             },
-            onItemClick = { showCustomizationOverlay(it) }
+            onItemClick = { item ->
+                showCustomizationOverlay(item)
+            }
         )
         binding.rvMenuItems.adapter = foodAdapter
 
@@ -176,9 +163,8 @@ abstract class BaseOrderTakingFragment : Fragment() {
     }
 
     private fun setupCustomizationOverlay() {
-        overlayManager = ItemCustomizationOverlayManager(requireContext(), binding.layoutCustomization, binding.customizationOverlay) { foodId, quantity, variant, addons, variantPrice ->
+        overlayManager = ItemCustomizationOverlayManager(requireContext()) { foodId, quantity, variant, addons, variantPrice ->
             sessionViewModel.setItemCustomization(foodId, quantity, variant, addons, variantPrice)
-            menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
         }
 
         // Connect the overlay to the customization ViewModel to handle dynamic addon loading
@@ -200,10 +186,11 @@ abstract class BaseOrderTakingFragment : Fragment() {
 
     private fun showCustomizationOverlay(item: FoodItemData) {
         val managerId = sessionManager.getRestaurantId()
+        val catalogId = item.catalogItemId.ifEmpty { item.id }
         if (managerId.isNotEmpty() && item.categoryId.isNotEmpty()) {
-            customizationViewModel.loadAddons(managerId, item.categoryId, item.id)
+            customizationViewModel.loadAddons(managerId, item.categoryId, catalogId)
         }
-        item.availableAddons = customizationViewModel.getAddonsForItem(item.id)
+        item.availableAddons = customizationViewModel.getAddonsForItem(catalogId)
         overlayManager?.show(item)
     }
 
@@ -262,13 +249,9 @@ abstract class BaseOrderTakingFragment : Fragment() {
         if (managerId.isNotEmpty()) {
             sessionViewModel.loadCatalog(managerId)
             menuViewModel.loadMenuData(
-                managerId = managerId,
                 currentCart = sessionViewModel.originalFoodList.value,
                 initialCategories = sessionViewModel.categories.value
-            ) { fullCatalog ->
-                sessionViewModel.syncMenuCatalog(fullCatalog)
-                searchManager?.updateDataList(fullCatalog)
-            }
+            )
         }
     }
 
@@ -343,18 +326,25 @@ abstract class BaseOrderTakingFragment : Fragment() {
                         binding.tvCartCountLabel.text = "View Cart (${summary.totalItems})"
                         binding.tvCartTotalPrice.text = "₹ ${summary.totalPrice}"
                         binding.btnViewCart.visibility = if (summary.totalItems > 0) View.VISIBLE else View.GONE
-                        
-                        // Push cart changes back into the menu UI to keep stepper counts accurate
-                        menuViewModel.refreshMenuWithCart(sessionViewModel.originalFoodList.value)
                     }
                 }
 
-                // FIX: Observe persistent categories from Session VM and sync them to the Menu UI
+                // Observe persistent categories from Session VM and sync them to the Menu UI
                 launch {
                     sessionViewModel.categories.collect { categories ->
                         if (categories.isNotEmpty()) {
                             Log.d(TAG, "UI: Syncing ${categories.size} categories from Session to Menu.")
                             menuViewModel.syncCategories(categories)
+                        }
+                    }
+                }
+
+                // Observe food items catalog from Session VM and sync to Menu UI and Search Manager
+                launch {
+                    sessionViewModel.originalFoodList.collect { foodList ->
+                        if (foodList.isNotEmpty()) {
+                            menuViewModel.updateFoodCatalog(foodList)
+                            searchManager?.updateDataList(foodList)
                         }
                     }
                 }

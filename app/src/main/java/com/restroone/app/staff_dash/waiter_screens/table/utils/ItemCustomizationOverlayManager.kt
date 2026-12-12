@@ -1,6 +1,8 @@
 package com.restroone.app.staff_dash.waiter_screens.table.utils
 
+import android.app.AlertDialog
 import android.content.Context
+import android.view.LayoutInflater
 import android.view.View
 import coil.load
 import com.restroone.app.R
@@ -10,26 +12,58 @@ import com.restroone.app.staff_dash.waiter_screens.table.adapter.CustomizationIt
 import com.restroone.app.staff_dash.waiter_screens.table.models.FoodItemData
 
 /**
- * Manages the "Instant Overlay" for food item customization.
- * Decouples UI logic from the Fragment for cleaner code.
+ * Manages the modern Center Dialog Card Modal for food item customization.
  */
 class ItemCustomizationOverlayManager(
     private val context: Context,
-    private val binding: BottomSheetItemCustomizationBinding,
-    private val overlayContainer: View,
     private val onConfirm: (foodId: String, quantity: Int, variant: String, addons: List<String>, variantPrice: Int?) -> Unit
 ) {
+    private var dialog: AlertDialog? = null
+    private var _binding: BottomSheetItemCustomizationBinding? = null
+    private val binding get() = _binding!!
+
     private var currentItem: FoodItemData? = null
     private var quantity: Int = 1
     private val customizationList = mutableListOf<CustomizationItem>()
-    private val addonsAdapter = AddonsAdapter(customizationList) { recalculatePrice() }
+    private var addonsAdapter: AddonsAdapter? = null
 
-    init {
-        setupListeners()
+    fun show(item: FoodItemData) {
+        currentItem = item
+        quantity = 1
+
+        val inflater = LayoutInflater.from(context)
+        _binding = BottomSheetItemCustomizationBinding.inflate(inflater)
+
+        val builder = AlertDialog.Builder(context)
+            .setView(binding.root)
+            .setCancelable(true)
+
+        val dialog = builder.create()
+        this.dialog = dialog
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        setupUI(item)
+        dialog.show()
     }
 
-    private fun setupListeners() {
+    private fun setupUI(item: FoodItemData) {
+        binding.tvFoodItemName.text = item.name
+        binding.etSpecialInstructions.text?.clear()
+        binding.btnClose.setOnClickListener { hide() }
+
+        addonsAdapter = AddonsAdapter(customizationList) { recalculatePrice() }
         binding.rvAddonsList.adapter = addonsAdapter
+
+        if (item.imageUrl.isNotEmpty()) {
+            binding.cardImageContainer.visibility = View.VISIBLE
+            binding.ivFoodHeroImage.load(item.imageUrl) {
+                crossfade(true)
+                placeholder(R.drawable.ic_restaurant_24dp)
+                error(R.drawable.ic_restaurant_24dp)
+            }
+        } else {
+            binding.cardImageContainer.visibility = View.GONE
+        }
 
         binding.btnIncrementQty.setOnClickListener {
             quantity++
@@ -44,10 +78,9 @@ class ItemCustomizationOverlayManager(
         }
 
         binding.btnAddToOrder.setOnClickListener {
-            val item = currentItem ?: return@setOnClickListener
             val selectedVariant = customizationList.find { it.isVariant && it.isSelected }
             val selectedAddons = customizationList.filter { !it.isVariant && it.isSelected }.map { it.id }
-            
+
             onConfirm(
                 item.id,
                 quantity,
@@ -58,87 +91,81 @@ class ItemCustomizationOverlayManager(
             hide()
         }
 
-        overlayContainer.setOnClickListener { hide() }
-    }
-
-    fun show(item: FoodItemData) {
-        currentItem = item
-        quantity = if (item.currentQuantity > 0) item.currentQuantity else 1
-        
-        binding.tvFoodItemName.text = item.name
-        binding.etSpecialInstructions.text?.clear()
-        updateQuantityText()
-
-        if (item.imageUrl.isNotEmpty()) {
-            binding.ivFoodHeroImage.load(item.imageUrl) {
-                crossfade(true)
-                placeholder(R.drawable.ic_restaurant_24dp)
-                error(R.drawable.ic_restaurant_24dp)
-            }
-        } else {
-            binding.ivFoodHeroImage.setImageResource(R.drawable.ic_restaurant_24dp)
-        }
-
-        // Populate initial list (Variants + already loaded Addons)
         refreshList(item)
-
-        overlayContainer.visibility = View.VISIBLE
     }
 
     fun hide() {
-        overlayContainer.visibility = View.GONE
+        dialog?.dismiss()
+        dialog = null
+        _binding = null
         currentItem = null
     }
 
-    fun isVisible(): Boolean = overlayContainer.visibility == View.VISIBLE
+    fun isVisible(): Boolean = dialog?.isShowing == true
 
-    fun getCurrentItemId(): String? = currentItemId()
-
-    private fun currentItemId(): String? = currentItem?.id
+    fun getCurrentItemId(): String? = currentItem?.id
 
     fun refreshList(item: FoodItemData) {
+        if (_binding == null) return
         customizationList.clear()
-        
-        // 1. Add Variants
-        if (item.hasVariants) {
+
+        // 1. Add Variants (Default selection logic)
+        if (item.hasVariants && item.variantsList.isNotEmpty()) {
+            binding.tvCustomizationLabel.visibility = View.VISIBLE
+            binding.tvCustomizationLabel.text = "Select Size / Variant *"
+
+            val defaultVariantIndex = item.variantsList.indexOfFirst { it.isDefault }
+            val targetIndex = if (defaultVariantIndex != -1) defaultVariantIndex else 0
+
             item.variantsList.forEachIndexed { index, v ->
-                customizationList.add(CustomizationItem(
-                    id = "v_$index", 
-                    name = v.variantName, 
-                    price = v.price, 
-                    isSelected = (v.variantName == item.variantName) || (index == 0 && item.variantName.isEmpty()),
-                    isVariant = true
-                ))
+                customizationList.add(
+                    CustomizationItem(
+                        id = "v_$index",
+                        name = v.variantName,
+                        price = v.price,
+                        isSelected = (v.variantName.isNotEmpty() && v.variantName == item.variantName) ||
+                                     (item.variantName.isEmpty() && (v.isDefault || index == targetIndex)),
+                        isVariant = true
+                    )
+                )
+            }
+        } else {
+            binding.tvCustomizationLabel.visibility = if (item.availableAddons.isNotEmpty()) View.VISIBLE else View.GONE
+            if (item.availableAddons.isNotEmpty()) {
+                binding.tvCustomizationLabel.text = "Select Add-ons"
             }
         }
 
         // 2. Add Addons
         item.availableAddons.forEach { addon ->
-            customizationList.add(CustomizationItem(
-                id = addon.id,
-                name = addon.name,
-                price = addon.price,
-                isSelected = item.selectedAddons.contains(addon.id),
-                isVariant = false
-            ))
+            customizationList.add(
+                CustomizationItem(
+                    id = addon.id,
+                    name = addon.name,
+                    price = addon.price,
+                    isSelected = item.selectedAddons.contains(addon.id),
+                    isVariant = false
+                )
+            )
         }
 
-        addonsAdapter.notifyDataSetChanged()
-        recalculatePrice()
+        addonsAdapter?.notifyDataSetChanged()
+        updateQuantityText()
     }
 
     private fun updateQuantityText() {
-        binding.tvQuantityCount.text = quantity.toString()
+        _binding?.tvQuantityCount?.text = quantity.toString()
         recalculatePrice()
     }
 
     private fun recalculatePrice() {
+        val b = _binding ?: return
         val selectedVariant = customizationList.find { it.isVariant && it.isSelected }
         val itemPrice = selectedVariant?.price ?: (currentItem?.price?.toDouble() ?: 0.0)
         val addonsPrice = customizationList.filter { !it.isVariant && it.isSelected }.sumOf { it.price }
-        
+
         val total = (itemPrice + addonsPrice) * quantity
-        binding.btnAddToOrder.text = "Add • ₹${total.toInt()}"
-        binding.tvFoodBasePrice.text = "₹${itemPrice.toInt()}"
+        b.btnAddToOrder.text = "Add to Order • ₹${total.toInt()}"
+        b.tvFoodBasePrice.text = "₹${itemPrice.toInt()}"
     }
 }

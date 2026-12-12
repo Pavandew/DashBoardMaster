@@ -142,7 +142,8 @@ class OrderTakingRepository {
                             val variantsList = rawVariants?.map { vMap ->
                                 ItemVariant(
                                     variantName = vMap[AppConstants.FIELD_VARIANT_NAME] as? String ?: "",
-                                    price = (vMap[AppConstants.FIELD_ITEM_PRICE]?.toString()?.toDoubleOrNull() ?: 0.0)
+                                    price = (vMap[AppConstants.FIELD_ITEM_PRICE]?.toString()?.toDoubleOrNull() ?: 0.0),
+                                    isDefault = vMap["isDefault"] as? Boolean ?: false
                                 )
                             } ?: emptyList()
 

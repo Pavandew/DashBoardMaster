@@ -2,7 +2,6 @@ package com.restroone.app.staff_dash.waiter_screens.table.viewModels
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.restroone.app.staff_dash.waiter_screens.table.models.*
 import com.restroone.app.staff_dash.waiter_screens.table.repo.OrderTakingRepository
 import com.restroone.app.utils.AppConstants
@@ -43,65 +42,40 @@ class OrderMenuViewModel(private val repository: OrderTakingRepository) : ViewMo
     }
 
     /**
-     * Connects to Firestore listeners for food items.
-     * Categories are now synced from the Session ViewModel via [syncCategories],
-     * but we also maintain a local listener for first-time robustness.
+     * Initializes the Menu Catalog UI from the persistent Session ViewModel.
+     * Real-time Firestore streaming is managed centrally by OrderTakingViewModel to prevent redundant listeners.
      */
     fun loadMenuData(
-        managerId: String?, 
         currentCart: List<FoodItemData>, 
-        initialCategories: List<MenuCategoryData> = emptyList(),
-        onCatalogSynced: (List<FoodItemData>) -> Unit
+        initialCategories: List<MenuCategoryData> = emptyList()
     ) {
-        if (managerId.isNullOrEmpty()) {
-            Log.e(TAG, "Load: Aborted. Manager ID is null.")
-            return
-        }
-        
         lastCartSnapshot = currentCart
 
-        // FIX 1: If the session already has data, use it as initial cache
-        if (currentCart.isNotEmpty() && firestoreFoodList.isEmpty()) {
-            Log.d(TAG, "Load: Initializing internal cache from existing session cart.")
-            firestoreFoodList = currentCart
+        if (currentCart.isNotEmpty()) {
+            firestoreFoodList = currentCart.distinctBy { it.catalogItemId.ifEmpty { it.id } }
         }
         
         if (initialCategories.isNotEmpty()) {
-            Log.d(TAG, "Load: Syncing provided initial categories.")
             syncCategories(initialCategories)
         }
 
-        // Skip reload if items are already fully cached
         if (firestoreFoodList.isNotEmpty()) {
-            Log.d(TAG, "Load: Items already cached. Refreshing UI.")
+            Log.d(TAG, "Load: Items cached from session. Refreshing UI.")
             buildDisplayList()
+        } else {
+            _uiState.update { it.copy(isLoading = true) }
         }
+    }
 
-        Log.i(TAG, "Load: Starting real-time Firestore catalog fetch for $managerId")
-        _uiState.update { it.copy(isLoading = true) }
-
-        // 1. Listen for Categories (Self-sufficient backup)
-        viewModelScope.launch {
-            repository.getMenuCategories(managerId)
-                .catch { Log.e(TAG, "Load: Category fetch failed", it) }
-                .collect { syncCategories(it) }
-        }
-
-        // 2. Listen for Food Items
-        viewModelScope.launch {
-            repository.getFoodMenu(managerId)
-                .catch { e -> 
-                    Log.e(TAG, "Load: Items fetch failed", e)
-                    _uiState.update { it.copy(errorMessage = e.message, isLoading = false) } 
-                }
-                .collect { items ->
-                    Log.i(TAG, "Load: Received ${items.size} total items from Firestore.")
-                    firestoreFoodList = items
-                    // Push back to session VM to maintain quantities across fragments
-                    onCatalogSynced(items)
-                    buildDisplayList()
-                }
-        }
+    /**
+     * Updates the internal menu catalog when OrderTakingViewModel receives new or updated items.
+     */
+    fun updateFoodCatalog(items: List<FoodItemData>) {
+        if (items.isEmpty()) return
+        Log.d(TAG, "Load: Received ${items.size} total items from session catalog.")
+        lastCartSnapshot = items
+        firestoreFoodList = items.distinctBy { it.catalogItemId.ifEmpty { it.id } }
+        buildDisplayList()
     }
 
     /**

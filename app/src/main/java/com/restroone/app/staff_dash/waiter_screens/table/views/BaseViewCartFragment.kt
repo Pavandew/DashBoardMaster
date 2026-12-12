@@ -81,7 +81,14 @@ abstract class BaseViewCartFragment : Fragment() {
     }
 
     private fun setupRecyclerView() {
-        cartAdapter = ViewCartDetailAdapter()
+        cartAdapter = ViewCartDetailAdapter(
+            onQuantityIncreased = { item ->
+                viewModel.updateItemQuantity(item.id, true)
+            },
+            onQuantityDecreased = { item ->
+                viewModel.updateItemQuantity(item.id, false)
+            }
+        )
         binding.rvCartItems.apply {
             layoutManager = LinearLayoutManager(context)
             adapter = cartAdapter
