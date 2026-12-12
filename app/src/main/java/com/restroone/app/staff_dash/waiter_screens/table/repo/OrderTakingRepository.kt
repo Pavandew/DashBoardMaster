@@ -199,21 +199,39 @@ class OrderTakingRepository {
         tableId: String
     ): Pair<String, OrderDataModel>? {
         return try {
-            val snapshot = RestaurantPathHelper.getOutletDocRef(managerId)
-                .collection(AppConstants.COLLECTION_RES_FLOORS)
-                .document(floorId)
-                .collection(AppConstants.COLLECTION_TABLES)
-                .document(tableId)
-                .collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
+            if (floorId.isNotBlank()) {
+                val snapshot = RestaurantPathHelper.getOutletDocRef(managerId)
+                    .collection(AppConstants.COLLECTION_RES_FLOORS)
+                    .document(floorId)
+                    .collection(AppConstants.COLLECTION_TABLES)
+                    .document(tableId)
+                    .collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
+                    .limit(1)
+                    .get()
+                    .await()
+
+                val doc = snapshot.documents.firstOrNull()
+                val model = doc?.toObject(OrderDataModel::class.java)
+                if (doc != null && model != null) {
+                    return doc.id to model
+                }
+            }
+
+            // Fallback: collectionGroup lookup by restaurant & table ID
+            val cgSnapshot = firestore.collectionGroup(AppConstants.COLLECTION_ACTIVE_ORDERS)
+                .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, managerId)
+                .whereEqualTo(AppConstants.FIELD_TABLE_ID, tableId)
                 .limit(1)
                 .get()
                 .await()
 
-            val doc = snapshot.documents.firstOrNull()
-            val model = doc?.toObject(OrderDataModel::class.java)
-            if (doc != null && model != null) {
-                doc.id to model
-            } else null
+            val cgDoc = cgSnapshot.documents.firstOrNull()
+            val cgModel = cgDoc?.toObject(OrderDataModel::class.java)
+            if (cgDoc != null && cgModel != null) {
+                return cgDoc.id to cgModel
+            }
+
+            null
         } catch (e: Exception) {
             Log.e(TAG, "📦 [REPO] Error finding active order for table", e)
             null

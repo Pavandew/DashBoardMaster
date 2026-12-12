@@ -136,12 +136,12 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
             return
         }
 
-        // 2. NEW TABLE / FRESH ENTRY FROM TABLES SCREEN:
-        // If opening a FREE table from table selection or switching tables (isViewingCart == false), reset unsaved cart items.
+        // 2. FRESH ENTRY OR FREE TABLE:
+        // If opening a FREE table, reset uncommitted draft items. For OCCUPIED tables, preserve metadata so findAndResumeOrderSession merges existing items.
         val isDifferentTable = !currentTableId.isNullOrEmpty() && currentTableId != tableId
         val isFreeTable = status.uppercase() == "FREE" || (orderDocId.isNullOrEmpty() && status.uppercase() != "OCCUPIED")
 
-        if (isDifferentTable || isFreeTable || !isViewingCart) {
+        if (isDifferentTable || (isFreeTable && !isViewingCart)) {
             Log.d(TAG, "Session: Fresh or Different table ($tableId, prev: $currentTableId, isFree: $isFreeTable). Clearing previous cart items.")
             currentTableId = tableId
             currentFloorId = floorId
