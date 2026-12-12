@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.restroone.app.R
 import com.restroone.app.databinding.ItemActiveOrderCardBinding
 import com.restroone.app.staff_dash.waiter_screens.order.models.ActiveOrderCardData
 
@@ -43,15 +44,15 @@ class ActiveOrdersAdapter(
         binding.tvOrderSourceBadge.visibility = android.view.View.VISIBLE
 
         if (isCustomerOrder) {
-            val customerName = if (order.orderedBy.isNotBlank()) order.orderedBy else "QR Guest"
-            binding.tvOrderSourceBadge.text = "📱 Customer: $customerName"
+            val customerName = order.orderedBy.ifBlank { "Guest" }
+            binding.tvOrderSourceBadge.text = if (customerName == "Guest" || customerName.equals("Customer", true)) "📱 Customer QR" else "📱 Customer: $customerName"
             binding.tvOrderSourceBadge.setTextColor(android.graphics.Color.parseColor("#7E22CE"))
-            binding.tvOrderSourceBadge.setBackgroundResource(com.restroone.app.R.drawable.bg_status_purple)
+            binding.tvOrderSourceBadge.setBackgroundResource(R.drawable.bg_status_purple)
         } else {
-            val waiterName = if (order.orderedBy.isNotBlank()) order.orderedBy else "Staff"
-            binding.tvOrderSourceBadge.text = "🤵 Waiter: $waiterName"
+            val staffName = order.orderedBy.ifBlank { "Staff" }
+            binding.tvOrderSourceBadge.text = if (staffName.equals("Staff", true)) "🤵 Staff" else "🤵 $staffName"
             binding.tvOrderSourceBadge.setTextColor(android.graphics.Color.parseColor("#047857"))
-            binding.tvOrderSourceBadge.setBackgroundResource(com.restroone.app.R.drawable.bg_status_teal)
+            binding.tvOrderSourceBadge.setBackgroundResource(R.drawable.bg_status_teal)
         }
 
         // Use centralized utility for status UI
