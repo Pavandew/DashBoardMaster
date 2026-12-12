@@ -98,6 +98,7 @@ class ActiveOrdersRepository {
                         AppConstants.STATUS_SERVED -> ActiveOrderStatus.SERVED
                         AppConstants.STATUS_BILLING -> ActiveOrderStatus.BILLING
                         AppConstants.STATUS_PAID, AppConstants.STATUS_COMPLETED -> ActiveOrderStatus.PAID
+                        AppConstants.STATUS_REJECTED, "CANCELLED" -> ActiveOrderStatus.REJECTED
                         else -> ActiveOrderStatus.PENDING
                     }
 

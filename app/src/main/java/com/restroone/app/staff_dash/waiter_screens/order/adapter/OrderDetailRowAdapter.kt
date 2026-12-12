@@ -78,6 +78,12 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
 
         // Visual distinction for the waiter:
         when {
+            effectiveStatus.equals("REJECTED", true) -> {
+                // Rejected Item - Highlight in Red Accent
+                binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.status_occupied_label_bg))
+                binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.red_alert))
+                binding.cardItemRoot.alpha = 1.0f
+            }
             effectiveStatus.equals("PAID", true) || effectiveStatus.equals("COMPLETED", true) -> {
                 // Fully Paid Order Items - Green Accent Bar
                 binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
@@ -118,6 +124,13 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
             delta = delta,
             isCounter = isCounter
         )
+
+        // Display rejection reason notes from Chef if available
+        if (effectiveStatus.equals("REJECTED", true) && item.rejectionReason.isNotBlank()) {
+            binding.tvExpandedItemCustomization.visibility = android.view.View.VISIBLE
+            binding.tvExpandedItemCustomization.text = "⚠️ Chef Note: ${item.rejectionReason}"
+            binding.tvExpandedItemCustomization.setTextColor(ContextCompat.getColor(context, R.color.red_alert))
+        }
     }
 
     // High-performance DiffUtil callback to optimize layout element item changes dynamically

@@ -50,5 +50,6 @@ data class OrderItemModel(
     val rowTotal: Int = 0,
     val orderedQuantity: Int = 0, // Number of items already sent to kitchen/served
     val readyQuantity: Int = 0, // Quantity prepared by kitchen and ready for pick-up
-    val itemStatus: String = AppConstants.STATUS_PENDING // PENDING, PREPARING, READY, SERVED, REJECTED
+    val itemStatus: String = AppConstants.STATUS_PENDING, // PENDING, PREPARING, READY, SERVED, REJECTED
+    val rejectionReason: String = ""
 ) : Serializable

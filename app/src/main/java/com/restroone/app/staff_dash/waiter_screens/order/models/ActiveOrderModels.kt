@@ -1,7 +1,7 @@
 package com.restroone.app.staff_dash.waiter_screens.order.models
 
 enum class ActiveOrderStatus {
-    PENDING, PREPARING, READY, SERVED, BILLING, PAID
+    PENDING, PREPARING, READY, SERVED, BILLING, PAID, REJECTED
 }
 
 // UI Presentation model for individual active order cards

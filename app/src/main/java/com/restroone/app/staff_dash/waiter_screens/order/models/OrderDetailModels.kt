@@ -9,7 +9,8 @@ data class OrderExpandedItemData(
     val totalPrice: Int = 0,
     val orderedQuantity: Int = 0, // Existing quantity already sent to kitchen
     val readyQuantity: Int = 0, // Quantity prepared by kitchen
-    val status: String = "PENDING" // PENDING, PREPARING, READY, SERVED, REJECTED
+    val status: String = "PENDING", // PENDING, PREPARING, READY, SERVED, REJECTED
+    val rejectionReason: String = ""
 )
 
 data class OrderDetailExpansionUiState(
@@ -27,5 +28,6 @@ data class OrderDetailExpansionUiState(
     val subtotal: Int = 0,
     val taxLabel: String = "GST",
     val gstAmount: Double = 0.0,
-    val grandTotal: Double = 0.0
+    val grandTotal: Double = 0.0,
+    val rejectionReason: String = ""
 )

@@ -62,6 +62,11 @@ object StatusUIUtils {
                 bgColor = R.color.light_green             
                 textColor = R.color.dark_green                
             }
+            ActiveOrderStatus.REJECTED -> {
+                label = "• Rejected"
+                bgColor = R.color.status_occupied_label_bg
+                textColor = R.color.red_alert
+            }
         }
 
         applyUI(context, textView, label, bgColor, textColor, cardView)
@@ -163,6 +168,7 @@ object StatusUIUtils {
             "READY" -> ActiveOrderStatus.READY
             "SERVED" -> ActiveOrderStatus.SERVED
             "PAID", "SUCCESS" -> ActiveOrderStatus.PAID
+            "REJECTED", "CANCELLED" -> ActiveOrderStatus.REJECTED
             else -> ActiveOrderStatus.PENDING
         }
         applyStatusUI(context, textView, statusEnum, tableName, cardView)

@@ -176,6 +176,14 @@ class OrderDetailExpansionFragment : Fragment() {
                             binding.layoutCustomerRow.visibility = View.GONE
                         }
 
+                        // Display overall Chef Rejection Note Banner if available
+                        if (state.rejectionReason.isNotBlank()) {
+                            binding.tvExpandedRejectionReason.visibility = View.VISIBLE
+                            binding.tvExpandedRejectionReason.text = "⚠️ Chef Note: ${state.rejectionReason}"
+                        } else {
+                            binding.tvExpandedRejectionReason.visibility = View.GONE
+                        }
+
                         // Status Tag Configuration - Using centralized utility with Header Card
                         StatusUIUtils.applyStatusUI(requireContext(), binding.tvExpandedStatusTag, state.status, state.tableName, binding.cardHeaderContainer)
 

@@ -84,6 +84,7 @@ class OrderDetailRepository(private val context: android.content.Context? = null
 
                 if (orderModel != null) {
                     val formatter = SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+                    val orderRejectionReason = document.getString("rejectionReason") ?: ""
 
                     // Map food items
                     val mappedItems = orderModel.items.map { item ->
@@ -96,7 +97,8 @@ class OrderDetailRepository(private val context: android.content.Context? = null
                             totalPrice = if (item.rowTotal > 0) item.rowTotal else item.price * item.quantity,
                             orderedQuantity = item.orderedQuantity,
                             readyQuantity = item.readyQuantity,
-                            status = item.itemStatus
+                            status = item.itemStatus,
+                            rejectionReason = item.rejectionReason.ifBlank { orderRejectionReason }
                         )
                     }
 
@@ -130,6 +132,7 @@ class OrderDetailRepository(private val context: android.content.Context? = null
                         rawStatus == AppConstants.STATUS_READY -> ActiveOrderStatus.READY
                         rawStatus == AppConstants.STATUS_SERVED -> ActiveOrderStatus.SERVED
                         rawStatus == AppConstants.STATUS_BILLING -> ActiveOrderStatus.BILLING
+                        rawStatus == AppConstants.STATUS_REJECTED || rawStatus == "CANCELLED" -> ActiveOrderStatus.REJECTED
                         else -> ActiveOrderStatus.PENDING
                     }
 
@@ -193,7 +196,8 @@ class OrderDetailRepository(private val context: android.content.Context? = null
                         subtotal = calculatedSubtotal.toInt(),
                         taxLabel = taxLabelStr,
                         gstAmount = calculatedGst,
-                        grandTotal = calculatedGrandTotal
+                        grandTotal = calculatedGrandTotal,
+                        rejectionReason = orderRejectionReason
                     )
 
                     Log.i(TAG, "📦 [REPO] Successfully parsed OrderDetailExpansionUiState with ${mappedItems.size} items.")
