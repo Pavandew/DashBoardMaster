@@ -7,6 +7,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.restroone.app.R
 import com.restroone.app.staff_dash.waiter_screens.order.models.ActiveOrderStatus
+import com.restroone.app.utils.AppConstants
 
 import com.google.android.material.card.MaterialCardView
 
@@ -163,12 +164,12 @@ object StatusUIUtils {
         }
 
         val statusEnum = when (normalized) {
-            "PENDING", "NEW" -> ActiveOrderStatus.PENDING
-            "PREPARING" -> ActiveOrderStatus.PREPARING
-            "READY" -> ActiveOrderStatus.READY
-            "SERVED" -> ActiveOrderStatus.SERVED
-            "PAID", "SUCCESS" -> ActiveOrderStatus.PAID
-            "REJECTED", "CANCELLED" -> ActiveOrderStatus.REJECTED
+            AppConstants.STATUS_PENDING, "NEW" -> ActiveOrderStatus.PENDING
+            AppConstants.STATUS_PREPARING -> ActiveOrderStatus.PREPARING
+            AppConstants.STATUS_READY -> ActiveOrderStatus.READY
+            AppConstants.STATUS_SERVED -> ActiveOrderStatus.SERVED
+            AppConstants.STATUS_PAID, "SUCCESS" -> ActiveOrderStatus.PAID
+            AppConstants.STATUS_REJECTED, "CANCELLED" -> ActiveOrderStatus.REJECTED
             else -> ActiveOrderStatus.PENDING
         }
         applyStatusUI(context, textView, statusEnum, tableName, cardView)
