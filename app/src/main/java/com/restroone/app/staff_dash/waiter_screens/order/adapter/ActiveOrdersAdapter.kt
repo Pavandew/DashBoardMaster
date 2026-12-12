@@ -37,14 +37,21 @@ class ActiveOrdersAdapter(
         binding.tvOrderTotalItems.text = "${order.totalItems} Items"
         binding.tvOrderTimestamp.text = order.orderTime
 
-        if (order.orderSource.equals("CUSTOMER_QR", ignoreCase = true)) {
-            binding.tvOrderSourceBadge.visibility = android.view.View.VISIBLE
-            binding.tvOrderSourceBadge.text = "📱 Customer QR"
+        val sourceUpper = order.orderSource.uppercase()
+        val isCustomerOrder = sourceUpper.contains("CUSTOMER") || sourceUpper.contains("QR") || sourceUpper.contains("GUEST") || sourceUpper.contains("ONLINE")
+
+        binding.tvOrderSourceBadge.visibility = android.view.View.VISIBLE
+
+        if (isCustomerOrder) {
+            val customerName = if (order.orderedBy.isNotBlank()) order.orderedBy else "QR Guest"
+            binding.tvOrderSourceBadge.text = "📱 Customer: $customerName"
             binding.tvOrderSourceBadge.setTextColor(android.graphics.Color.parseColor("#7E22CE"))
+            binding.tvOrderSourceBadge.setBackgroundResource(com.restroone.app.R.drawable.bg_status_purple)
         } else {
-            binding.tvOrderSourceBadge.visibility = android.view.View.VISIBLE
-            binding.tvOrderSourceBadge.text = if (order.orderedBy.isNotBlank()) "👤 ${order.orderedBy}" else "👤 Staff"
+            val waiterName = if (order.orderedBy.isNotBlank()) order.orderedBy else "Staff"
+            binding.tvOrderSourceBadge.text = "🤵 Waiter: $waiterName"
             binding.tvOrderSourceBadge.setTextColor(android.graphics.Color.parseColor("#047857"))
+            binding.tvOrderSourceBadge.setBackgroundResource(com.restroone.app.R.drawable.bg_status_teal)
         }
 
         // Use centralized utility for status UI

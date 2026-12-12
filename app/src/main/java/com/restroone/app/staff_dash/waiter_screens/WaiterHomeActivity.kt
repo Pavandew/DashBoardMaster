@@ -14,6 +14,8 @@ import com.restroone.app.staff_dash.profile.StaffProfileFragment
 import com.restroone.app.staff_dash.waiter_screens.table.views.WaiterTablesFragment
 import com.restroone.app.utils.SessionManager
 import com.restroone.app.notifications.NotificationPermissionHelper
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class WaiterHomeActivity : AppCompatActivity() {
@@ -40,6 +42,12 @@ class WaiterHomeActivity : AppCompatActivity() {
         
         binding = ActivityWaiterHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(0, systemBars.top, 0, 0)
+            insets
+        }
 
         permissionHelper = NotificationPermissionHelper(this)
         sessionManager = SessionManager(this)
