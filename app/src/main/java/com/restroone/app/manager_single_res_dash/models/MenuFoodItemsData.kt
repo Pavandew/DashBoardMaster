@@ -6,7 +6,10 @@ import java.io.Serializable
 data class ItemVariant(
     val variantName: String = "",
     val price: Double = 0.0,
-    var isSelected: Boolean = false
+    var isSelected: Boolean = false,
+    @get:PropertyName("isDefault")
+    @set:PropertyName("isDefault")
+    var isDefault: Boolean = false
 ) : Serializable
 
 data class MenuFoodItemsData(

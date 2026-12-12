@@ -565,3 +565,14 @@ data class RegistrationDataModel(
         )
     }
 }
+
+fun formatPhoneNumber(phone: String?): String {
+    if (phone.isNullOrBlank()) return "—"
+    val digits = phone.filter { it.isDigit() }
+    return if (digits.length >= 10) {
+        val last10 = digits.takeLast(10)
+        "+91 ${last10.substring(0, 5)} ${last10.substring(5)}"
+    } else {
+        phone
+    }
+}
