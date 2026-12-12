@@ -198,8 +198,11 @@ class OrderTakingRepository {
         floorId: String,
         tableId: String
     ): Pair<String, OrderDataModel>? {
-        return try {
-            if (floorId.isNotBlank()) {
+        if (managerId.isBlank() || tableId.isBlank()) return null
+        
+        // 1. Try table subcollection lookup
+        if (floorId.isNotBlank()) {
+            try {
                 val snapshot = RestaurantPathHelper.getOutletDocRef(managerId)
                     .collection(AppConstants.COLLECTION_RES_FLOORS)
                     .document(floorId)
@@ -215,9 +218,13 @@ class OrderTakingRepository {
                 if (doc != null && model != null) {
                     return doc.id to model
                 }
+            } catch (e: Exception) {
+                Log.w(TAG, "📦 [REPO] Table subcollection active_orders query error: ${e.message}")
             }
+        }
 
-            // Fallback: collectionGroup lookup by restaurant & table ID
+        // 2. Fallback: collectionGroup lookup by restaurant & table ID
+        return try {
             val cgSnapshot = firestore.collectionGroup(AppConstants.COLLECTION_ACTIVE_ORDERS)
                 .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, managerId)
                 .whereEqualTo(AppConstants.FIELD_TABLE_ID, tableId)
@@ -228,12 +235,10 @@ class OrderTakingRepository {
             val cgDoc = cgSnapshot.documents.firstOrNull()
             val cgModel = cgDoc?.toObject(OrderDataModel::class.java)
             if (cgDoc != null && cgModel != null) {
-                return cgDoc.id to cgModel
-            }
-
-            null
+                cgDoc.id to cgModel
+            } else null
         } catch (e: Exception) {
-            Log.e(TAG, "📦 [REPO] Error finding active order for table", e)
+            Log.w(TAG, "📦 [REPO] collectionGroup active_orders query error: ${e.message}")
             null
         }
     }
