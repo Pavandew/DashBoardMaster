@@ -12,7 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.bumptech.glide.Glide
+import coil.load
 import com.restroone.app.R
 import com.restroone.app.databinding.FragmentStaffProfileBinding
 import com.restroone.app.login.views.ChangePasswordFragment
@@ -90,17 +90,6 @@ class StaffProfileFragment : Fragment() {
                         1 -> LegalNavigationUtils.openPrivacyPolicy(requireContext())
                     }
                 }
-                .show()
-        }
-
-        binding.btnStaffAccountDeletion.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("Account Deletion Request")
-                .setMessage("As a staff member, requesting account deletion will revoke your staff login credentials and remove your personal profile from Restroone.\n\nYour past completed order history will be retained in anonymized format for auditing.\n\nWould you like to open the official deletion portal?")
-                .setPositiveButton("Open Web Portal") { _, _ ->
-                   LegalNavigationUtils.openAccountDeletion(requireContext())
-                }
-                .setNegativeButton("Cancel", null)
                 .show()
         }
     }
@@ -184,14 +173,44 @@ class StaffProfileFragment : Fragment() {
             }
 
 
-            if (profile.profileImageUrl.isNotEmpty()) {
-                Glide.with(requireContext())
-                    .load(profile.profileImageUrl)
-                    .placeholder(R.drawable.person)
-                    .error(R.drawable.person)
-                    .into(imgAvatar)
+            val photoUrl = profile.getEffectivePhotoUrl()
+            if (photoUrl.isNotEmpty()) {
+                imgAvatar.load(photoUrl) {
+                    crossfade(true)
+                    placeholder(R.drawable.person)
+                    error(R.drawable.person)
+                }
+
+                avatarContainerCard.setOnClickListener {
+                    showPhotoPreviewDialog(photoUrl, profile.staffName, profile.role)
+                }
+            } else {
+                imgAvatar.setImageResource(R.drawable.person)
+                avatarContainerCard.setOnClickListener(null)
             }
         }
+    }
+
+    private fun showPhotoPreviewDialog(imageUrl: String, staffName: String, role: String) {
+        val context = requireContext()
+        val popupBinding = com.restroone.app.databinding.DialogImagePreviewBinding.inflate(LayoutInflater.from(context))
+
+        popupBinding.tvPopupTitle.text = "Staff Profile Photo"
+        popupBinding.tvPopupSubtitle.text = "${staffName.ifEmpty { "Staff Member" }} • ${role.uppercase()}"
+
+        popupBinding.ivPreview.load(imageUrl) {
+            crossfade(true)
+            placeholder(R.drawable.person)
+            error(R.drawable.person)
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setView(popupBinding.root)
+            .create()
+
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        popupBinding.btnClose.setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     override fun onDestroyView() {

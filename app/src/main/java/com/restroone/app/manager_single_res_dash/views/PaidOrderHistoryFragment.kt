@@ -62,6 +62,7 @@ class PaidOrderHistoryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         Log.i(TAG, "Navigation: Entered PaidOrderHistoryFragment")
 
+        activeTimeFilter = viewModel.selectedFilter.value
         setupToolbar()
         setupDateFilterPicker()
         setupRecyclerView()
@@ -69,8 +70,11 @@ class PaidOrderHistoryFragment : Fragment() {
         observeViewModel()
 
         val managerId = sessionManager.getUid()
-        Log.d(TAG, "Initializing paid order history for managerId: '$managerId'")
-        viewModel.loadPaidOrders(managerId, ReportsRepository.TimeFilter.TODAY)
+        Log.d(TAG, "Initializing paid order history for managerId: '$managerId', activeFilter: $activeTimeFilter")
+
+        if (viewModel.uiState.value !is ResourceUiState.Success) {
+            viewModel.loadPaidOrders(managerId, activeTimeFilter)
+        }
     }
 
     private fun setupToolbar() {
@@ -94,7 +98,12 @@ class PaidOrderHistoryFragment : Fragment() {
     }
 
     private fun setupDateFilterPicker() {
-        updateFilterButtonLabels(activeTimeFilter, "Today (${getFormattedDate(0)})")
+        val initialLabel = when (activeTimeFilter) {
+            ReportsRepository.TimeFilter.TODAY -> "Today (${getFormattedDate(0)})"
+            ReportsRepository.TimeFilter.WEEK -> "This Week (Last 7 Days)"
+            ReportsRepository.TimeFilter.MONTH -> "This Month (${getFormattedMonth()})"
+        }
+        updateFilterButtonLabels(activeTimeFilter, initialLabel)
 
         binding.btnDateFilterPicker.setOnClickListener {
             Log.d(TAG, "Opening DateFilterBottomSheet")

@@ -232,12 +232,36 @@ class ReportsAnalyticsFragment : Fragment() {
 
         actions.btnPrintReport.setOnClickListener {
             Log.i(TAG, "Action: 'Print Summary' button clicked")
-            Toast.makeText(requireContext(), "🖨️ Printing Daily Closure Report on POS Printer...", Toast.LENGTH_SHORT).show()
+            val state = viewModel.reportState.value
+            if (state is com.restroone.app.staff_dash.waiter_screens.table.uistate.ResourceUiState.Success) {
+                val resName = sessionManager.getRestaurantName().ifEmpty { "Restroone Outlet" }
+                val filterLabel = binding.tvActiveDateFilter.text.toString()
+                com.restroone.app.utils.ReportExportHelper.printReportSummary(
+                    context = requireContext(),
+                    reportSummary = state.data,
+                    filterLabel = filterLabel,
+                    restaurantName = resName
+                )
+            } else {
+                Toast.makeText(requireContext(), "Please wait for report data to load", Toast.LENGTH_SHORT).show()
+            }
         }
 
         actions.btnExportReport.setOnClickListener {
             Log.i(TAG, "Action: 'Export PDF' button clicked")
-            Toast.makeText(requireContext(), "📥 Report PDF exported successfully to Downloads folder!", Toast.LENGTH_SHORT).show()
+            val state = viewModel.reportState.value
+            if (state is com.restroone.app.staff_dash.waiter_screens.table.uistate.ResourceUiState.Success) {
+                val resName = sessionManager.getRestaurantName().ifEmpty { "Restroone Outlet" }
+                val filterLabel = binding.tvActiveDateFilter.text.toString()
+                com.restroone.app.utils.ReportExportHelper.exportReportToPdf(
+                    context = requireContext(),
+                    reportSummary = state.data,
+                    filterLabel = filterLabel,
+                    restaurantName = resName
+                )
+            } else {
+                Toast.makeText(requireContext(), "Please wait for report data to load", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 

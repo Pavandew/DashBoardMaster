@@ -40,6 +40,21 @@ class RegistrationRepository {
 
             outletDocRef.set(outletData, SetOptions.merge()).await()
 
+            // 2. Also update user document users/{ownerUid} so user's fullName and mobile match the updated registration details
+            try {
+                val userDocRef = firestore.collection(AppConstants.COLLECTION_USERS).document(ownerUid)
+                val userUpdates = mutableMapOf<String, Any>(
+                    AppConstants.FIELD_FULL_NAME to ownerFullName,
+                    AppConstants.FIELD_MOBILE to data.getUnifiedMobile(),
+                    AppConstants.FIELD_RESTAURANT_ID to restaurantId,
+                    AppConstants.FIELD_RESTAURANT_NAME to data.restaurantName,
+                    AppConstants.FIELD_IS_SETUP_COMPLETE to true
+                )
+                userDocRef.set(userUpdates, SetOptions.merge()).await()
+            } catch (userEx: Exception) {
+                Log.w("RegistrationRepo", "Updating user profile doc failed (non-fatal): ${userEx.message}")
+            }
+
             // The callable verifies ownership and provisions the initial trial server-side.
             FirebaseFunctions.getInstance().getHttpsCallable("completeRestaurantSetup")
                 .call(
