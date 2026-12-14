@@ -139,17 +139,17 @@ class OrderDetailViewModel(
                 "restaurants/$managerId/res_floors/$floorId/floor_tables/$tableId/active_orders/$orderDocId"
             }
 
-            // CRITICAL: Use a separate launch to ensure notification is attempted
-            // before we potentially destroy the ViewModel/Fragment scope.
-            viewModelScope.launch {
+            // Fire notification asynchronously in background thread
+            viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                 try {
                     AppNotificationHelper.notifyCashierOfBillRequest(managerId, docPath)
                 } catch (e: Exception) {
                     Log.e(TAG, "finalizeOrderAsBilling: Notification failed", e)
-                } finally {
-                    onCompletionSuccess()
                 }
             }
+
+            // Call completion IMMEDIATELY for instant UI navigation
+            onCompletionSuccess()
         }
     }
 

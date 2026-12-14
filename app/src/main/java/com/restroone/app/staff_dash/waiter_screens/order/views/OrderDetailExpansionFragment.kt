@@ -7,6 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -66,6 +69,14 @@ class OrderDetailExpansionFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.i(TAG, "📱 [FRAGMENT] OrderDetailExpansionFragment Opened")
+
+        // Handle System Navigation Bar Insets so bottom buttons stay safely above system back/home bar
+        ViewCompat.setOnApplyWindowInsetsListener(binding.layoutActionButtons) { v, insets ->
+            val navInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val basePaddingBottom = (24 * resources.displayMetrics.density).toInt()
+            v.updatePadding(bottom = navInsets.bottom + basePaddingBottom)
+            insets
+        }
 
         val sessionManager = SessionManager(requireContext())
         val managerId = sessionManager.getRestaurantId()
@@ -237,22 +248,19 @@ class OrderDetailExpansionFragment : Fragment() {
                         binding.btnMarkAsServed.setOnClickListener {
                             val managerId = SessionManager(requireContext()).getRestaurantId()
                             
+                            val feedbackMsg = if (isCounter) "Order Handed Over!" else "Order marked as Served!"
+                            Toast.makeText(context, feedbackMsg, Toast.LENGTH_SHORT).show()
+
                             // Lock all action buttons simultaneously to prevent double-taps
                             setActionButtonsEnabled(false)
-                            binding.btnMarkAsServed.text = if (isCounter) "Handing Over..." else getString(R.string.marking_as_served)
-                            viewLifecycleOwner.lifecycleScope.launch {
-                                delay(350) // Smooth micro-delay for clear visual acknowledgment
-                                viewModel.finalizeOrderAsServed(
-                                    managerId = managerId,
-                                    floorId = state.floorId,
-                                    tableId = state.tableId,
-                                    orderDocId = state.documentId
-                                ) {
-                                    setActionButtonsEnabled(true)
-                                    binding.btnMarkAsServed.text = if (isCounter) "Confirm Handover" else getString(R.string.mark_as_served)
-                                    val feedbackMsg = if (isCounter) "Order Handed Over!" else "Order marked as Served!"
-                                    Toast.makeText(context, feedbackMsg, Toast.LENGTH_SHORT).show()
-                                }
+
+                            viewModel.finalizeOrderAsServed(
+                                managerId = managerId,
+                                floorId = state.floorId,
+                                tableId = state.tableId,
+                                orderDocId = state.documentId
+                            ) {
+                                setActionButtonsEnabled(true)
                             }
                         }
 
@@ -289,6 +297,8 @@ class OrderDetailExpansionFragment : Fragment() {
                             val managerId = SessionManager(requireContext()).getRestaurantId()
                             Log.d(TAG, "📱 [FRAGMENT] 'Generate Bill' clicked for DocId: '${state.documentId}'")
 
+                            Toast.makeText(context, "Order sent to Billing!", Toast.LENGTH_SHORT).show()
+
                             viewModel.finalizeOrderAsBilling(
                                 managerId = managerId,
                                 floorId = state.floorId,
@@ -296,7 +306,6 @@ class OrderDetailExpansionFragment : Fragment() {
                                 orderDocId = state.documentId
                             ) {
                                 setActionButtonsEnabled(true)
-                                Toast.makeText(context, "Order sent to Billing!", Toast.LENGTH_SHORT).show()
                                 parentFragmentManager.popBackStack()
                             }
                         }
@@ -350,7 +359,8 @@ class OrderDetailExpansionFragment : Fragment() {
                 setActionButtonsEnabled(true)
             },
             onVerified = { reason ->
-                val managerId = SessionManager(requireContext()).getUid() ?: ""
+                val sessionMgr = SessionManager(requireContext())
+                val managerId = sessionMgr.getRestaurantId().ifEmpty { sessionMgr.getUid() ?: "" }
                 Toast.makeText(requireContext(), "Cancelling order...", Toast.LENGTH_SHORT).show()
 
                 viewModel.cancelActiveOrder(

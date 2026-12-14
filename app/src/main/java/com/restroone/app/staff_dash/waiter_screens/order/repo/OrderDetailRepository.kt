@@ -69,9 +69,17 @@ class OrderDetailRepository(private val context: android.content.Context? = null
                 Log.d(TAG, "📦 [REPO] Falling back to restaurant-scoped order lookup for '$orderId'...")
                 try {
                     val orders = RestaurantActiveOrders.getAll(firestore, managerId)
+                    val targetDigits = orderId.replace("[^0-9]".toRegex(), "")
                     document = orders.firstOrNull { doc ->
-                        (doc.id == orderId || doc.getString(AppConstants.FIELD_ORDER_ID) == orderId) &&
-                                doc.reference.path.startsWith("${AppConstants.COLLECTION_RESTAURANTS}/$managerId/")
+                        val docId = doc.id
+                        val storedOrderId = doc.getString(AppConstants.FIELD_ORDER_ID) ?: ""
+                        val docDigits = docId.replace("[^0-9]".toRegex(), "")
+                        val storedDigits = storedOrderId.replace("[^0-9]".toRegex(), "")
+
+                        val isMatch = docId == orderId || storedOrderId == orderId ||
+                                (targetDigits.isNotEmpty() && (docDigits.endsWith(targetDigits) || storedDigits.endsWith(targetDigits)))
+
+                        isMatch && doc.reference.path.startsWith("${AppConstants.COLLECTION_RESTAURANTS}/$managerId/")
                     }
                 } catch (e: Exception) {
                     Log.w(TAG, "📦 [REPO] Scoped fallback lookup failed: ${e.message}")

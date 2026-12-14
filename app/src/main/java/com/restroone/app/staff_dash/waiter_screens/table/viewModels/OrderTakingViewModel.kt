@@ -92,11 +92,11 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
      * Loads categories and items from Firestore. 
      * Since this ViewModel is activity-scoped, this data stays "warm" across fragments.
      */
-    fun loadCatalog(managerId: String?) {
+    fun loadCatalog(managerId: String?, forceRefresh: Boolean = false) {
         if (managerId.isNullOrEmpty()) return
         
-        // If already loading or loaded, don't restart unless necessary
-        if (_categories.value.isNotEmpty() && _originalFoodList.value.isNotEmpty()) {
+        // If already loading or loaded, don't restart unless forceRefresh is true
+        if (!forceRefresh && _categories.value.isNotEmpty() && _originalFoodList.value.isNotEmpty()) {
             Log.d(TAG, "Catalog: Already loaded and active.")
             return
         }

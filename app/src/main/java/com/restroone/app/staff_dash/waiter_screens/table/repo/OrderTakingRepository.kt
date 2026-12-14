@@ -3,6 +3,7 @@ package com.restroone.app.staff_dash.waiter_screens.table.repo
 import android.util.Log
 import com.restroone.app.utils.AppConstants
 import com.restroone.app.utils.RestaurantPathHelper
+import com.restroone.app.utils.RestaurantActiveOrders
 import com.restroone.app.staff_dash.waiter_screens.table.models.FoodItemData
 import com.restroone.app.staff_dash.waiter_screens.table.models.MenuCategoryData
 import com.restroone.app.staff_dash.waiter_screens.table.models.OrderDataModel
@@ -200,45 +201,24 @@ class OrderTakingRepository {
     ): Pair<String, OrderDataModel>? {
         if (managerId.isBlank() || tableId.isBlank()) return null
         
-        // 1. Try table subcollection lookup
-        if (floorId.isNotBlank()) {
-            try {
-                val snapshot = RestaurantPathHelper.getOutletDocRef(managerId)
-                    .collection(AppConstants.COLLECTION_RES_FLOORS)
-                    .document(floorId)
-                    .collection(AppConstants.COLLECTION_TABLES)
-                    .document(tableId)
-                    .collection(AppConstants.COLLECTION_ACTIVE_ORDERS)
-                    .limit(1)
-                    .get()
-                    .await()
-
-                val doc = snapshot.documents.firstOrNull()
-                val model = doc?.toObject(OrderDataModel::class.java)
-                if (doc != null && model != null) {
-                    return doc.id to model
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "📦 [REPO] Table subcollection active_orders query error: ${e.message}")
-            }
-        }
-
-        // 2. Fallback: collectionGroup lookup by restaurant & table ID
         return try {
-            val cgSnapshot = firestore.collectionGroup(AppConstants.COLLECTION_ACTIVE_ORDERS)
-                .whereEqualTo(AppConstants.FIELD_RESTAURANT_ID, managerId)
-                .whereEqualTo(AppConstants.FIELD_TABLE_ID, tableId)
-                .limit(1)
-                .get()
-                .await()
-
-            val cgDoc = cgSnapshot.documents.firstOrNull()
-            val cgModel = cgDoc?.toObject(OrderDataModel::class.java)
-            if (cgDoc != null && cgModel != null) {
-                cgDoc.id to cgModel
-            } else null
+            // Use RestaurantActiveOrders.getAll which uses single-field collectionGroup query whereEqualTo("restaurantId", managerId)
+            val docs = RestaurantActiveOrders.getAll(firestore, managerId)
+            val matchedDoc = docs.find { doc ->
+                val docTableId = doc.getString(AppConstants.FIELD_TABLE_ID) ?: ""
+                val docTableName = doc.getString(AppConstants.FIELD_TABLE_NAME) ?: ""
+                docTableId == tableId || doc.id == tableId || doc.reference.path.contains(tableId)
+            }
+            if (matchedDoc != null) {
+                val model = matchedDoc.toObject(OrderDataModel::class.java)
+                if (model != null) {
+                    Log.i(TAG, "📦 [REPO] Found active order ${matchedDoc.id} for table $tableId via active_orders query.")
+                    return matchedDoc.id to model
+                }
+            }
+            null
         } catch (e: Exception) {
-            Log.w(TAG, "📦 [REPO] collectionGroup active_orders query error: ${e.message}")
+            Log.w(TAG, "📦 [REPO] Error finding active order for table: ${e.message}")
             null
         }
     }
