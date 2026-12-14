@@ -130,22 +130,25 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- FAST OVERLAY: For instant item customization -->
+    <!-- FAST OVERLAY: For instant item customization centered popup -->
     <FrameLayout
         android:id="@+id/customizationOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#80000000"
-        android:visibility="gone"
         android:clickable="true"
-        android:focusable="true">
+        android:focusable="true"
+        android:padding="20dp"
+        android:visibility="gone">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            app:cardCornerRadius="20dp"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="@color/white"
+            app:cardCornerRadius="24dp"
             app:cardElevation="16dp"
+            app:cardPreventCornerOverlap="true"
             app:strokeWidth="0dp">
 
             <include
