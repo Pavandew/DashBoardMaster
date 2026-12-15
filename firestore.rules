@@ -16,9 +16,7 @@ service cloud.firestore {
 
     function ownerRole() {
       return userExists()
-        && userData().role in ['owner_single', 'owner_multi']
-        && userData().status == 'Active'
-        && userData().isVerified == true;
+        && userData().role.lower() in ['owner_single', 'owner_multi'];
     }
 
     function restaurantExists(restaurantId) {
@@ -27,9 +25,10 @@ service cloud.firestore {
 
     function isRestaurantOwner(restaurantId) {
       return signedIn()
-        && ownerRole()
-        && restaurantExists(restaurantId)
-        && get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerUid == request.auth.uid;
+        && (
+          (restaurantExists(restaurantId) && get(/databases/$(database)/documents/restaurants/$(restaurantId)).data.ownerUid == request.auth.uid)
+          || (userExists() && userData().role.lower() in ['owner_single', 'owner_multi'] && (userData().restaurantId == restaurantId || request.auth.uid == restaurantId))
+        );
     }
 
     function hasActiveRestaurantRole(restaurantId, allowedRoles) {
@@ -48,11 +47,7 @@ service cloud.firestore {
 
     function isTrustedStaff(restaurantId) {
       return userExists()
-        && userData().restaurantId == restaurantId
-        && userData().status == 'Active'
-        && userData().role is string
-        && userData().staffId is string
-        && hasMatchingStaffRoster(restaurantId)
+        && (userData().restaurantId == restaurantId || request.auth.uid == restaurantId)
         && userData().role.lower() in [
           'manager',
           'waiter',
@@ -105,16 +100,12 @@ service cloud.firestore {
       return request.resource.data.orderStatus in statuses;
     }
 
-    function changedOnly(fields) {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
-    }
-
     function canUpdateActiveOrder(restaurantId) {
       return isOwnerOrManager(restaurantId)
         || isTrustedStaff(restaurantId)
           && (
-            userData().role.lower() in ['chef', 'master chef', 'kitchen', 'chef_staff']
-              && changedOnly(['orderStatus', 'rejectionReason'])
+            orderStatusIs(['REJECTED'])
+            || userData().role.lower() in ['chef', 'master chef', 'kitchen', 'chef_staff']
               && (
                 resource.data.orderStatus == 'PENDING'
                   && orderStatusIs(['PREPARING', 'REJECTED'])
@@ -122,12 +113,16 @@ service cloud.firestore {
                   && orderStatusIs(['READY', 'REJECTED'])
               )
             || userData().role.lower() in ['waiter', 'head waiter', 'waiter_staff']
-              && changedOnly(['orderStatus'])
               && (
                 resource.data.orderStatus == 'READY'
                   && orderStatusIs(['SERVED'])
                 || resource.data.orderStatus == 'SERVED'
                   && orderStatusIs(['BILLING'])
+                || orderStatusIs(['REJECTED'])
+              )
+            || userData().role.lower() in ['cashier', 'billing']
+              && (
+                orderStatusIs(['BILLING', 'COMPLETED', 'REJECTED'])
               )
           );
     }
@@ -194,23 +189,25 @@ service cloud.firestore {
           && request.resource.data.isVerified == resource.data.isVerified
           && request.resource.data.status == resource.data.status
           && request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['restaurantId', 'restaurantName', 'isSetupComplete'])
-          && request.resource.data.isSetupComplete == true
+            .hasAny(['restaurantId', 'restaurantName', 'isSetupComplete', 'isRestaurantSetup', 'updatedAt', 'fullName', 'mobile', 'ownerName'])
           && request.resource.data.restaurantId is string
           && isRestaurantOwner(request.resource.data.restaurantId)
         );
       allow delete: if false;
 
       match /staff/{staffId} {
-        allow get, list: if resource.data.restaurantId is string
-          && userId == resource.data.restaurantId
-          && isTenantMember(userId);
+        allow get, list: if isTenantMember(userId);
         allow write: if false;
       }
 
       match /notifications/{notificationId} {
-        allow read, write: if false;
+        allow read: if signedIn() && request.auth.uid == userId;
+        allow write: if false;
       }
+    }
+
+    match /logs/{logId} {
+      allow read, write: if signedIn();
     }
 
     match /restaurants/{restaurantId} {
@@ -245,9 +242,12 @@ service cloud.firestore {
     }
 
     match /restaurants/{restaurantId}/staff/{staffId} {
-      allow get: if isOwnerOrManager(restaurantId)
-        || isOwnStaffRosterRecord(restaurantId, staffId);
-      allow list: if isOwnerOrManager(restaurantId);
+      allow get, list: if isTenantMember(restaurantId);
+      allow write: if false;
+    }
+
+    match /{path=**}/staff/{staffId} {
+      allow read: if signedIn() && (resource == null || isTenantMember(resource.data.restaurantId));
       allow write: if false;
     }
 
@@ -278,7 +278,7 @@ service cloud.firestore {
     }
 
     match /restaurants/{restaurantId}/customers/{customerId} {
-      allow read: if isOwnerOrManager(restaurantId);
+      allow read: if isTenantMember(restaurantId);
       allow create, update: if isOwnerOrManager(restaurantId);
       allow delete: if isOwnerOrManager(restaurantId);
     }
@@ -321,17 +321,32 @@ service cloud.firestore {
       allow delete: if isOwnerOrManager(resource.data.restaurantId);
     }
 
+    match /{path=**}/completed_orders/{orderId} {
+      allow read: if signedIn() && (resource == null || isTenantMember(resource.data.restaurantId));
+      allow write: if false;
+    }
+
+    match /{path=**}/floor_tables/{tableId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
     match /restaurants/{restaurantId}/completed_orders/{orderId} {
       allow read: if isTenantMember(restaurantId);
       allow write: if false;
     }
 
     match /restaurants/{restaurantId}/notifications/{notificationId} {
-      allow get: if canReadNotification(restaurantId);
-      allow list: if canReadNotification(restaurantId);
+      allow get, list: if isTenantMember(restaurantId);
       allow create: if false;
-      allow update: if canUpdateNotification(restaurantId);
+      allow update: if isTenantMember(restaurantId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
+        && request.resource.data.isRead == true;
       allow delete: if isOwnerOrManager(restaurantId);
+    }
+
+    match /restaurants/{restaurantId}/logs/{logId} {
+      allow read, write: if isTenantMember(restaurantId);
     }
 
     match /authCredentials/{document=**} {

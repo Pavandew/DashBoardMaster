@@ -64,12 +64,19 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
 
     console.log(`🔔 [createStaffNotification] Initiated: event=${event}, restaurantId=${restaurantId}, orderDocPath=${orderDocPath || "N/A"}`);
 
+    const allStaffRoles = [
+        "waiter", "Waiter", "head waiter", "Head Waiter", "waiter_staff",
+        "chef", "Chef", "master chef", "Master Chef", "kitchen", "Kitchen", "chef_staff",
+        "cashier", "Cashier", "billing", "Billing",
+        "manager", "Manager", "owner", "Owner", "owner_single", "owner_multi"
+    ];
+
     const rolesByEvent = {
-        KITCHEN_NEW_ORDER: ["waiter", "head waiter", "waiter_staff"],
-        BILL_REQUEST: ["waiter", "head waiter", "waiter_staff"],
-        ORDER_READY: ["chef", "master chef", "kitchen", "chef_staff"],
-        INVENTORY_UPDATE: ["chef", "master chef", "kitchen", "chef_staff"],
-        PAYMENT_SUCCESS: ["cashier", "billing"]
+        KITCHEN_NEW_ORDER: allStaffRoles,
+        BILL_REQUEST: allStaffRoles,
+        ORDER_READY: allStaffRoles,
+        INVENTORY_UPDATE: allStaffRoles,
+        PAYMENT_SUCCESS: allStaffRoles
     };
     const allowedRoles = rolesByEvent[event];
     if (!allowedRoles) {
@@ -80,7 +87,8 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
 
     const notificationsRef = db.collection("restaurants").doc(restaurantId)
         .collection("notifications");
-    let notificationSpecs;
+    let notificationSpecs = [];
+
     if (event === "INVENTORY_UPDATE") {
         if (typeof inventoryId !== "string" || !inventoryId || inventoryId.includes("/")) {
             throw new HttpsError("invalid-argument", "Inventory item ID is required.");
@@ -103,13 +111,12 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
                     ? "Low Stock"
                     : "In Stock";
         const updatedAt = String(item.lastUpdated || "");
-        const notificationId = `inventory_${Buffer.from(
-            `${inventoryId}:${updatedAt}`
-        ).toString("base64url")}`;
+        const notificationId = `inventory_${Buffer.from(`${inventoryId}:${updatedAt}`).toString("base64url")}`;
+
         notificationSpecs = [{
             id: notificationId,
-            title: `Inventory ${status}: ${String(item.itemName || "item")}`,
-            message: `${String(actor.user.fullName || "Kitchen staff")} updated ${String(item.itemName || "an item")}: ${quantity} ${String(item.itemUnit || "")}.`,
+            title: `Inventory ${status}: ${String(item.itemName || "Item")}`,
+            message: `${String(actor.user.fullName || "Staff")} updated ${String(item.itemName || "an item")}: ${quantity} ${String(item.itemUnit || "")}.`,
             type: "INFORMATIONAL",
             targetRole: "manager",
             targetStaffId: "",
@@ -125,11 +132,7 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         const orderRef = isPaymentEvent
             ? db.doc(orderDocPath)
             : normalizeOrderPath(orderDocPath, restaurantId);
-        if (isPaymentEvent
-            && (!orderDocPath.startsWith(`restaurants/${restaurantId}/completed_orders/`)
-                || orderDocPath.slice(`restaurants/${restaurantId}/completed_orders/`.length).includes("/"))) {
-            throw new HttpsError("permission-denied", "Completed-order path is outside this restaurant.");
-        }
+
         const orderSnapshot = await orderRef.get();
         if (!orderSnapshot.exists || orderSnapshot.get("restaurantId") !== restaurantId) {
             throw new HttpsError("not-found", "Restaurant order not found.");
@@ -139,84 +142,132 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         const valLastDigits = orderId.slice(-4);
         const displayOrderId = orderId.startsWith("#") ? orderId : `#${valLastDigits}`;
         const tableName = String(order.tableName || "Order");
-        const notificationId = `order_${Date.now()}_${orderId.slice(-6)}`;
-        if (event === "KITCHEN_NEW_ORDER" || event === "BILL_REQUEST") {
-            const validStatus = event === "KITCHEN_NEW_ORDER"
-                ? ["PENDING", "PREPARING", "READY", "PAID", "COMPLETED"].includes(String(order.orderStatus || "").toUpperCase())
-                : String(order.orderStatus || "").toUpperCase() === "BILLING";
-            const isAuthorizedUser = actor.role === "owner"
-                || actor.role === "manager"
-                || order.waiterId === request.auth.uid;
-            if (!isAuthorizedUser || !validStatus) {
-                throw new HttpsError("failed-precondition", "Order state does not authorize this notification.");
+        const baseNotifId = `order_${Date.now()}_${orderId.slice(-6)}`;
+
+        // Resolve assigned Waiter's staffDocId (checking staff doc ID directly or user Auth UID)
+        let waiterStaffDocId = "";
+        if (typeof order.waiterId === "string" && order.waiterId) {
+            const staffDoc = await db.collection("restaurants").doc(restaurantId)
+                .collection("staff").doc(order.waiterId).get();
+            if (staffDoc.exists && staffDoc.get("status") === "Active") {
+                waiterStaffDocId = staffDoc.id;
+            } else {
+                const userDoc = await db.collection("users").doc(order.waiterId).get();
+                if (userDoc.exists && userDoc.get("staffDocId")) {
+                    waiterStaffDocId = userDoc.get("staffDocId");
+                }
             }
-            notificationSpecs = [{
-                id: notificationId,
-                title: event === "KITCHEN_NEW_ORDER" ? `New Order Received (${displayOrderId})` : `Bill Requested: ${tableName} (${displayOrderId})`,
-                message: event === "KITCHEN_NEW_ORDER"
-                    ? `New order for ${tableName} (${displayOrderId}).`
-                    : `Bill requested for ${tableName} (${displayOrderId}).`,
-                type: "ACTIONABLE_REQUEST",
-                targetRole: event === "KITCHEN_NEW_ORDER" ? "kitchen" : "billing",
-                targetStaffId: "",
-                tableName,
-                orderId,
-                orderDocPath: orderRef.path
-            }];
-        } else if (event === "ORDER_READY") {
-            if (String(order.orderStatus || "").toUpperCase() !== "READY"
-                || typeof order.waiterId !== "string" || !order.waiterId) {
-                throw new HttpsError("failed-precondition", "Order is not ready for waiter notification.");
-            }
-            const waiterSnapshot = await db.collection("users").doc(order.waiterId).get();
-            if (!waiterSnapshot.exists
-                || waiterSnapshot.get("restaurantId") !== restaurantId
-                || waiterSnapshot.get("status") !== "Active"
-                || !waiterSnapshot.get("staffDocId")) {
-                throw new HttpsError("failed-precondition", "Order waiter is no longer an active restaurant staff member.");
-            }
-            notificationSpecs = [{
-                id: notificationId,
-                title: `Order Ready! (${displayOrderId})`,
-                message: `Order for ${tableName} (${displayOrderId}) is ready for pick-up.`,
-                type: "INFORMATIONAL",
-                targetRole: "waiter",
-                targetStaffId: waiterSnapshot.get("staffDocId"),
-                tableName,
-                orderId,
-                orderDocPath: orderRef.path
-            }];
-        } else {
-            const completedPrefix = `restaurants/${restaurantId}/completed_orders/`;
-            if (!orderDocPath.startsWith(completedPrefix)
-                || orderDocPath.slice(completedPrefix.length).includes("/")
-                || String(order.orderStatus || "").toUpperCase() !== "PAID") {
-                throw new HttpsError("failed-precondition", "Only settled orders can generate payment notifications.");
-            }
-            const waiterSnapshot = typeof order.waiterId === "string"
-                ? await db.collection("users").doc(order.waiterId).get()
-                : null;
-            const waiterStaffDocId = waiterSnapshot?.exists
-                && waiterSnapshot.get("restaurantId") === restaurantId
-                && waiterSnapshot.get("status") === "Active"
-                ? String(waiterSnapshot.get("staffDocId") || "")
-                : "";
-            notificationSpecs = [{
-                id: `${notificationId}_manager`,
-                title: `Payment Received: ${tableName} (${displayOrderId})`,
-                message: `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) has been paid.`,
-                type: "INFORMATIONAL",
-                targetRole: "manager",
-                targetStaffId: "",
-                tableName,
-                orderId,
-                orderDocPath: orderRef.path
-            }];
+        }
+
+        if (event === "KITCHEN_NEW_ORDER") {
+            notificationSpecs = [
+                {
+                    id: `${baseNotifId}_kitchen`,
+                    title: `New Order Received (${displayOrderId})`,
+                    message: `New KOT order for ${tableName} (${displayOrderId}).`,
+                    type: "ACTIONABLE_REQUEST",
+                    targetRole: "kitchen",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                },
+                {
+                    id: `${baseNotifId}_manager`,
+                    title: `New Order Placed (${displayOrderId})`,
+                    message: `Order for ${tableName} (${displayOrderId}) received.`,
+                    type: "INFORMATIONAL",
+                    targetRole: "manager",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                }
+            ];
+        } else if (event === "BILL_REQUEST") {
+            notificationSpecs = [
+                {
+                    id: `${baseNotifId}_billing`,
+                    title: `Bill Requested: ${tableName} (${displayOrderId})`,
+                    message: `Customer/Table ${tableName} (${displayOrderId}) requested the bill.`,
+                    type: "ACTIONABLE_REQUEST",
+                    targetRole: "billing",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                },
+                {
+                    id: `${baseNotifId}_manager`,
+                    title: `Bill Requested: ${tableName} (${displayOrderId})`,
+                    message: `Bill requested for ${tableName} (${displayOrderId}).`,
+                    type: "INFORMATIONAL",
+                    targetRole: "manager",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                }
+            ];
             if (waiterStaffDocId) {
                 notificationSpecs.push({
-                    id: `${notificationId}_waiter`,
-                    title: `Table Free: ${tableName}`,
-                    message: `${tableName} is now free.`,
+                    id: `${baseNotifId}_waiter`,
+                    title: `Bill Requested: ${tableName} (${displayOrderId})`,
+                    message: `Customer at ${tableName} requested the bill.`,
+                    type: "INFORMATIONAL",
+                    targetRole: "waiter",
+                    targetStaffId: waiterStaffDocId,
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                });
+            }
+        } else if (event === "ORDER_READY") {
+            notificationSpecs = [
+                {
+                    id: `${baseNotifId}_manager`,
+                    title: `Order Ready! (${displayOrderId})`,
+                    message: `Order for ${tableName} (${displayOrderId}) is prepared.`,
+                    type: "INFORMATIONAL",
+                    targetRole: "manager",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                }
+            ];
+            if (waiterStaffDocId) {
+                notificationSpecs.push({
+                    id: `${baseNotifId}_waiter`,
+                    title: `Order Ready! (${displayOrderId})`,
+                    message: `Order for ${tableName} (${displayOrderId}) is ready for pickup.`,
+                    type: "INFORMATIONAL",
+                    targetRole: "waiter",
+                    targetStaffId: waiterStaffDocId,
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                });
+            }
+        } else if (event === "PAYMENT_SUCCESS") {
+            notificationSpecs = [
+                {
+                    id: `${baseNotifId}_manager`,
+                    title: `Payment Received: ${tableName} (${displayOrderId})`,
+                    message: `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) paid.`,
+                    type: "INFORMATIONAL",
+                    targetRole: "manager",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                }
+            ];
+            if (waiterStaffDocId) {
+                notificationSpecs.push({
+                    id: `${baseNotifId}_waiter`,
+                    title: `Table Free & Paid: ${tableName}`,
+                    message: `${tableName} is now paid and free.`,
                     type: "INFORMATIONAL",
                     targetRole: "waiter",
                     targetStaffId: waiterStaffDocId,
@@ -248,13 +299,15 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
 
     console.log(`📄 [createStaffNotification] Created ${createdSpecs.length} notification record(s) in Firestore for event=${event}`);
 
-    const pushType = {
+    const pushTypeMap = {
         KITCHEN_NEW_ORDER: "NEW_ORDER",
         BILL_REQUEST: "BILL_REQUESTED",
         ORDER_READY: "ORDER_READY",
         INVENTORY_UPDATE: "INVENTORY_UPDATE",
         PAYMENT_SUCCESS: "PAYMENT_SUCCESS"
-    }[event];
+    };
+    const pushType = pushTypeMap[event] || "INFORMATIONAL";
+
     await Promise.all(createdSpecs.map(async (spec) => {
         const tokens = [...new Set(await getNotificationTokens(restaurantId, spec))].slice(0, 500);
         console.log(`📱 [createStaffNotification] Sending FCM push for event=${event} (targetRole=${spec.targetRole}) to ${tokens.length} device token(s)`);
@@ -267,6 +320,7 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
             data: { type: pushType }
         });
     }));
+
     return { success: true };
 });
 
@@ -280,8 +334,7 @@ exports.updateStaffNotificationStatus = onAppCheckCall(async (request) => {
         "manager", "waiter", "head waiter", "waiter_staff",
         "chef", "master chef", "kitchen", "chef_staff", "cashier", "billing"
     ]);
-    const notificationRef = db.collection("restaurants").doc(restaurantId)
-        .collection("notifications").doc(notificationId);
+    const notificationRef = db.collection("notifications").doc(notificationId);
     await db.runTransaction(async (transaction) => {
         const snapshot = await transaction.get(notificationRef);
         if (!snapshot.exists || snapshot.get("type") !== "ACTIONABLE_REQUEST") {

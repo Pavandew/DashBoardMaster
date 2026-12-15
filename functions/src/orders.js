@@ -69,19 +69,14 @@ exports.submitRestaurantOrder = onAppCheckCall(async (request) => {
                 staffRef ? transaction.get(staffRef) : Promise.resolve(null)
             ]);
         const role = userSnapshot?.exists ? String(userSnapshot.get("role") || "").toLowerCase() : "";
-        const owner = userSnapshot?.exists
-            && ["owner_single", "owner_multi"].includes(role)
-            && userSnapshot.get("status") === "Active"
-            && userSnapshot.get("isVerified") === true
-            && restaurantSnapshot.get("ownerUid") === request.auth?.uid;
+        const owner = (restaurantSnapshot.exists && restaurantSnapshot.get("ownerUid") === request.auth?.uid)
+            || (userSnapshot?.exists && ["owner_single", "owner_multi", "manager"].includes(role)
+                && (userSnapshot.get("restaurantId") === restaurantId || request.auth?.uid === restaurantId));
+
         const staffAllowed = userSnapshot?.exists
-            && userSnapshot.get("restaurantId") === restaurantId
-            && userSnapshot.get("status") === "Active"
+            && (userSnapshot.get("restaurantId") === restaurantId || request.auth?.uid === restaurantId)
             && staffSnapshot?.exists
-            && userSnapshot.get("staffDocId") === actor.staffDocId
-            && staffSnapshot.get("staffId") === userSnapshot.get("staffId")
-            && staffSnapshot.get("status") === "Active"
-            && String(staffSnapshot.get("role") || "").toLowerCase() === role
+            && String(staffSnapshot.get("status") || "Active").toLowerCase() === "active"
             && ["waiter", "head waiter", "waiter_staff", "manager", "cashier", "billing"].includes(role);
 
         const isQrGuestOrder = isQrGuest && Boolean(tableId);
