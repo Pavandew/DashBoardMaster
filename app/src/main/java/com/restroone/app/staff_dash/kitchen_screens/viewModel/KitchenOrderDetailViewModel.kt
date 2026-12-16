@@ -3,6 +3,7 @@ package com.restroone.app.staff_dash.kitchen_screens.viewModel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.restroone.app.notifications.AppNotificationHelper
 import com.restroone.app.staff_dash.kitchen_screens.repo.KitchenOrderDetailsRepository
 import com.restroone.app.staff_dash.kitchen_screens.uistate.KitchenOrderDetailUiState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +64,13 @@ class KitchenOrderDetailViewModel(
                     repository.updateOrderStatus(docPath, targetStatus, reason)
                 }
                 _statusUpdateAction.value = Result.success(targetStatus)
+
+                if (targetStatus.equals("Rejected", ignoreCase = true) || targetStatus.equals("Cancelled", ignoreCase = true)) {
+                    val restaurantId = (currentState as? KitchenOrderDetailUiState.Success)?.orderDetails?.restaurantId ?: ""
+                    if (restaurantId.isNotEmpty()) {
+                        AppNotificationHelper.notifyOrderRejected(restaurantId, docPath)
+                    }
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "updateTicketStatus: Error for path: $docPath", e)
                 _statusUpdateAction.value = Result.failure(e)
@@ -87,6 +95,12 @@ class KitchenOrderDetailViewModel(
                 )
 
                 _statusUpdateAction.value = Result.success("Items Rejected: $reason")
+
+                val currentState = _detailUiState.value
+                val restaurantId = (currentState as? KitchenOrderDetailUiState.Success)?.orderDetails?.restaurantId ?: ""
+                if (restaurantId.isNotEmpty()) {
+                    AppNotificationHelper.notifyOrderRejected(restaurantId, docPath)
+                }
             } catch (e: Exception) {
                 _statusUpdateAction.value = Result.failure(e)
             }

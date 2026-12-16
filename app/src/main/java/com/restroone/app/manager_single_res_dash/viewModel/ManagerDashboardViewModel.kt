@@ -183,7 +183,7 @@ class ManagerDashboardViewModel(
      * Loads the restaurant name and logo URL, prioritizing local cache in SessionManager.
      * Uses memory & local cache first to prevent redundant Firestore network reads during backstack navigation.
      */
-    fun loadRestaurantDetails(ownerUid: String, sessionManager: SessionManager) {
+    fun loadRestaurantDetails(ownerUid: String, sessionManager: SessionManager, forceRefresh: Boolean = false) {
         val cachedName = sessionManager.getRestaurantName()
         val cachedLogo = sessionManager.getRestaurantLogoUrl()
 
@@ -197,8 +197,8 @@ class ManagerDashboardViewModel(
         if (ownerUid.isEmpty()) return
 
         // Production Optimization:
-        // If restaurant name & logo are already present in memory/session cache, skip redundant Firestore network calls
-        if (_restaurantName.value.isNotEmpty() && _restaurantLogoUrl.value.isNotEmpty()) {
+        // If restaurant name & logo are already present in memory/session cache, skip redundant Firestore network calls unless forceRefresh is true
+        if (!forceRefresh && _restaurantName.value.isNotEmpty() && _restaurantLogoUrl.value.isNotEmpty()) {
             Log.d(TAG, "Fast-Load: Restaurant details already available in memory/session. Skipping redundant Firestore fetch.")
             return
         }

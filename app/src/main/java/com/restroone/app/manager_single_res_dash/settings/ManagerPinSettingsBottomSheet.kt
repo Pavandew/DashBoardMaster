@@ -46,10 +46,10 @@ class ManagerPinSettingsBottomSheet : BottomSheetDialogFragment() {
             // Save to SessionManager
             sessionManager.saveManagerPin(pin)
 
-            // Save to Firestore for manager/owner account
-            val ownerUid = sessionManager.getUid()
-            if (ownerUid.isNotEmpty()) {
-                val docRef = com.restroone.app.utils.RestaurantPathHelper.getRestaurantDocRef(ownerUid)
+            // Save to Firestore restaurants/{restaurantId} doc
+            val restaurantId = sessionManager.getRestaurantId().ifEmpty { sessionManager.getUid() }
+            if (restaurantId.isNotEmpty()) {
+                val docRef = com.restroone.app.utils.RestaurantPathHelper.getRestaurantDocRef(restaurantId)
                 docRef.set(mapOf("managerPin" to pin), com.google.firebase.firestore.SetOptions.merge())
             }
 

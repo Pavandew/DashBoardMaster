@@ -136,6 +136,41 @@ class ManagerDashboardFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        refreshHeaderData()
+    }
+
+    private fun refreshHeaderData() {
+        val header = binding.masterDashHeader
+        val userName = sessionManager.getUserName() ?: "Manager"
+        val greeting = getTimeBasedGreeting()
+        header.txtGreeting.text = "$greeting, $userName 👋"
+
+        val resName = sessionManager.getRestaurantName()
+        if (resName.isNotEmpty()) {
+            header.txtRestaurantName.text = "$resName ▾"
+        }
+
+        val logoUrl = sessionManager.getRestaurantLogoUrl()
+        if (logoUrl.isNotEmpty()) {
+            header.imgProfile.load(logoUrl) {
+                crossfade(true)
+                placeholder(R.drawable.app_logo)
+                error(R.drawable.app_logo)
+            }
+        }
+
+        val ownerUid = sessionManager.getRestaurantId()
+        if (ownerUid.isNotEmpty()) {
+            viewModel.loadRestaurantDetails(ownerUid, sessionManager, forceRefresh = true)
+        }
+
+        if (::navigationHelper.isInitialized) {
+            navigationHelper.refreshHeaderData()
+        }
+    }
+
     /**
      * Sets up the dashboard greeting, navigation drawer triggers, and restaurant profile details.
      */

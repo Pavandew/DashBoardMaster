@@ -81,23 +81,30 @@ class KitchenPreparationDetailFragment : Fragment(R.layout.fragment_kitchen_prep
         binding.btnFinishReady.setOnClickListener {
             if (currentDocPath.isNotEmpty()) {
                 val isPartial = selectedItems.isNotEmpty()
-                Log.d(TAG, "Action: 'Finish/Ready' clicked for path: '$currentDocPath' [PartialMode: $isPartial, SelectedItems: ${selectedItems.size}]")
+                Log.d(TAG, "Action: 'Mark Ready' clicked for path: '$currentDocPath' [PartialMode: $isPartial, SelectedItems: ${selectedItems.size}]")
 
-                binding.btnFinishReady.isEnabled = false
-                binding.btnFinishReady.text = if (isPartial) "Marking Ready..." else "Finalizing..."
+                if (isPartial) {
+                    val count = selectedItems.size
+                    val itemsToMark = selectedItems.toList()
+                    selectedItems.clear()
+                    updateButtonLabel()
 
-                viewLifecycleOwner.lifecycleScope.launch {
-                    kotlinx.coroutines.delay(350) // Smooth micro-delay for visual tactile feedback
-                    if (isPartial) {
-                        // Mark selected as ready
-                        viewModel.markItemsAsReady(currentDocPath, selectedItems.toList())
-                        selectedItems.clear()
-                    } else {
-                        // Finalize whole order
+                    // Async background execution
+                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                        viewModel.markItemsAsReady(currentDocPath, itemsToMark)
+                    }
+                    Toast.makeText(context, "Marked $count items as Ready!", Toast.LENGTH_SHORT).show()
+                } else {
+                    val displayTitle = binding.tvDetailTitle.text.toString()
+                    Toast.makeText(context, "$displayTitle marked as Ready!", Toast.LENGTH_SHORT).show()
+
+                    // Async background execution: Marks whole order as READY immediately
+                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                         viewModel.finalizeOrderToServe(currentDocPath)
                     }
-                    binding.btnFinishReady.isEnabled = true
-                    updateButtonLabel()
+
+                    // INSTANT NAVIGATION (0ms delay)
+                    parentFragmentManager.popBackStack()
                 }
             }
         }
@@ -107,10 +114,9 @@ class KitchenPreparationDetailFragment : Fragment(R.layout.fragment_kitchen_prep
         if (selectedItems.isNotEmpty()) {
             binding.btnFinishReady.text = "Mark ${selectedItems.size} Selected as Ready"
         } else {
-            binding.btnFinishReady.text = "Finished / Ready to Serve"
+            binding.btnFinishReady.text = "Mark Ready"
         }
-        // Use Green for both conditions as requested for consistent success state
-        binding.btnFinishReady.setBackgroundColor(android.graphics.Color.parseColor("#4CAF50"))
+        binding.btnFinishReady.setBackgroundColor(android.graphics.Color.parseColor("#16A34A"))
     }
 
     private fun populateUi(data: KitchenOrderDetailData) {
