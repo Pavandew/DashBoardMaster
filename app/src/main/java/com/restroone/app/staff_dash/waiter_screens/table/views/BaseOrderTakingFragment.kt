@@ -55,10 +55,10 @@ abstract class BaseOrderTakingFragment : Fragment() {
     private var overlayManager: ItemCustomizationOverlayManager? = null
 
     private lateinit var categoryAdapter: FloorChipsAdapter
-    private lateinit var dietAdapter: FloorChipsAdapter
     private lateinit var foodAdapter: FoodMenuAdapter
     private var searchManager: SearchQueryManager<FoodItemData>? = null
     private var isProgrammaticScroll = false
+    private var isVegSwitchToggling = false
 
     /**
      * Navigation hook for subclasses (Waiter/Cashier) to handle cart opening.
@@ -81,7 +81,7 @@ abstract class BaseOrderTakingFragment : Fragment() {
         setupCustomizationOverlay()
         
         val managerId = sessionManager.getRestaurantId()
-        setupSwipeRefreshAndRetry(managerId)
+        setupRetryButton(managerId)
         observeViewStates()
         
         // 1. Initialize session meta-data in the Activity-scoped ViewModel
@@ -117,33 +117,64 @@ abstract class BaseOrderTakingFragment : Fragment() {
 
     private fun setupCommonUI() {
         binding.btnViewCart.setOnClickListener { onCartClicked() }
-        binding.orderTakingToolbar.toolbarImgMenu.setOnClickListener { 
+        binding.btnOrderTakingBack.setOnClickListener { 
             if (overlayManager?.isVisible() == true) overlayManager?.hide() else parentFragmentManager.popBackStack()
         }
         val tableName = arguments?.getString("tableName") ?: "N/A"
-        binding.orderTakingToolbar.tvToolbarTitle.text = "Order - $tableName"
-        binding.searchBar.etSearchOrder.hint = "Search food items, dishes..."
+        binding.tvOrderTakingTitle.text = if (tableName.startsWith("Table", true) || tableName.startsWith("Counter", true)) tableName else "Table $tableName"
+        binding.searchBar.etSearchOrder.hint = "Search in menu..."
+
+        // Adjust View Cart button margin dynamically to sit safely above system navigation bar
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.btnViewCart) { view, insets ->
+            val navInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            val baseMargin = (12 * resources.displayMetrics.density).toInt()
+            val params = view.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null) {
+                params.bottomMargin = navInsets.bottom + baseMargin
+                view.layoutParams = params
+            }
+            insets
+        }
     }
 
     private fun setupRecyclerLayouts() {
-        // Setup Category Horizontal Scroll (Chips)
-        categoryAdapter = FloorChipsAdapter { 
-            Log.d(TAG, "Filter: Category chip clicked: ${it.name}")
-            isProgrammaticScroll = true
-            menuViewModel.selectCategory(it.id, sessionViewModel.originalFoodList.value) 
-            scrollToCategory(it.id)
-        }
-        binding.rvMenuCategories.adapter = categoryAdapter
-        // FIX: Disable change animations to prevent blinking when selection changes during scroll
-        (binding.rvMenuCategories.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
+        // Setup Domino's Category TabLayout Listener
+        binding.tabLayoutCategories.addOnTabSelectedListener(object : com.google.android.material.tabs.TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: com.google.android.material.tabs.TabLayout.Tab?) {
+                val catId = tab?.tag as? String ?: return
+                if (!isProgrammaticScroll) {
+                    isProgrammaticScroll = true
+                    menuViewModel.selectCategory(catId, sessionViewModel.originalFoodList.value)
+                    scrollToCategory(catId)
+                }
+            }
+            override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab?) {}
+            override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab?) {}
+        })
         
-        // Setup Diet Filter Scroll (Veg / Non-Veg)
-        dietAdapter = FloorChipsAdapter { 
-            Log.d(TAG, "Filter: Diet chip clicked: ${it.name}")
-            menuViewModel.selectDietFilter(it.id, sessionViewModel.originalFoodList.value) 
+        // Setup Veg-Only Switch with instant visual ON/OFF state differentiation
+        binding.switchVegOnly.setOnCheckedChangeListener { _, isChecked ->
+            val filterId = if (isChecked) "VEG" else "ALL_DIET"
+            Log.d(TAG, "Filter: Veg Only Switch toggled: $isChecked (Filter: $filterId)")
+
+            isVegSwitchToggling = true
+
+            if (isChecked) {
+                binding.cardVegSwitch.setCardBackgroundColor(android.graphics.Color.parseColor("#16A34A"))
+                binding.cardVegSwitch.strokeColor = android.graphics.Color.parseColor("#15803D")
+                binding.tvVegLabel.setTextColor(android.graphics.Color.parseColor("#FFFFFF"))
+                binding.switchVegOnly.thumbTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FFFFFF"))
+                binding.switchVegOnly.trackTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#86EFAC"))
+            } else {
+                binding.cardVegSwitch.setCardBackgroundColor(android.graphics.Color.parseColor("#F8FAFC"))
+                binding.cardVegSwitch.strokeColor = android.graphics.Color.parseColor("#E2E8F0")
+                binding.tvVegLabel.setTextColor(android.graphics.Color.parseColor("#64748B"))
+                binding.switchVegOnly.thumbTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#94A3B8"))
+                binding.switchVegOnly.trackTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#E2E8F0"))
+            }
+
+            menuViewModel.selectDietFilter(filterId, sessionViewModel.originalFoodList.value)
         }
-        binding.rvDietFilters.adapter = dietAdapter
-        (binding.rvDietFilters.itemAnimator as? SimpleItemAnimator)?.supportsChangeAnimations = false
 
         // Setup Main Food Menu List
         foodAdapter = FoodMenuAdapter(
@@ -220,6 +251,15 @@ abstract class BaseOrderTakingFragment : Fragment() {
                     if (catId != lastObservedCatId) {
                         menuViewModel.syncCategoryHighlight(catId)
                         lastObservedCatId = catId
+
+                        // Sync active tab in Domino's TabLayout
+                        for (i in 0 until binding.tabLayoutCategories.tabCount) {
+                            val tab = binding.tabLayoutCategories.getTabAt(i)
+                            if (tab?.tag == catId && !tab.isSelected) {
+                                tab.select()
+                                break
+                            }
+                        }
                     }
                 }
             }
@@ -229,15 +269,7 @@ abstract class BaseOrderTakingFragment : Fragment() {
         })
     }
 
-    private var lastAutoScrolledCatId: String? = null
-    private var lastAutoScrolledDietId: String? = null
-
-    private fun setupSwipeRefreshAndRetry(managerId: String) {
-        binding.swipeRefresh.setOnRefreshListener {
-            Log.d(TAG, "Swipe-to-refresh triggered on Menu Taking")
-            reloadMenu(managerId)
-        }
-
+    private fun setupRetryButton(managerId: String) {
         binding.includeErrorState.btnErrorRetry.setOnClickListener {
             Log.d(TAG, "Retry button clicked on Menu Taking")
             binding.includeErrorState.layoutErrorContainer.visibility = View.GONE
@@ -247,7 +279,7 @@ abstract class BaseOrderTakingFragment : Fragment() {
 
     private fun reloadMenu(managerId: String) {
         if (managerId.isNotEmpty()) {
-            sessionViewModel.loadCatalog(managerId)
+            sessionViewModel.loadCatalog(managerId, forceRefresh = true)
             menuViewModel.loadMenuData(
                 currentCart = sessionViewModel.originalFoodList.value,
                 initialCategories = sessionViewModel.categories.value
@@ -262,51 +294,45 @@ abstract class BaseOrderTakingFragment : Fragment() {
                 // Observe Menu UI Logic (List rendering and Filtering)
                 launch {
                     menuViewModel.uiState.collect { state ->
-                        if (!binding.swipeRefresh.isRefreshing) {
-                            binding.pbLoading.visibility = if (state.isLoading) View.VISIBLE else View.GONE
-                        }
+                        binding.pbLoading.visibility = if (state.isLoading) View.VISIBLE else View.GONE
 
                         if (state.errorMessage != null) {
                             binding.pbLoading.visibility = View.GONE
-                            binding.swipeRefresh.isRefreshing = false
                             binding.rvMenuItems.visibility = View.GONE
                             binding.includeErrorState.layoutErrorContainer.visibility = View.VISIBLE
                             binding.includeErrorState.tvErrorStateMessage.text = state.errorMessage
                         } else {
-                            binding.swipeRefresh.isRefreshing = false
                             binding.includeErrorState.layoutErrorContainer.visibility = View.GONE
                             binding.rvMenuItems.visibility = View.VISIBLE
                         }
                         
-                        // Submit latest categories and diet filters to their respective chip adapters
-                        val catList = state.categories.map { TableFilterData(it.id, it.name, it.isSelected) }
-                        categoryAdapter.submitList(catList)
-                        
-                        val dietList = state.dietFilters.map { TableFilterData(it.id, it.name, it.isSelected) }
-                        dietAdapter.submitList(dietList)
-                        
-                        // AUTO-SCROLL logic with guards to prevent redundant jumps
-                        val currentCatId = catList.find { it.isSelected }?.id
-                        if (currentCatId != null && currentCatId != lastAutoScrolledCatId) {
-                            val selectedCatPos = catList.indexOfFirst { it.id == currentCatId }
-                            if (selectedCatPos != -1) {
-                                binding.rvMenuCategories.post {
-                                    binding.rvMenuCategories.smoothScrollToPosition(selectedCatPos)
+                        // Populate Category Tabs
+                        val currentTabs = (0 until binding.tabLayoutCategories.tabCount).map { i ->
+                            binding.tabLayoutCategories.getTabAt(i)?.tag as? String
+                        }
+                        val newCatIds = state.categories.map { it.id }
+
+                        if (currentTabs != newCatIds) {
+                            binding.tabLayoutCategories.removeAllTabs()
+                            state.categories.forEach { cat ->
+                                val tab = binding.tabLayoutCategories.newTab()
+                                    .setText(cat.name)
+                                    .setTag(cat.id)
+                                binding.tabLayoutCategories.addTab(tab, cat.isSelected)
+                            }
+                        } else if (!isVegSwitchToggling) {
+                            val selectedCat = state.categories.find { it.isSelected }
+                            if (selectedCat != null) {
+                                for (i in 0 until binding.tabLayoutCategories.tabCount) {
+                                    val tab = binding.tabLayoutCategories.getTabAt(i)
+                                    if (tab?.tag == selectedCat.id && !tab.isSelected) {
+                                        tab.select()
+                                        break
+                                    }
                                 }
                             }
-                            lastAutoScrolledCatId = currentCatId
                         }
-                        
-                        val currentDietId = dietList.find { it.isSelected }?.id
-                        if (currentDietId != null && currentDietId != lastAutoScrolledDietId) {
-                            val selectedDietPos = dietList.indexOfFirst { it.id == currentDietId }
-                            if (selectedDietPos != -1) {
-                                binding.rvDietFilters.post {
-                                    binding.rvDietFilters.smoothScrollToPosition(selectedDietPos)
-                                }
-                            }
-                            lastAutoScrolledDietId = currentDietId
-                        }
+                        isVegSwitchToggling = false
 
                         // Update the RecyclerView: Only submit grouped list if search is not active
                         // FIX: Keep search manager's data list in sync with the latest quantities

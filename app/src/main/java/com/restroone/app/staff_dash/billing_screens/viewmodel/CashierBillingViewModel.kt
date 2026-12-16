@@ -1,6 +1,5 @@
 package com.restroone.app.staff_dash.billing_screens.viewmodel
 
-
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -9,6 +8,7 @@ import com.restroone.app.staff_dash.billing_screens.model.CashierBillingOrderMod
 import com.restroone.app.staff_dash.billing_screens.repo.CashierBillingRepository
 import com.restroone.app.staff_dash.billing_screens.uiState.CashierBillingUiState
 import com.restroone.app.staff_dash.waiter_screens.table.models.TableFilterData
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +34,7 @@ class CashierBillingViewModel(
         applyFilters()
     }
 
-    private var collectionJob: kotlinx.coroutines.Job? = null
+    private var collectionJob: Job? = null
 
     /**
      * Force re-triggers the real-time billing orders stream (e.g. for SwipeRefresh & Retry)
@@ -95,6 +95,10 @@ class CashierBillingViewModel(
             val s = it.orderStatus.uppercase()
             s != "PAID" && s != "COMPLETED"
         }
+        val countServed = relevantOrders.count { 
+            val s = it.orderStatus.uppercase()
+            s == "SERVED" || s == "BILLING"
+        }
         val countTakeAway = relevantOrders.count { 
             val t = it.orderType.uppercase()
             val s = it.orderStatus.uppercase()
@@ -109,8 +113,9 @@ class CashierBillingViewModel(
         val computedFilters = listOf(
             TableFilterData("1", "All ($countAll)", currentFilter == "All"),
             TableFilterData("2", "Pending Bill ($countPending)", currentFilter == "Pending Bill"),
-            TableFilterData("3", "Take Away ($countTakeAway)", currentFilter == "Take Away"),
-            TableFilterData("4", "Paid Bills ($countPaid)", currentFilter == "Paid Bills")
+            TableFilterData("3", "Served ($countServed)", currentFilter == "Served"),
+            TableFilterData("4", "Take Away ($countTakeAway)", currentFilter == "Take Away"),
+            TableFilterData("5", "Paid Bills ($countPaid)", currentFilter == "Paid Bills")
         )
 
         var filtered = relevantOrders
@@ -119,6 +124,10 @@ class CashierBillingViewModel(
                 "Pending Bill" -> filtered.filter { 
                     val s = it.orderStatus.uppercase()
                     s != "PAID" && s != "COMPLETED"
+                }
+                "Served" -> filtered.filter { 
+                    val s = it.orderStatus.uppercase()
+                    s == "SERVED" || s == "BILLING"
                 }
                 "Take Away" -> filtered.filter { 
                     val t = it.orderType.uppercase()
@@ -138,9 +147,7 @@ class CashierBillingViewModel(
         filtered = filtered.sortedWith(compareByDescending<CashierBillingOrderModel> { it.orderStatus.uppercase() == "BILLING" }.thenByDescending { it.timestamp })
 
         if (currentSearchQuery.isNotEmpty()) {
-            filtered = filtered.filter { it.tableName.contains(
-
-                currentSearchQuery, true) || it.orderId.contains(currentSearchQuery, true) }
+            filtered = filtered.filter { it.tableName.contains(currentSearchQuery, true) || it.orderId.contains(currentSearchQuery, true) }
         }
 
         // Send state immediately so chips show up even with 0 orders
@@ -161,7 +168,6 @@ class CashierBillingViewModel(
         viewModelScope.launch {
             repository.confirmTakeawayPickup(order).collect { resource ->
                 // The repository listener will automatically refresh the list
-                // we don't need to do much here unless we want to show a toast
             }
         }
     }

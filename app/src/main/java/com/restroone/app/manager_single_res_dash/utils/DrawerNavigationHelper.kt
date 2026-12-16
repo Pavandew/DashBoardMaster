@@ -130,6 +130,10 @@ class DrawerNavigationHelper(private val fragment: Fragment) {
         }
     }
 
+    fun refreshHeaderData() {
+        viewModel.refreshData()
+    }
+
     /**
      * Updates the Navigation Drawer profile header with current user session data.
      */

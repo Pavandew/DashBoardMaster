@@ -38,13 +38,18 @@ class DrawerViewModel(application: Application) : AndroidViewModel(application) 
         loadInitialData()
     }
 
+    fun refreshData() {
+        loadInitialData()
+    }
+
     fun loadInitialData(restaurantName: String? = null) {
         viewModelScope.launch {
             try {
                 val fullName = sessionManager.getUserName() ?: "User"
+                val resName = restaurantName ?: sessionManager.getRestaurantName().ifEmpty { _uiState.value.restaurantName }
                 val rawRole = sessionManager.getRole()
                 val displayRole = when (rawRole) {
-                        AppRoleConstants.ROLE_OWNER_SINGLE -> "Owner"
+                    AppRoleConstants.ROLE_OWNER_SINGLE -> "Owner"
                     AppRoleConstants.ROLE_MANAGER -> "Manager"
                     else -> rawRole.replace("_", " ").lowercase().replaceFirstChar { it.uppercase() }
                 }
@@ -54,7 +59,7 @@ class DrawerViewModel(application: Application) : AndroidViewModel(application) 
                 _uiState.value = _uiState.value.copy(
                     userName = fullName,
                     displayRole = displayRole,
-                    restaurantName = restaurantName ?: _uiState.value.restaurantName,
+                    restaurantName = resName,
                     trialDaysRemaining = userSub.trialDaysRemaining,
                     subscriptionStatus = userSub.status,
                     menuItems = DrawerMenuFactory.getMenuItems(_uiState.value.unreadNotificationsCount)
