@@ -342,7 +342,7 @@ service cloud.firestore {
       allow update: if isTenantMember(restaurantId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead'])
         && request.resource.data.isRead == true;
-      allow delete: if isOwnerOrManager(restaurantId);
+      allow delete: if isTenantMember(restaurantId);
     }
 
     match /restaurants/{restaurantId}/logs/{logId} {
