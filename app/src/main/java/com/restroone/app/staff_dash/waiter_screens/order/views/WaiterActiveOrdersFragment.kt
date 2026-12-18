@@ -95,6 +95,21 @@ class WaiterActiveOrdersFragment : Fragment() {
         toolbar.tvToolbarTitle.text = getString(R.string.title_track_orders)
         toolbar.llSubtitleContainer.visibility = View.GONE
 
+        toolbar.toolbarImgNotification.visibility = View.VISIBLE
+        toolbar.toolbarImgNotification.setImageResource(R.drawable.ic_history_24dp)
+        toolbar.toolbarImgNotification.contentDescription = "Order History"
+        toolbar.toolbarImgNotification.setOnClickListener {
+            Log.d(TAG, "Opening StaffOrderHistoryFragment for 1-week order history")
+            val historyFragment = com.restroone.app.staff_dash.history.views.StaffOrderHistoryFragment()
+            val containerId = NavigationUtils.getHostContainerId(activity)
+            if (containerId != 0) {
+                parentFragmentManager.beginTransaction()
+                    .replace(containerId, historyFragment)
+                    .addToBackStack("staff_order_history_flow")
+                    .commit()
+            }
+        }
+
         if (parentFragmentManager.backStackEntryCount > 0) {
             toolbar.toolbarImgMenu.visibility = View.VISIBLE
             toolbar.toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)

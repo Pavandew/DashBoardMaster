@@ -131,8 +131,9 @@ class ActiveOrdersViewModel(
         val totalReady = masterOrdersCache.count { it.status == ActiveOrderStatus.READY }
         val totalServed = masterOrdersCache.count { it.status == ActiveOrderStatus.SERVED }
         val totalPaid = masterOrdersCache.count { it.status == ActiveOrderStatus.PAID }
+        val totalRejected = masterOrdersCache.count { it.status == ActiveOrderStatus.REJECTED }
 
-        Log.d(TAG, "🏗️ [VIEWMODEL] Filter Counts -> All: $totalAll, Pending: $totalPending, Preparing: $totalPreparing, Ready: $totalReady, Served: $totalServed, Paid: $totalPaid")
+        Log.d(TAG, "🏗️ [VIEWMODEL] Filter Counts -> All: $totalAll, Pending: $totalPending, Preparing: $totalPreparing, Ready: $totalReady, Served: $totalServed, Paid: $totalPaid, Rejected: $totalRejected")
 
         val computedFilters = listOf(
             OrderStatusFilterData("1", "All ($totalAll)", null, currentlySelectedFilterId == "1"),
@@ -165,6 +166,12 @@ class ActiveOrdersViewModel(
                 "Paid ($totalPaid)",
                 ActiveOrderStatus.PAID,
                 currentlySelectedFilterId == "6"
+            ),
+            OrderStatusFilterData(
+                "7",
+                "Rejected ($totalRejected)",
+                ActiveOrderStatus.REJECTED,
+                currentlySelectedFilterId == "7"
             )
         )
 

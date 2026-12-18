@@ -86,7 +86,20 @@ class CashierBillingFragment : Fragment() {
     private fun setupToolbar() {
         binding.billingToolbar.apply {
             tvToolbarTitle.text = getString(R.string.title_settlement_center)
-            toolbarImgNotification.visibility = View.GONE
+            toolbarImgNotification.visibility = View.VISIBLE
+            toolbarImgNotification.setImageResource(R.drawable.ic_history_24dp)
+            toolbarImgNotification.contentDescription = "Order History"
+            toolbarImgNotification.setOnClickListener {
+                Log.d(TAG, "Opening StaffOrderHistoryFragment for 1-week order history")
+                val historyFragment = com.restroone.app.staff_dash.history.views.StaffOrderHistoryFragment()
+                val containerId = NavigationUtils.getHostContainerId(activity)
+                if (containerId != 0) {
+                    parentFragmentManager.beginTransaction()
+                        .replace(containerId, historyFragment)
+                        .addToBackStack("staff_order_history_flow")
+                        .commit()
+                }
+            }
             toolbarImgMenu.visibility = View.VISIBLE
             toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
             toolbarImgMenu.setOnClickListener {

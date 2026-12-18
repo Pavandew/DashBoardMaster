@@ -83,6 +83,11 @@ class CashierBillingViewModel(
     }
 
     private fun applyFilters() {
+        val rejectedOrders = rawOrdersList.filter { order ->
+            val status = order.orderStatus.uppercase()
+            status == "REJECTED" || status == "CANCELLED"
+        }
+
         // 1. Initial Data Source: Include active orders and completed orders (excluding rejected/cancelled)
         val relevantOrders = rawOrdersList.filter { order ->
             val status = order.orderStatus.uppercase()
@@ -108,6 +113,7 @@ class CashierBillingViewModel(
             val s = it.orderStatus.uppercase()
             s == "PAID" || s == "COMPLETED"
         }
+        val countRejected = rejectedOrders.size
 
         // Ensure these are ALWAYS created even if relevantOrders is empty
         val computedFilters = listOf(
@@ -115,33 +121,30 @@ class CashierBillingViewModel(
             TableFilterData("2", "Pending Bill ($countPending)", currentFilter == "Pending Bill"),
             TableFilterData("3", "Served ($countServed)", currentFilter == "Served"),
             TableFilterData("4", "Take Away ($countTakeAway)", currentFilter == "Take Away"),
-            TableFilterData("5", "Paid Bills ($countPaid)", currentFilter == "Paid Bills")
+            TableFilterData("5", "Paid Bills ($countPaid)", currentFilter == "Paid Bills"),
+            TableFilterData("6", "Rejected ($countRejected)", currentFilter == "Rejected")
         )
 
-        var filtered = relevantOrders
-        if (currentFilter != "All") {
-            filtered = when (currentFilter) {
-                "Pending Bill" -> filtered.filter { 
-                    val s = it.orderStatus.uppercase()
-                    s != "PAID" && s != "COMPLETED"
-                }
-                "Served" -> filtered.filter { 
-                    val s = it.orderStatus.uppercase()
-                    s == "SERVED" || s == "BILLING"
-                }
-                "Take Away" -> filtered.filter { 
-                    val t = it.orderType.uppercase()
-                    val s = it.orderStatus.uppercase()
-                    (t == "TAKE_AWAY" || t == "DELIVERY") && (s != "COMPLETED")
-                }
-                "Paid Bills" -> filtered.filter { 
-                    val s = it.orderStatus.uppercase()
-                    s == "PAID" || s == "COMPLETED"
-                }
-                else -> filtered
+        var filtered = when (currentFilter) {
+            "Pending Bill" -> relevantOrders.filter { 
+                val s = it.orderStatus.uppercase()
+                s != "PAID" && s != "COMPLETED"
             }
-        } else {
-            filtered = filtered.filter { it.orderStatus.uppercase() != "COMPLETED" }
+            "Served" -> relevantOrders.filter { 
+                val s = it.orderStatus.uppercase()
+                s == "SERVED" || s == "BILLING"
+            }
+            "Take Away" -> relevantOrders.filter { 
+                val t = it.orderType.uppercase()
+                val s = it.orderStatus.uppercase()
+                (t == "TAKE_AWAY" || t == "DELIVERY") && (s != "COMPLETED")
+            }
+            "Paid Bills" -> relevantOrders.filter { 
+                val s = it.orderStatus.uppercase()
+                s == "PAID" || s == "COMPLETED"
+            }
+            "Rejected" -> rejectedOrders
+            else -> relevantOrders.filter { it.orderStatus.uppercase() != "COMPLETED" }
         }
 
         filtered = filtered.sortedWith(compareByDescending<CashierBillingOrderModel> { it.orderStatus.uppercase() == "BILLING" }.thenByDescending { it.timestamp })

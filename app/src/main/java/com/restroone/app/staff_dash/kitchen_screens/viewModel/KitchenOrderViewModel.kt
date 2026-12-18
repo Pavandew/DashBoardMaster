@@ -63,19 +63,20 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
             return@combine KitchenOrderUiState(isLoading = true, isRefreshing = refreshing)
         }
 
-        // 1. Pre-filter rejected or cancelled orders
-        var baseOrders = rawList.filter {
-            val s = it.status.uppercase()
-            s != "REJECTED" && s != "CANCELLED"
-        }
-
+        var baseOrders: List<KitchenOrderDetailData>
         val computedFilters = mutableListOf<TableFilterData>()
 
         if (isWorkstation) {
-            // --- WORKSTATION CONTEXT (Preparing/Ready/Completed/Served/Paid) ---
-            val workstationBase = baseOrders.filter {
+            val rejectedOrders = rawList.filter {
                 val s = it.status.uppercase()
-                s != "NEW" && s != "PENDING"
+                val os = it.orderStatus.uppercase()
+                s == "REJECTED" || s == "CANCELLED" || os == "REJECTED" || os == "CANCELLED"
+            }
+            // --- WORKSTATION CONTEXT (Preparing/Ready/Completed/Served/Paid/Rejected) ---
+            val workstationBase = rawList.filter {
+                val s = it.status.uppercase()
+                val os = it.orderStatus.uppercase()
+                s != "NEW" && s != "PENDING" && s != "REJECTED" && s != "CANCELLED" && os != "REJECTED" && os != "CANCELLED"
             }
             
             val countAll = workstationBase.size
@@ -85,11 +86,13 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
                 val s = it.status.uppercase()
                 s == "COMPLETED" || s == "SERVED" || s == "PAID"
             }
+            val countRejected = rejectedOrders.size
 
             computedFilters.add(TableFilterData("1", "All ($countAll)", statusFilter == "All"))
             computedFilters.add(TableFilterData("2", "Preparing ($countPreparing)", statusFilter == "Preparing"))
             computedFilters.add(TableFilterData("3", "Ready ($countReady)", statusFilter == "Ready"))
             computedFilters.add(TableFilterData("4", "Completed ($countCompleted)", statusFilter == "Completed"))
+            computedFilters.add(TableFilterData("5", "Rejected ($countRejected)", statusFilter == "Rejected"))
 
             // Apply active status filter
             baseOrders = if (statusFilter == "Completed") {
@@ -97,14 +100,18 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
                     val s = it.status.uppercase()
                     s == "COMPLETED" || s == "SERVED" || s == "PAID"
                 }
+            } else if (statusFilter == "Rejected") {
+                rejectedOrders
             } else if (statusFilter != "All") {
                 workstationBase.filter { it.status.equals(statusFilter, ignoreCase = true) }
             } else {
                 workstationBase
             }
         } else {
-            // --- LOG CONTEXT (New Orders only) ---
-            val logBase = baseOrders.filter { it.status.uppercase() == "NEW" || it.status.uppercase() == "PENDING" }
+            val logBase = rawList.filter {
+                val s = it.status.uppercase()
+                s == "NEW" || s == "PENDING"
+            }
             
             val countAll = logBase.size
             val countTakeaway = logBase.count { 
