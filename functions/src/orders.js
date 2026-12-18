@@ -336,9 +336,12 @@ exports.updateKitchenOrder = onAppCheckCall(async (request) => {
             const remaining = verifiedItems.filter((item) => keep.has(String(item.itemId || "")));
             const subtotal = remaining.reduce((total, item) =>
                 total + Number(item.price) * Number(item.quantity), 0);
-            const restaurantData = restaurantSnapshot.data();
+            const restaurantData = restaurantSnapshot.data() || {};
+            const serviceSettings = restaurantData.serviceChargeSettings || {};
             const serviceCharge = Number(orderSnapshot.get("serviceChargeAmount") || 0);
-            const serviceTaxable = restaurantData.serviceChargeApplyTax === true;
+            const serviceTaxable = serviceSettings.applyTax !== undefined
+                ? serviceSettings.applyTax === true
+                : restaurantData.serviceChargeApplyTax === true;
             const tax = calculateOrderTax(
                 subtotal + (serviceTaxable ? serviceCharge : 0),
                 restaurantData
@@ -372,7 +375,7 @@ exports.updateKitchenOrder = onAppCheckCall(async (request) => {
 });
 
 exports.updateWaiterOrder = onAppCheckCall(async (request) => {
-    const { restaurantId, docPath, action } = request.data || {};
+    const { restaurantId, docPath, action, itemId } = request.data || {};
     await assertRestaurantRole(request, restaurantId, [
         "waiter", "head waiter", "waiter_staff", "manager"
     ]);
@@ -415,17 +418,42 @@ exports.updateWaiterOrder = onAppCheckCall(async (request) => {
             transaction.update(orderRef, { orderStatus: "BILLING" });
             return;
         }
+
+        const targetItemId = itemId ? String(itemId) : "";
         const items = Array.isArray(order.get("items")) ? order.get("items") : [];
-        transaction.update(orderRef, {
-            orderStatus: "SERVED",
-            items: items.map((item) => String(item.itemStatus || "").toUpperCase() === "REJECTED"
-                ? item
-                : {
+        const updatedItems = items.map((item) => {
+            const rawStatus = String(item.itemStatus || "").toUpperCase();
+            if (rawStatus === "REJECTED") return item;
+
+            const isTarget = targetItemId
+                ? (String(item.itemId || "") === targetItemId || String(item.id || "") === targetItemId)
+                : rawStatus === "READY" || rawStatus === "PENDING" || rawStatus === "PREPARING";
+
+            if (isTarget) {
+                return {
                     ...item,
                     orderedQuantity: Number(item.quantity || 0),
                     readyQuantity: Number(item.quantity || 0),
                     itemStatus: "SERVED"
-                })
+                };
+            }
+            return item;
+        });
+
+        const activeNonRejected = updatedItems.filter(
+            (item) => String(item.itemStatus || "").toUpperCase() !== "REJECTED"
+        );
+        const allServed = activeNonRejected.length > 0 && activeNonRejected.every(
+            (item) => String(item.itemStatus || "").toUpperCase() === "SERVED"
+        );
+        const anyReady = activeNonRejected.some(
+            (item) => String(item.itemStatus || "").toUpperCase() === "READY"
+        );
+        const newOrderStatus = allServed ? "SERVED" : (anyReady ? "READY" : "PREPARING");
+
+        transaction.update(orderRef, {
+            orderStatus: newOrderStatus,
+            items: updatedItems
         });
     });
     return { success: true };
@@ -494,6 +522,9 @@ exports.settleRestaurantOrder = onAppCheckCall(async (request) => {
             storedItems.map((item) => trustedMenuItem(transaction, restaurantId, item))
         );
         const subtotal = storedItems.reduce((total, item, index) => {
+            const isRejected = String(item.itemStatus || "").toUpperCase() === "REJECTED";
+            if (isRejected) return total;
+
             const quantity = Number(item.quantity);
             const menu = trustedItems[index];
             const expectedItemId = `${menu.catalogItemId}${menu.variantName ? `_${menu.variantName}` : ""}`;
@@ -513,11 +544,18 @@ exports.settleRestaurantOrder = onAppCheckCall(async (request) => {
             || typeof applyServiceCharge !== "boolean") {
             throw new HttpsError("failed-precondition", "Stored order totals or service charge choice are invalid.");
         }
-        const restaurant = restaurantSnapshot.data();
-        const serviceEnabled = restaurant.serviceChargeEnabled === true;
-        const configuredServiceRate = numericPrice(restaurant.serviceChargePercent);
+        const restaurant = restaurantSnapshot.data() || {};
+        const serviceSettings = restaurant.serviceChargeSettings || {};
+        const serviceEnabled = serviceSettings.enabled !== undefined
+            ? serviceSettings.enabled === true
+            : restaurant.serviceChargeEnabled === true;
+        const configuredServiceRate = numericPrice(
+            serviceSettings.percent !== undefined ? serviceSettings.percent : restaurant.serviceChargePercent
+        );
         const serviceRate = serviceEnabled ? configuredServiceRate : 0;
-        const serviceDineInOnly = restaurant.serviceChargeDineInOnly === true;
+        const serviceDineInOnly = serviceSettings.dineInOnly !== undefined
+            ? serviceSettings.dineInOnly === true
+            : restaurant.serviceChargeDineInOnly === true;
         const orderType = String(orderSnapshot.get("orderType") || "").toUpperCase();
         const isDineIn = orderType.includes("DINE") || orderType.includes("TABLE");
         const eligibleForCharge = !serviceDineInOnly || isDineIn;
@@ -526,7 +564,11 @@ exports.settleRestaurantOrder = onAppCheckCall(async (request) => {
             throw new HttpsError("failed-precondition", "Restaurant service-charge settings do not allow this selection.");
         }
         const serviceCharge = applyServiceCharge ? subtotal * serviceRate / 100 : 0;
-        const serviceChargeTaxable = applyServiceCharge && restaurant.serviceChargeApplyTax === true;
+        const serviceChargeTaxable = applyServiceCharge && (
+            serviceSettings.applyTax !== undefined
+                ? serviceSettings.applyTax === true
+                : restaurant.serviceChargeApplyTax === true
+        );
         const tax = calculateOrderTax(subtotal + (serviceChargeTaxable ? serviceCharge : 0), restaurant);
         const gst = tax.gst;
         const gross = tax.grandTotal + (applyServiceCharge && !serviceChargeTaxable ? serviceCharge : 0);

@@ -86,9 +86,10 @@ class CashierBillingRepository(
             }
         }
 
-        // 2. Listen to completed_orders collection for this manager (last 24 hours)
+        // 2. Listen to completed_orders collection for this manager (last 24 hours ONLY for active settlement feed)
+        val twentyFourHoursAgoMillis = System.currentTimeMillis() - (24 * 60 * 60 * 1000L)
         val twentyFourHoursAgo = Timestamp(
-            java.util.Date(System.currentTimeMillis() - 24 * 60 * 60 * 1000L)
+            java.util.Date(twentyFourHoursAgoMillis)
         )
 
         val completedRegistration = RestaurantPathHelper.getOutletDocRef(managerId)
@@ -147,20 +148,6 @@ class CashierBillingRepository(
             val orderStatus = doc.getString(AppConstants.FIELD_ORDER_STATUS)?.ifEmpty { null }
                 ?: doc.getString("order_status")?.ifEmpty { null }
                 ?: AppConstants.STATUS_PENDING
-            val subtotal = (doc.get(AppConstants.FIELD_SUBTOTAL) as? Number)?.toDouble() ?: 0.0
-            val serviceChargeAmount = (doc.get(AppConstants.FIELD_SERVICE_CHARGE) as? Number)?.toDouble() ?: 0.0
-            val taxAmount = (doc.get(AppConstants.FIELD_GST) as? Number)?.toDouble() ?: 0.0
-            val grandTotal = (doc.get(AppConstants.FIELD_GRAND_TOTAL) as? Number)?.toDouble() ?: 0.0
-            val discountAmount = (doc.get(AppConstants.FIELD_DISCOUNT_AMOUNT) as? Number)?.toDouble() ?: 0.0
-            val timestamp = doc.getTimestamp(AppConstants.FIELD_TIMESTAMP) ?: Timestamp.now()
-            val paidAt = doc.getTimestamp(AppConstants.FIELD_PAID_AT)
-            val paymentMethod = doc.getString(AppConstants.FIELD_PAYMENT_METHOD) ?: ""
-            val waiterId = doc.getString(AppConstants.FIELD_WAITER_ID) ?: ""
-            val waiterName = doc.getString("orderedBy") ?: doc.getString(AppConstants.FIELD_WAITER_NAME) ?: doc.getString("waiterName") ?: ""
-            val cashierName = doc.getString(AppConstants.FIELD_CASHIER_NAME) ?: doc.getString("cashierName") ?: ""
-            val customerName = doc.getString(AppConstants.FIELD_CUSTOMER_NAME) ?: ""
-            val customerPhone = doc.getString(AppConstants.FIELD_CUSTOMER_MOBILE) ?: ""
-
             val rawItems = doc.get(AppConstants.FIELD_ORDER_ITEMS) as? List<Map<String, Any>>
             val itemsList = rawItems?.map { item ->
                 OrderItemModel(
@@ -170,9 +157,23 @@ class CashierBillingRepository(
                     price = (item[AppConstants.FIELD_ITEM_PRICE] as? Number)?.toInt() ?: 0,
                     quantity = (item[AppConstants.FIELD_QUANTITY] as? Number)?.toInt() ?: 1,
                     rowTotal = (item[AppConstants.FIELD_ROW_TOTAL] as? Number)?.toInt() ?: 0,
-                    orderedQuantity = (item[AppConstants.FIELD_ORDERED_QTY] as? Number)?.toInt() ?: 0
+                    orderedQuantity = (item[AppConstants.FIELD_ORDERED_QTY] as? Number)?.toInt() ?: 0,
+                    readyQuantity = (item[AppConstants.FIELD_READY_QTY] as? Number)?.toInt() ?: 0,
+                    itemStatus = item["itemStatus"] as? String ?: AppConstants.STATUS_PENDING,
+                    rejectionReason = item["rejectionReason"] as? String ?: ""
                 )
             } ?: emptyList()
+
+            val activeItems = itemsList.filter { !it.itemStatus.equals(AppConstants.STATUS_REJECTED, ignoreCase = true) }
+            val activeSubtotal = activeItems.sumOf { if (it.rowTotal > 0) it.rowTotal else it.price * it.quantity }.toDouble()
+
+            val subtotal = if (activeItems.isNotEmpty()) activeSubtotal else ((doc.get(AppConstants.FIELD_SUBTOTAL) as? Number)?.toDouble() ?: 0.0)
+            val serviceChargeAmount = (doc.get(AppConstants.FIELD_SERVICE_CHARGE) as? Number)?.toDouble() ?: 0.0
+            val discountAmount = (doc.get(AppConstants.FIELD_DISCOUNT_AMOUNT) as? Number)?.toDouble() ?: 0.0
+
+            val storedGst = (doc.get(AppConstants.FIELD_GST) as? Number)?.toDouble() ?: 0.0
+            val taxAmount = if (storedGst > 0.0 && activeItems.size == itemsList.size) storedGst else (subtotal * 0.05)
+            val grandTotal = subtotal + serviceChargeAmount + taxAmount - discountAmount
 
             val summaryStr = itemsList.joinToString(", ") { item ->
                 val name = when {
@@ -182,6 +183,15 @@ class CashierBillingRepository(
                 }
                 "${item.quantity}x $name"
             }
+
+            val timestamp = doc.getTimestamp(AppConstants.FIELD_TIMESTAMP) ?: Timestamp.now()
+            val paidAt = doc.getTimestamp(AppConstants.FIELD_PAID_AT)
+            val paymentMethod = doc.getString(AppConstants.FIELD_PAYMENT_METHOD) ?: ""
+            val waiterId = doc.getString(AppConstants.FIELD_WAITER_ID) ?: ""
+            val waiterName = doc.getString("orderedBy") ?: doc.getString(AppConstants.FIELD_WAITER_NAME) ?: doc.getString("waiterName") ?: ""
+            val cashierName = doc.getString(AppConstants.FIELD_CASHIER_NAME) ?: doc.getString("cashierName") ?: ""
+            val customerName = doc.getString(AppConstants.FIELD_CUSTOMER_NAME) ?: ""
+            val customerPhone = doc.getString(AppConstants.FIELD_CUSTOMER_MOBILE) ?: ""
 
             val model = CashierBillingOrderModel(
                 orderId = orderId,

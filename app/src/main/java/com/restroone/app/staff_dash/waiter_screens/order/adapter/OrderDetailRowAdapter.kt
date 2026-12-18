@@ -13,7 +13,9 @@ import com.restroone.app.staff_dash.utils.StatusUIUtils
 import com.restroone.app.staff_dash.waiter_screens.order.models.ActiveOrderStatus
 import com.restroone.app.staff_dash.waiter_screens.order.models.OrderExpandedItemData
 
-class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowAdapter.RowViewHolder>(RowDiffCallback()) {
+class OrderDetailRowAdapter(
+    private val onServeItemClicked: ((OrderExpandedItemData) -> Unit)? = null
+) : ListAdapter<OrderExpandedItemData, OrderDetailRowAdapter.RowViewHolder>(RowDiffCallback()) {
 
     private var currentOrderStatus: ActiveOrderStatus = ActiveOrderStatus.PENDING
     private var tableName: String = ""
@@ -54,10 +56,20 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
         // Handle Strike-thru for rejected items
         if (item.status.equals("REJECTED", true)) {
             binding.tvExpandedItemName.paintFlags = binding.tvExpandedItemName.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            binding.tvExpandedItemRowTotal.paintFlags = binding.tvExpandedItemRowTotal.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            binding.tvExpandedItemQtyPrice.paintFlags = binding.tvExpandedItemQtyPrice.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+
             binding.tvExpandedItemName.setTextColor(ContextCompat.getColor(context, R.color.red_alert))
+            binding.tvExpandedItemRowTotal.setTextColor(ContextCompat.getColor(context, R.color.red_alert))
+            binding.tvExpandedItemQtyPrice.setTextColor(ContextCompat.getColor(context, R.color.red_alert))
         } else {
             binding.tvExpandedItemName.paintFlags = binding.tvExpandedItemName.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+            binding.tvExpandedItemRowTotal.paintFlags = binding.tvExpandedItemRowTotal.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+            binding.tvExpandedItemQtyPrice.paintFlags = binding.tvExpandedItemQtyPrice.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+
             binding.tvExpandedItemName.setTextColor(ContextCompat.getColor(context, R.color.table_id_text))
+            binding.tvExpandedItemRowTotal.setTextColor(ContextCompat.getColor(context, R.color.table_id_text))
+            binding.tvExpandedItemQtyPrice.setTextColor(ContextCompat.getColor(context, R.color.gray_text))
         }
 
         // Apply Item Status UI using centralized utility
@@ -68,11 +80,11 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
                 tableName.contains("Takeaway", ignoreCase = true) ||
                 tableName.contains("Express", ignoreCase = true)
 
-        // If the whole order is PAID, SERVED or READY, override item status display
+        // Do NOT override item status unless order is fully PAID or whole order is SERVED.
+        // Each item retains its own granular status (PREPARING, READY, SERVED, REJECTED).
         val effectiveStatus = when {
             isPaidOrder -> "PAID"
             currentOrderStatus == ActiveOrderStatus.SERVED && !isNewAddition -> "SERVED"
-            currentOrderStatus == ActiveOrderStatus.READY && !isNewAddition -> "READY"
             else -> item.status
         }
 
@@ -90,12 +102,6 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
                 binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.dark_green))
                 binding.cardItemRoot.alpha = 1.0f
             }
-            isNewAddition || delta > 0 -> {
-                // Newly added items pending in kitchen
-                binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
-                binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_occupied))
-                binding.cardItemRoot.alpha = 1.0f
-            }
             effectiveStatus.equals("SERVED", true) || effectiveStatus.equals("HANDED_OVER", true) -> {
                 // Already delivered to table / handed over - Show in Light Purple/Grey
                 binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_light_purple))
@@ -108,12 +114,39 @@ class OrderDetailRowAdapter : ListAdapter<OrderExpandedItemData, OrderDetailRowA
                 binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_free))
                 binding.cardItemRoot.alpha = 1.0f
             }
+            effectiveStatus.equals("PREPARING", true) -> {
+                // Preparing in kitchen - Highlight in Light Amber
+                binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.status_reserved_bg))
+                binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_reserved))
+                binding.cardItemRoot.alpha = 1.0f
+            }
+            isNewAddition || delta > 0 -> {
+                // Newly added items pending in kitchen
+                binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
+                binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.status_occupied))
+                binding.cardItemRoot.alpha = 1.0f
+            }
             else -> {
-                // Still in kitchen (Preparing/Pending)
+                // Still in kitchen (Pending)
                 binding.cardItemRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.white))
                 binding.viewStatusStrip.setBackgroundColor(ContextCompat.getColor(context, R.color.search_bar_hint))
                 binding.cardItemRoot.alpha = 1.0f
             }
+        }
+
+        // Show "Serve" button for items that are READY to be served
+        val isReadyToServe = (effectiveStatus.equals("READY", true) || (item.readyQuantity >= item.quantity && item.quantity > 0)) &&
+                !effectiveStatus.equals("SERVED", true) && !effectiveStatus.equals("PAID", true) && !effectiveStatus.equals("REJECTED", true)
+
+        if (isReadyToServe && onServeItemClicked != null) {
+            binding.btnServeItem.visibility = android.view.View.VISIBLE
+            binding.btnServeItem.text = if (isCounter) "Handover" else "Serve"
+            binding.btnServeItem.setOnClickListener {
+                onServeItemClicked.invoke(item)
+            }
+        } else {
+            binding.btnServeItem.visibility = android.view.View.GONE
+            binding.btnServeItem.setOnClickListener(null)
         }
 
         StatusUIUtils.applyItemStatusUI(
