@@ -78,7 +78,10 @@ class KitchenInventoryFragment : Fragment() {
     }
 
     private fun setupToolbar() {
-        binding.toolbar.tvToolbarTitle.text = getString(R.string.title_inventory_hub)
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupStandardStaffToolbar(
+            binding.toolbar,
+            getString(R.string.title_inventory_hub)
+        )
         binding.toolbar.toolbarImgMenu.visibility = View.GONE
     }
 

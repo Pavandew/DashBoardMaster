@@ -1,12 +1,16 @@
 package com.restroone.app.staff_dash.profile
 
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -55,12 +59,14 @@ class StaffProfileFragment : Fragment() {
     }
 
     private fun setupToolbar() {
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupStandardStaffToolbar(
+            binding.staffProfileToolbar,
+            getString(R.string.title_staff_profile)
+        )
         binding.staffProfileToolbar.apply {
-            tvToolbarTitle.text = getString(R.string.title_staff_profile)
             toolbarImgMenu.visibility = View.GONE
             toolbarImgNotification.visibility = View.GONE
             tvToolbarEndText.visibility = View.GONE
-            llSubtitleContainer.visibility = View.GONE
         }
     }
 
@@ -81,13 +87,14 @@ class StaffProfileFragment : Fragment() {
         }
 
         binding.btnStaffLegalDocs.setOnClickListener {
-            val options = arrayOf("Terms & Conditions", "Privacy Policy")
+            val options = arrayOf("Terms & Conditions", "Privacy Policy", "Refund & Cancellation Policy")
             AlertDialog.Builder(requireContext())
                 .setTitle("Legal Documents")
                 .setItems(options) { _, which ->
                     when (which) {
                         0 -> LegalNavigationUtils.openTermsAndConditions(requireContext())
                         1 -> LegalNavigationUtils.openPrivacyPolicy(requireContext())
+                        2 -> LegalNavigationUtils.openRefundPolicy(requireContext())
                     }
                 }
                 .show()
@@ -117,10 +124,44 @@ class StaffProfileFragment : Fragment() {
             tvProfileName.text = profile.staffName.ifEmpty { "N/A" }
             tvRoleBadge.text = profile.role.ifEmpty { "WAITER" }.uppercase()
 
+            val statusText = profile.status.ifEmpty { "Active" }
+            bgStatusBadge.text = statusText
+            val isInactive = statusText.equals("Inactive", ignoreCase = true) ||
+                             statusText.equals("Disabled", ignoreCase = true) ||
+                             statusText.equals("Off-Duty", ignoreCase = true)
+
+            if (isInactive) {
+                bgStatusBadge.setBackgroundResource(R.drawable.bg_status_inactive)
+                bgStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.red))
+            } else {
+                bgStatusBadge.setBackgroundResource(R.drawable.bg_status_active)
+                bgStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_free))
+            }
+
+            // Bind Assigned Restaurant row
+            rowRestaurant.iconRow.setImageResource(R.drawable.ic_restaurant_24dp)
+            rowRestaurant.tvRowTitle.text = "Assigned Restaurant"
+            val cachedResName = sessionManager.getRestaurantName()
+            if (cachedResName.isNotEmpty()) {
+                rowRestaurant.tvRowValue.text = cachedResName
+            } else {
+                rowRestaurant.tvRowValue.text = "Restroone Outlet"
+                sessionManager.fetchAndCacheRestaurantName { fetched ->
+                    if (fetched.isNotEmpty()) {
+                        rowRestaurant.tvRowValue.text = fetched
+                    }
+                }
+            }
+
             // Bind Employee ID row
             rowEmployeeId.iconRow.setImageResource(R.drawable.ic_badge_24dp)
             rowEmployeeId.tvRowTitle.text = "Employee ID"
             rowEmployeeId.tvRowValue.text = profile.staffId.ifEmpty { "N/A" }
+
+            // Bind Department row
+            rowDepartment.iconRow.setImageResource(R.drawable.ic_staffs_24dp)
+            rowDepartment.tvRowTitle.text = "Department"
+            rowDepartment.tvRowValue.text = profile.department.ifEmpty { "General" }
 
             // Bind Shift row
             rowShift.iconRow.setImageResource(R.drawable.ic_nest_clock_24dp)
@@ -128,17 +169,25 @@ class StaffProfileFragment : Fragment() {
             rowShift.tvRowValue.text = profile.shift.ifEmpty { "Not Assigned" }
 
             // Bind Phone row
+            val rawPhone = profile.getUnifiedMobile()
+            val formattedPhone = formatPhoneNumber(rawPhone)
             rowPhone.iconRow.setImageResource(R.drawable.ic_call_24dp)
             rowPhone.tvRowTitle.text = "Phone Number"
-            rowPhone.tvRowValue.text = profile.mobile.ifEmpty { "N/A" }
+            rowPhone.tvRowValue.text = formattedPhone
+            rowPhone.root.setOnClickListener {
+                copyToClipboard("Phone Number", formattedPhone)
+            }
 
             // Bind Email row
             rowEmail.iconRow.setImageResource(R.drawable.ic_mail_24dp)
             rowEmail.tvRowTitle.text = "Email Address"
             rowEmail.tvRowValue.text = profile.email.ifEmpty { "N/A" }
+            rowEmail.root.setOnClickListener {
+                copyToClipboard("Email Address", profile.email)
+            }
 
-            // Bind Gender row
-            rowGender.iconRow.setImageResource(R.drawable.ic_badge_24dp)
+            // Bind Gender row (using person icon)
+            rowGender.iconRow.setImageResource(R.drawable.ic_person_24dp)
             rowGender.tvRowTitle.text = "Gender"
             rowGender.tvRowValue.text = profile.gender.ifEmpty { "N/A" }
 
@@ -172,7 +221,6 @@ class StaffProfileFragment : Fragment() {
                 cardMenuManagement.visibility = View.GONE
             }
 
-
             val photoUrl = profile.getEffectivePhotoUrl()
             if (photoUrl.isNotEmpty()) {
                 imgAvatar.load(photoUrl) {
@@ -181,14 +229,49 @@ class StaffProfileFragment : Fragment() {
                     error(R.drawable.person)
                 }
 
-                avatarContainerCard.setOnClickListener {
+                avatarBadgeCard.visibility = View.VISIBLE
+                val openPreviewListener = View.OnClickListener {
                     showPhotoPreviewDialog(photoUrl, profile.staffName, profile.role)
                 }
+                avatarContainerCard.setOnClickListener(openPreviewListener)
+                avatarBadgeCard.setOnClickListener(openPreviewListener)
             } else {
                 imgAvatar.setImageResource(R.drawable.person)
+                avatarBadgeCard.visibility = View.GONE
                 avatarContainerCard.setOnClickListener(null)
+                avatarBadgeCard.setOnClickListener(null)
             }
         }
+    }
+
+    private fun formatPhoneNumber(rawPhone: String): String {
+        if (rawPhone.isBlank()) return "N/A"
+        val trimmed = rawPhone.trim()
+        val digitsOnly = trimmed.filter { it.isDigit() }
+
+        return when {
+            digitsOnly.length == 10 -> {
+                "+91 ${digitsOnly.substring(0, 5)} ${digitsOnly.substring(5)}"
+            }
+            digitsOnly.length == 12 && digitsOnly.startsWith("91") -> {
+                val mobile10 = digitsOnly.substring(2)
+                "+91 ${mobile10.substring(0, 5)} ${mobile10.substring(5)}"
+            }
+            trimmed.startsWith("+91") -> {
+                val rest = trimmed.substring(3).trim()
+                if (rest.startsWith(" ")) trimmed else "+91 $rest"
+            }
+            else -> trimmed
+        }
+    }
+
+    private fun copyToClipboard(label: String, text: String) {
+        if (text.isEmpty() || text == "N/A") return
+        val context = context ?: return
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(label, text)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(context, "$label copied to clipboard", Toast.LENGTH_SHORT).show()
     }
 
     private fun showPhotoPreviewDialog(imageUrl: String, staffName: String, role: String) {

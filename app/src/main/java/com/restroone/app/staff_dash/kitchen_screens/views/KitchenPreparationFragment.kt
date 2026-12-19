@@ -67,19 +67,14 @@ class KitchenPreparationFragment : Fragment(R.layout.fragment_kitchen_preparatio
     }
 
     private fun setupToolbar() {
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupPrimaryHomeStaffToolbar(
+            binding.kitchenToolbar,
+            sessionManager,
+            getString(R.string.title_cooking_workstation)
+        )
         binding.kitchenToolbar.apply {
-            tvToolbarTitle.text = getString(R.string.title_cooking_workstation)
             toolbarImgNotification.visibility = View.VISIBLE
             toolbarImgNotification.setBackgroundResource(R.drawable.ic_history_24dp)
-//            toolbarImgNotification.setOnClickListener {
-//                val containerId = NavigationUtils.getHostContainerId(activity)
-//                if (containerId != 0) {
-//                    parentFragmentManager.beginTransaction()
-//                        .replace(containerId, KitchenHistoryFragment())
-//                        .addToBackStack(null)
-//                        .commit()
-//                }
-//            }
 
             if (parentFragmentManager.backStackEntryCount > 0) {
                 toolbarImgMenu.visibility = View.VISIBLE

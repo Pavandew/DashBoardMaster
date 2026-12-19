@@ -22,6 +22,7 @@ import com.restroone.app.staff_dash.waiter_screens.table.adapter.FloorChipsAdapt
 import com.restroone.app.staff_dash.waiter_screens.table.adapter.TableCardsAdapter
 import com.restroone.app.staff_dash.waiter_screens.table.models.TableCardData
 import androidx.fragment.app.activityViewModels
+import com.restroone.app.staff_dash.utils.StaffToolbarHelper
 import com.restroone.app.staff_dash.waiter_screens.table.repo.WaiterTableRepository
 import com.restroone.app.staff_dash.waiter_screens.table.repo.OrderTakingRepository
 import com.restroone.app.staff_dash.waiter_screens.table.viewModels.OrderTakingViewModel
@@ -106,8 +107,11 @@ class WaiterTablesFragment : Fragment() {
 
     private fun setupToolbar() {
         val toolbar = binding.waiterTablesToolbar
-        toolbar.tvToolbarTitle.text = getString(R.string.title_manage_tables)
-        toolbar.llSubtitleContainer.visibility = View.GONE
+        StaffToolbarHelper.setupPrimaryHomeStaffToolbar(
+            toolbar,
+            sessionManager,
+            getString(R.string.title_manage_tables)
+        )
         
         if (parentFragmentManager.backStackEntryCount > 0) {
             toolbar.toolbarImgMenu.visibility = View.VISIBLE
@@ -258,7 +262,18 @@ class WaiterTablesFragment : Fragment() {
 
     private fun navigateToOrderTaking(table: TableCardData) {
         when (table.status) {
-            TableStatus.FREE -> showCustomerInfoDialog(table)
+            TableStatus.FREE -> {
+                if (orderTakingViewModel.hasPrefilledCustomerDetails()) {
+                    val managerId = sessionManager.getRestaurantId()
+                    val custName = orderTakingViewModel.customerName.trim()
+                    if (custName.isNotEmpty()) {
+                        viewModel.updateTableStatus(managerId, table.floorId, table.tableId, TableStatus.OCCUPIED, custName)
+                    }
+                    proceedToOrderTaking(table)
+                } else {
+                    showCustomerInfoDialog(table)
+                }
+            }
             TableStatus.RESERVED -> showReservedTableDialog(table)
             else -> proceedToOrderTaking(table)
         }

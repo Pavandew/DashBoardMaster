@@ -27,6 +27,8 @@ class CashierOrderFragment : Fragment() {
     private var _binding: FragmentCashierOrderBinding? = null
     private val binding get() = _binding!!
 
+    private val sessionManager by lazy { com.restroone.app.utils.SessionManager(requireContext()) }
+
     // Shared ViewModel to pass data to OrderTaking flow
     private val viewModel: OrderTakingViewModel by activityViewModels {
         OrderTakingViewModel.OrderViewModelFactory(OrderTakingRepository())
@@ -54,8 +56,11 @@ class CashierOrderFragment : Fragment() {
     }
 
     private fun setupToolbar() {
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupStandardStaffToolbar(
+            binding.orderToolbar,
+            getString(R.string.title_quick_bill_counter)
+        )
         binding.orderToolbar.apply {
-            tvToolbarTitle.text = getString(R.string.title_quick_bill_counter)
             toolbarImgNotification.visibility = View.GONE
             toolbarImgMenu.visibility = View.VISIBLE
             toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)

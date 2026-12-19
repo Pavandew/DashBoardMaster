@@ -84,8 +84,12 @@ class CashierBillingFragment : Fragment() {
     }
 
     private fun setupToolbar() {
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupPrimaryHomeStaffToolbar(
+            binding.billingToolbar,
+            sessionManager,
+            getString(R.string.title_settlement_center)
+        )
         binding.billingToolbar.apply {
-            tvToolbarTitle.text = getString(R.string.title_settlement_center)
             toolbarImgNotification.visibility = View.VISIBLE
             toolbarImgNotification.setImageResource(R.drawable.ic_history_24dp)
             toolbarImgNotification.contentDescription = "Order History"
@@ -100,10 +104,15 @@ class CashierBillingFragment : Fragment() {
                         .commit()
                 }
             }
-            toolbarImgMenu.visibility = View.VISIBLE
-            toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
-            toolbarImgMenu.setOnClickListener {
-                handleBackPress()
+            if (parentFragmentManager.backStackEntryCount > 0) {
+                toolbarImgMenu.visibility = View.VISIBLE
+                toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
+                toolbarImgMenu.setOnClickListener {
+                    handleBackPress()
+                }
+            } else {
+                toolbarImgMenu.visibility = View.GONE
+                toolbarImgMenu.setOnClickListener(null)
             }
         }
     }

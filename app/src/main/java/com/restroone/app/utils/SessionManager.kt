@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
+import com.google.firebase.firestore.FirebaseFirestore
 import com.restroone.app.manager_single_res_dash.registration_form_screen.model.RegistrationDataModel
 import com.google.gson.Gson
 import org.json.JSONArray
@@ -152,6 +153,43 @@ class SessionManager(context: Context) {
         val name = prefs.getString(AppConstants.KEY_RESTAURANT_NAME, "") ?: ""
         Log.d(TAG, "getRestaurantName: $name")
         return name
+    }
+
+    fun fetchAndCacheRestaurantName(onComplete: ((String) -> Unit)? = null) {
+        val cached = getRestaurantName()
+        if (cached.isNotEmpty()) {
+            onComplete?.invoke(cached)
+            return
+        }
+
+        val resId = getRestaurantId()
+        if (resId.isEmpty()) {
+            onComplete?.invoke("")
+            return
+        }
+
+        FirebaseFirestore.getInstance()
+            .collection(AppConstants.COLLECTION_RESTAURANTS)
+            .document(resId)
+            .get()
+            .addOnSuccessListener { doc ->
+                if (doc != null && doc.exists()) {
+                    val name = doc.getString(AppConstants.FIELD_RESTAURANT_NAME)
+                        ?: doc.getString("name")
+                        ?: ""
+                    if (name.isNotEmpty()) {
+                        saveRestaurantName(name)
+                        onComplete?.invoke(name)
+                    } else {
+                        onComplete?.invoke("")
+                    }
+                } else {
+                    onComplete?.invoke("")
+                }
+            }
+            .addOnFailureListener {
+                onComplete?.invoke("")
+            }
     }
 
     fun saveRestaurantLogoUrl(logoUrl: String) {

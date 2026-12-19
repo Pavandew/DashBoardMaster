@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.restroone.app.R
 import com.restroone.app.databinding.FragmentWaiterActiveOrdersBinding
+import com.restroone.app.staff_dash.utils.StaffToolbarHelper
 import com.restroone.app.utils.NavigationUtils
 import com.restroone.app.utils.SessionManager
 import com.restroone.app.staff_dash.waiter_screens.WaiterHomeActivity
@@ -92,8 +93,10 @@ class WaiterActiveOrdersFragment : Fragment() {
 
     private fun setupToolbar() {
         val toolbar = binding.staffOrdersToolbar
-        toolbar.tvToolbarTitle.text = getString(R.string.title_track_orders)
-        toolbar.llSubtitleContainer.visibility = View.GONE
+        StaffToolbarHelper.setupStandardStaffToolbar(
+            toolbar,
+            getString(R.string.title_track_orders)
+        )
 
         toolbar.toolbarImgNotification.visibility = View.VISIBLE
         toolbar.toolbarImgNotification.setImageResource(R.drawable.ic_history_24dp)
