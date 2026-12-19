@@ -1,6 +1,7 @@
 package com.restroone.app.staff_dash.billing_screens
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -77,6 +78,7 @@ class CashierHomeActivity : AppCompatActivity() {
                 R.id.cashier_settingFragment    -> TAG_PROFILE
                 else -> return@setOnItemSelectedListener false
             }
+            Log.i("BottomNavDebug", "🧭 [CASHIER BOTTOM NAV] User tapped tab: '$tag' (ItemId: ${item.itemId})")
             loadFragment(tag)
             true
         }

@@ -69,7 +69,7 @@ class PaidOrderHistoryFragment : Fragment() {
         setupSearchInput()
         observeViewModel()
 
-        val managerId = sessionManager.getUid()
+        val managerId = sessionManager.getRestaurantId()
         Log.d(TAG, "Initializing paid order history for managerId: '$managerId', activeFilter: $activeTimeFilter")
 
         if (viewModel.uiState.value !is ResourceUiState.Success) {
@@ -108,7 +108,7 @@ class PaidOrderHistoryFragment : Fragment() {
         binding.btnDateFilterPicker.setOnClickListener {
             Log.d(TAG, "Opening DateFilterBottomSheet")
             val filterBottomSheet = DateFilterBottomSheet(activeTimeFilter) { selectedFilter, isCustom ->
-                val managerId = sessionManager.getUid()
+                val managerId = sessionManager.getRestaurantId()
 
                 if (isCustom) {
                     showDateRangePicker { startDisplay, endDisplay, startIso, endIso ->

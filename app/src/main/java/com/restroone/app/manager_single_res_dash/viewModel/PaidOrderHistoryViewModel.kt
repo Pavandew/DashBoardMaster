@@ -24,7 +24,7 @@ class PaidOrderHistoryViewModel : ViewModel() {
     private val _uiState = MutableStateFlow<ResourceUiState<List<CompletedOrderHistoryModel>>>(ResourceUiState.Loading)
     val uiState: StateFlow<ResourceUiState<List<CompletedOrderHistoryModel>>> = _uiState.asStateFlow()
 
-    private val _selectedFilter = MutableStateFlow(ReportsRepository.TimeFilter.TODAY)
+    private val _selectedFilter = MutableStateFlow(ReportsRepository.TimeFilter.WEEK)
     val selectedFilter: StateFlow<ReportsRepository.TimeFilter> = _selectedFilter.asStateFlow()
 
     private var masterCompletedOrders: List<CompletedOrderHistoryModel> = emptyList()

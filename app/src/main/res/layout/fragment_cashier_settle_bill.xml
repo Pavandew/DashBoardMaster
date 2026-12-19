@@ -42,13 +42,14 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingBottom="6dp">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingTop="12dp"
-                        android:paddingHorizontal="12dp">
+                        android:paddingHorizontal="16dp"
+                        android:paddingTop="16dp">
 
                         <TextView
                             android:id="@+id/tvHeaderOrderId"
@@ -83,7 +84,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:paddingHorizontal="12dp"
+                        android:paddingHorizontal="16dp"
                         android:textColor="#6B7280"
                         android:textSize="14sp"
                         tools:text="Table T-05" />
@@ -93,8 +94,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:paddingHorizontal="16dp"
                         android:textColor="#9CA3AF"
-                        android:paddingHorizontal="12dp"
                         android:textSize="12sp"
                         tools:text="Order Time: 12 July, 08:30 PM" />
 
@@ -103,6 +104,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:paddingHorizontal="16dp"
                         android:textColor="#374151"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -113,19 +115,19 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:paddingHorizontal="12dp"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginTop="14dp"
                         android:background="#F3F4F6" />
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rvBillingItems"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
+                        android:layout_marginTop="4dp"
                         android:nestedScrollingEnabled="false"
                         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                         tools:itemCount="5"
-                        tools:listitem="@layout/item_order_detail_row" />
+                        tools:listitem="@layout/item_settle_bill_row" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

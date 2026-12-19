@@ -2,48 +2,51 @@ package com.restroone.app.staff_dash.billing_screens.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.restroone.app.databinding.ItemOrderDetailRowBinding
+import com.restroone.app.databinding.ItemSettleBillRowBinding
 import com.restroone.app.staff_dash.waiter_screens.table.models.OrderItemModel
 
 class BillingItemsAdapter : ListAdapter<OrderItemModel, BillingItemsAdapter.ItemViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ItemViewHolder {
-        val binding = ItemOrderDetailRowBinding.inflate(
+        val binding = ItemSettleBillRowBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
         return ItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ItemViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        val isLastItem = position == itemCount - 1
+        holder.bind(getItem(position), isLastItem)
     }
 
-    class ItemViewHolder(private val binding: ItemOrderDetailRowBinding) :
+    class ItemViewHolder(private val binding: ItemSettleBillRowBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: OrderItemModel) {
-            val context = binding.root.context
-            val displayName = if (item.variantName.isNotEmpty()) "${item.itemName} (${item.variantName})" else item.itemName
-            binding.tvExpandedItemName.text = displayName
-            binding.tvExpandedItemQtyPrice.text = "${item.quantity} x ₹${item.price}"
-            binding.tvExpandedItemRowTotal.text = "₹${item.rowTotal}"
 
-            // RESET SHARED UI COMPONENTS
-            // Ensure white background and full visibility for the settlement screen
-            binding.cardItemRoot.setCardBackgroundColor(androidx.core.content.ContextCompat.getColor(context, android.R.color.white))
-            binding.cardItemRoot.alpha = 1.0f
-            
-            // Hide the status strip and label as they are not needed on the "Settle Bill" screen
-            binding.viewStatusStrip.visibility = android.view.View.GONE
-            binding.tvItemStatusLabel.visibility = android.view.View.GONE
+        fun bind(item: OrderItemModel, isLastItem: Boolean) {
+            val displayName = if (item.variantName.isNotEmpty()) {
+                "${item.itemName} (${item.variantName})"
+            } else {
+                item.itemName
+            }
+
+            binding.tvItemName.text = displayName
+            binding.tvItemQtyPrice.text = "${item.quantity} × ₹${item.price}"
+            val total = if (item.rowTotal > 0) item.rowTotal else item.quantity * item.price
+            binding.tvItemRowTotal.text = "₹$total"
+
+            // Hide bottom divider line for the last item in the list
+            binding.dividerItem.isVisible = !isLastItem
         }
     }
 
     private object DiffCallback : DiffUtil.ItemCallback<OrderItemModel>() {
         override fun areItemsTheSame(oldItem: OrderItemModel, newItem: OrderItemModel) =
             oldItem.itemId == newItem.itemId
+
         override fun areContentsTheSame(oldItem: OrderItemModel, newItem: OrderItemModel) =
             oldItem == newItem
     }
