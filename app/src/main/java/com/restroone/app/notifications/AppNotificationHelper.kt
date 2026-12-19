@@ -87,6 +87,16 @@ object AppNotificationHelper {
     }
 
     /**
+     * Notifies Waiter and Manager when Chef rejects an order or item.
+     */
+    suspend fun notifyOrderRejected(
+        managerId: String,
+        orderDocPath: String = ""
+    ) {
+        saveToHistory(managerId, "ORDER_REJECTED", orderDocPath = orderDocPath)
+    }
+
+    /**
      * Notifies relevant roles of a successful payment.
      */
     suspend fun notifyPaymentSuccess(

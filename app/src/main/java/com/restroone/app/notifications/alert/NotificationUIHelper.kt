@@ -153,6 +153,7 @@ object NotificationUIHelper {
                 val targetFragment = OrderDetailExpansionFragment().apply {
                     arguments = Bundle().apply {
                         putString("orderId", notification.orderId)
+                        putString("docPath", notification.orderDocPath)
                         putString("tableName", notification.tableId)
                         putString("orderStatus", "PENDING")
                         putString("orderTime", notification.timeStamp)

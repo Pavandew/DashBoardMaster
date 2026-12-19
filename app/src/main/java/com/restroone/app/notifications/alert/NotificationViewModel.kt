@@ -157,6 +157,40 @@ class NotificationViewModel(
     }
 
     /**
+     * Marks all currently visible unread notifications as read.
+     * Returns the number of notifications marked as read.
+     */
+    fun markAllAsRead(): Int {
+        val managerId = sessionManager.getRestaurantId()
+        val unreadIds = _uiState.value.notifications.filter { !it.isRead }.map { it.id }
+        if (managerId.isEmpty() || unreadIds.isEmpty()) return 0
+
+        Log.d(TAG, "markAllAsRead: count=${unreadIds.size} managerId=$managerId")
+
+        // Optimistically update UI state so badges/borders clear immediately
+        _uiState.update { state ->
+            state.copy(
+                notifications = state.notifications.map { item ->
+                    if (!item.isRead) item.copy(isRead = true) else item
+                }
+            )
+        }
+
+        viewModelScope.launch {
+            try {
+                repository.markAllAsRead(managerId, unreadIds)
+            } catch (e: CancellationException) {
+                // Ignore cancellation
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to mark all notifications as read", e)
+                _uiState.update { it.copy(errorMessage = "Failed to mark all as read: ${e.message}") }
+            }
+        }
+
+        return unreadIds.size
+    }
+
+    /**
      * Deletes multiple selected notifications from backend database.
      */
     fun deleteSelectedNotifications(alertIds: List<String>) {

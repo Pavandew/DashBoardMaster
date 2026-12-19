@@ -45,6 +45,8 @@ class NotificationFragment : Fragment() {
     }
 
     private lateinit var notificationAdapter: NotificationAdapter
+    private var hasUnreadNotifications: Boolean = false
+    private var isInSelectionMode: Boolean = false
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -96,6 +98,9 @@ class NotificationFragment : Fragment() {
             toolbar.root.setBackgroundColor(bgMain)
             toolbar.tvNotificationToolbarTitle.setTextColor(whiteColor)
             toolbar.btnToolbarBack.setColorFilter(whiteColor)
+            toolbar.tvMarkAllReadAction.setTextColor(ContextCompat.getColor(context, R.color.accent_blue))
+            binding.includeEmptyState.tvEmptyStateTitle.setTextColor(whiteColor)
+            binding.includeEmptyState.tvEmptyStateMessage.setTextColor(ContextCompat.getColor(context, R.color.sub_dark_text))
         } else {
             val whiteColor = ContextCompat.getColor(context, R.color.white)
             val darkText = ContextCompat.getColor(context, R.color.text_form_primary)
@@ -104,6 +109,8 @@ class NotificationFragment : Fragment() {
             toolbar.root.setBackgroundColor(whiteColor)
             toolbar.tvNotificationToolbarTitle.setTextColor(darkText)
             toolbar.btnToolbarBack.setColorFilter(darkText)
+            binding.includeEmptyState.tvEmptyStateTitle.setTextColor(darkText)
+            binding.includeEmptyState.tvEmptyStateMessage.setTextColor(ContextCompat.getColor(context, R.color.gray_text))
         }
     }
 
@@ -136,9 +143,36 @@ class NotificationFragment : Fragment() {
 
     private fun setupToolbar() {
         val toolbar = binding.notificationToolbar
+        isInSelectionMode = false
         toolbar.tvNotificationToolbarTitle.text = getString(R.string.title_live_alerts)
-        toolbar.btnToolbarBack.visibility = View.GONE
+        toolbar.tvNotificationToolbarTitle.gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+
+        val role = sessionManager.getRole()
+        val isManager = AppRoleConstants.isManagerRole(role)
+
+        if (isManager) {
+            toolbar.btnToolbarBack.visibility = View.VISIBLE
+            toolbar.btnToolbarBack.setImageResource(R.drawable.ic_arrow_back_24dp)
+            toolbar.btnToolbarBack.setOnClickListener {
+                if (parentFragmentManager.backStackEntryCount > 0) {
+                    parentFragmentManager.popBackStack()
+                } else {
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        } else {
+            toolbar.btnToolbarBack.visibility = View.GONE
+            toolbar.btnToolbarBack.setOnClickListener(null)
+        }
+
         toolbar.llToolbarRightActions.visibility = View.GONE
+        toolbar.tvMarkAllReadAction.visibility = if (hasUnreadNotifications) View.VISIBLE else View.GONE
+        toolbar.tvMarkAllReadAction.setOnClickListener {
+            val count = viewModel.markAllAsRead()
+            if (count > 0) {
+                Toast.makeText(requireContext(), "$count notification(s) marked as read", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun updateToolbarSelectionMode(selectedCount: Int, totalCount: Int) {
@@ -148,6 +182,7 @@ class NotificationFragment : Fragment() {
         val isManager = AppRoleConstants.isManagerRole(role)
 
         if (selectedCount > 0) {
+            isInSelectionMode = true
             val titleColor = if (isManager) ContextCompat.getColor(context, R.color.white) else ContextCompat.getColor(context, R.color.text_form_primary)
 
             toolbar.btnToolbarBack.visibility = View.VISIBLE
@@ -159,6 +194,7 @@ class NotificationFragment : Fragment() {
 
             toolbar.tvNotificationToolbarTitle.text = "$selectedCount Selected"
             toolbar.tvNotificationToolbarTitle.setTextColor(titleColor)
+            toolbar.tvMarkAllReadAction.visibility = View.GONE
 
             toolbar.llToolbarRightActions.visibility = View.VISIBLE
             toolbar.tvSelectAllAction.setTextColor(ContextCompat.getColor(context, R.color.red_alert))
@@ -249,16 +285,32 @@ class NotificationFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state ->
                     val hasItems = state.notifications.isNotEmpty()
+                    hasUnreadNotifications = state.notifications.any { !it.isRead }
+                    if (!isInSelectionMode) {
+                        binding.notificationToolbar.tvMarkAllReadAction.visibility =
+                            if (hasUnreadNotifications) View.VISIBLE else View.GONE
+                    }
 
                     if (state.isLoading && !hasItems) {
                         Log.d(TAG, "Loading notifications state started (initial load)")
                         binding.pbAlertsLoadingIndicator.visibility = View.VISIBLE
                         binding.rvAlertsFeedContainer.visibility = View.GONE
+                        binding.includeEmptyState.layoutEmptyContainer.visibility = View.GONE
                     } else {
                         Log.d(TAG, "Displaying notifications: count=${state.notifications.size}")
                         binding.pbAlertsLoadingIndicator.visibility = View.GONE
-                        binding.rvAlertsFeedContainer.visibility = View.VISIBLE
-                        notificationAdapter.submitList(state.notifications)
+
+                        if (hasItems) {
+                            binding.includeEmptyState.layoutEmptyContainer.visibility = View.GONE
+                            binding.rvAlertsFeedContainer.visibility = View.VISIBLE
+                            notificationAdapter.submitList(state.notifications)
+                        } else {
+                            binding.rvAlertsFeedContainer.visibility = View.GONE
+                            binding.includeEmptyState.layoutEmptyContainer.visibility = View.VISIBLE
+                            binding.includeEmptyState.tvEmptyStateTitle.text = "All Caught Up!"
+                            binding.includeEmptyState.tvEmptyStateMessage.text = "You have no active alerts or notifications at this moment."
+                            binding.includeEmptyState.ivEmptyStateIcon.setImageResource(R.drawable.ic_notifications_24dp)
+                        }
                     }
 
                     state.errorMessage?.let { error ->

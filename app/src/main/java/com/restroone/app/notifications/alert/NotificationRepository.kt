@@ -129,6 +129,31 @@ class NotificationRepository {
     }
 
     /**
+     * Batch marks multiple notifications as read without changing their status.
+     */
+    suspend fun markAllAsRead(managerId: String, alertIds: List<String>) = withContext(Dispatchers.IO + NonCancellable) {
+        if (alertIds.isEmpty()) return@withContext
+        Log.d(TAG, "Batch marking ${alertIds.size} notifications as read for managerId=$managerId")
+        try {
+            val colRef = RestaurantPathHelper.getOutletDocRef(managerId)
+                .collection(AppConstants.COLLECTION_NOTIFICATIONS)
+
+            alertIds.chunked(450).forEach { chunk ->
+                val batch = db.batch()
+                chunk.forEach { id ->
+                    batch.update(colRef.document(id), AppConstants.FIELD_IS_READ, true)
+                }
+                batch.commit().await()
+            }
+            Log.d(TAG, "Batch mark-as-read completed for ${alertIds.size} notifications")
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            Log.e(TAG, "Failed batch mark-as-read of notifications", e)
+            throw e
+        }
+    }
+
+    /**
      * Deletes a single notification document from Firestore.
      */
     suspend fun deleteNotification(managerId: String, alertId: String) = withContext(Dispatchers.IO + NonCancellable) {

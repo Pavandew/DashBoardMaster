@@ -150,13 +150,8 @@ class NotificationAdapter(
                 }
             }
 
-            // Action Buttons
-            if (!isSelectionMode && showActionButtons && item.isExpanded && item.type == NotificationType.ACTIONABLE_REQUEST && item.status != RequestStatus.DONE) {
-                binding.llActionContainer.visibility = View.VISIBLE
-                binding.btnAcceptRequest.visibility = if (item.status == RequestStatus.ACCEPTED) View.GONE else View.VISIBLE
-            } else {
-                binding.llActionContainer.visibility = View.GONE
-            }
+            // Action Buttons (Hidden for clean notification cards)
+            binding.llActionContainer.visibility = View.GONE
 
             // Click & Long Click Listeners
             binding.cvAlertRoot.setOnClickListener {
