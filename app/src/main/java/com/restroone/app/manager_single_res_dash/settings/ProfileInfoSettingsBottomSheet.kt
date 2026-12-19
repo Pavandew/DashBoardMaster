@@ -1,6 +1,7 @@
 package com.restroone.app.manager_single_res_dash.settings
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -37,6 +38,7 @@ class ProfileInfoSettingsBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        Log.i("BottomSheetDebug", "📄 [BOTTOM SHEET] Opened ProfileInfoSettingsBottomSheet")
         sessionManager = SessionManager(requireContext())
         subscriptionRepository = SubscriptionRepository(requireContext())
 

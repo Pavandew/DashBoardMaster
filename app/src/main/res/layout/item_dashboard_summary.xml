@@ -27,14 +27,6 @@
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:text="View All"
-                android:textColor="@color/accent_purple"
-                android:textSize="14sp"
-                android:textStyle="bold" />
         </RelativeLayout>
 
         <LinearLayout

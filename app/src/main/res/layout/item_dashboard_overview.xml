@@ -14,35 +14,57 @@
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <GridLayout
+    <LinearLayout
         android:id="@+id/gridOverviewContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:columnCount="2">
+        android:orientation="vertical">
 
-        <include layout="@layout/item_stat_card"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:layout_columnWeight="1"/>
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <include layout="@layout/item_stat_card"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:layout_columnWeight="1"/>
+            <include
+                android:id="@+id/cardStat1"
+                layout="@layout/item_stat_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1" />
 
-        <include layout="@layout/item_stat_card"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:layout_columnWeight="1"/>
+            <include
+                android:id="@+id/cardStat2"
+                layout="@layout/item_stat_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
 
-        <include layout="@layout/item_stat_card"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:layout_columnWeight="1"/>
-    </GridLayout>
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <include
+                android:id="@+id/cardStat3"
+                layout="@layout/item_stat_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1" />
+
+            <include
+                android:id="@+id/cardStat4"
+                layout="@layout/item_stat_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

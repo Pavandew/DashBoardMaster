@@ -163,7 +163,7 @@ class ManagerDashboardFragment : Fragment() {
 
         val ownerUid = sessionManager.getRestaurantId()
         if (ownerUid.isNotEmpty()) {
-            viewModel.loadRestaurantDetails(ownerUid, sessionManager, forceRefresh = true)
+            viewModel.loadRestaurantDetails(ownerUid, sessionManager, forceRefresh = false)
         }
 
         if (::navigationHelper.isInitialized) {
@@ -250,13 +250,13 @@ class ManagerDashboardFragment : Fragment() {
             },
             onSummaryClicked = { status ->
                 val simulatedItem = when (status) {
-                    "KITCHEN" -> 
+                    "KITCHEN" ->
                         DrawerMenuItem(4, "Kitchen Screen", 0, fragmentClass = KitchenOrderFragment::class.java)
-                    "READY" -> 
+                    "READY" ->
                         DrawerMenuItem(2, "Waiter Orders", 0, fragmentClass = WaiterActiveOrdersFragment::class.java)
-                    "SERVED" -> 
+                    "SERVED", "CANCELLED" ->
                         DrawerMenuItem(7, "Billing Screen", 0, fragmentClass = CashierBillingFragment::class.java)
-                    else -> 
+                    else ->
                         DrawerMenuItem(1, "Take Orders", 0, fragmentClass = WaiterTablesFragment::class.java)
                 }
                 navigationHelper.handleNavigation(simulatedItem)

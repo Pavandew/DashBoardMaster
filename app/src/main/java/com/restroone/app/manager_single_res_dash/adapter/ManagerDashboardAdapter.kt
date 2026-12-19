@@ -19,7 +19,6 @@ import com.restroone.app.manager_single_res_dash.models.ShiftSales
 import com.restroone.app.manager_single_res_dash.models.TopSellingFoodItem
 import com.restroone.app.manager_single_res_dash.models.StatMetric
 import com.restroone.app.manager_single_res_dash.models.QuickActionModel
-import com.google.android.material.card.MaterialCardView
 
 class ManagerDashboardAdapter (
     private var metricsList: List<StatMetric>,
@@ -108,7 +107,12 @@ class ManagerDashboardAdapter (
 
     class OverviewViewHolder(val binding: ItemDashboardOverviewBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(metrics: List<StatMetric>) {
-            val rootGrid = binding.gridOverviewContainer
+            val cards = listOf(
+                binding.cardStat1.root,
+                binding.cardStat2.root,
+                binding.cardStat3.root,
+                binding.cardStat4.root
+            )
 
             val colors = listOf(
                 Pair("#1D2D4B", "#121826"), // Blue
@@ -117,8 +121,8 @@ class ManagerDashboardAdapter (
                 Pair("#2B204D", "#151426")  // Purple
             )
 
-            for (i in 0 until minOf(metrics.size, rootGrid.childCount)) {
-                val cardView = rootGrid.getChildAt(i) as? MaterialCardView ?: continue
+            for (i in 0 until minOf(metrics.size, cards.size)) {
+                val cardView = cards[i]
 
                 val title = cardView.findViewById<TextView>(R.id.lblStatTitle)
                 val value = cardView.findViewById<TextView>(R.id.lblStatValue)

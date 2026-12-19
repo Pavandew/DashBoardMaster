@@ -89,6 +89,10 @@ class HelpSupportFragment : Fragment() {
             LegalNavigationUtils.openPrivacyPolicy(requireContext())
         }
 
+        binding.btnReadFullRefundPolicy.setOnClickListener {
+            LegalNavigationUtils.openRefundPolicy(requireContext())
+        }
+
         binding.btnRequestAccountDeletion.setOnClickListener {
             showAccountDeletionDialog()
         }
@@ -157,24 +161,29 @@ class HelpSupportFragment : Fragment() {
         val inactiveTextColor = ContextCompat.getColor(requireContext(), R.color.text_secondary)
 
         fun selectTab(selectedTab: Int) {
-            // Tab 1: Terms, Tab 2: Support, Tab 3: Privacy
+            // Tab 1: Terms, Tab 2: Support, Tab 3: Refund, Tab 4: Privacy
             binding.btnTabTerms.setBackgroundColor(if (selectedTab == 1) activeBg else transparentBg)
             binding.btnTabTerms.setTextColor(if (selectedTab == 1) activeTextColor else inactiveTextColor)
 
             binding.btnTabSupport.setBackgroundColor(if (selectedTab == 2) activeBg else transparentBg)
             binding.btnTabSupport.setTextColor(if (selectedTab == 2) activeTextColor else inactiveTextColor)
 
-            binding.btnTabPrivacy.setBackgroundColor(if (selectedTab == 3) activeBg else transparentBg)
-            binding.btnTabPrivacy.setTextColor(if (selectedTab == 3) activeTextColor else inactiveTextColor)
+            binding.btnTabRefund.setBackgroundColor(if (selectedTab == 3) activeBg else transparentBg)
+            binding.btnTabRefund.setTextColor(if (selectedTab == 3) activeTextColor else inactiveTextColor)
+
+            binding.btnTabPrivacy.setBackgroundColor(if (selectedTab == 4) activeBg else transparentBg)
+            binding.btnTabPrivacy.setTextColor(if (selectedTab == 4) activeTextColor else inactiveTextColor)
 
             binding.layoutTermsConditions.visibility = if (selectedTab == 1) View.VISIBLE else View.GONE
             binding.layoutSupportInfo.visibility = if (selectedTab == 2) View.VISIBLE else View.GONE
-            binding.layoutPrivacyPolicy.visibility = if (selectedTab == 3) View.VISIBLE else View.GONE
+            binding.layoutRefundPolicy.visibility = if (selectedTab == 3) View.VISIBLE else View.GONE
+            binding.layoutPrivacyPolicy.visibility = if (selectedTab == 4) View.VISIBLE else View.GONE
         }
 
         binding.btnTabTerms.setOnClickListener { selectTab(1) }
         binding.btnTabSupport.setOnClickListener { selectTab(2) }
-        binding.btnTabPrivacy.setOnClickListener { selectTab(3) }
+        binding.btnTabRefund.setOnClickListener { selectTab(3) }
+        binding.btnTabPrivacy.setOnClickListener { selectTab(4) }
     }
 
     override fun onDestroyView() {
