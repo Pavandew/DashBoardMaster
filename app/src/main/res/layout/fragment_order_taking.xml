@@ -1,98 +1,193 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".staff_dash.waiter_screens.table.views.BaseOrderTakingFragment">
 
-    <include
-        android:id="@+id/order_taking_toolbar"
-        layout="@layout/staff_custom_toolbar"
+    <!-- TOP BAR: BACK ARROW + TABLE TITLE -->
+    <RelativeLayout
+        android:id="@+id/layoutTopHeader"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@color/white"
+        android:paddingHorizontal="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <include
-        android:id="@+id/searchBar"
-        layout="@layout/layout_staff_search_bar"
-        android:layout_width="0dp"
-        android:layout_height="54dp"
+        <ImageButton
+            android:id="@+id/btnOrderTakingBack"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Go Back"
+            android:src="@drawable/ic_arrow_back_24dp"
+            app:tint="#111827" />
+
+        <TextView
+            android:id="@+id/tvOrderTakingTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Table - T1"
+            android:textColor="#111827"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+    </RelativeLayout>
+
+    <View
+        android:id="@+id/vHeaderDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E2E8F0"
+        app:layout_constraintTop_toBottomOf="@id/layoutTopHeader" />
+
+    <!-- ONE LINE: SEARCH BAR (LEFT) + VEG ONLY SWITCH (RIGHT) -->
+    <LinearLayout
+        android:id="@+id/layoutSearchAndVegRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="12dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/order_taking_toolbar" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvDietFilters"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_medium"
-        android:clipToPadding="false"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/padding_medium"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintTop_toBottomOf="@id/searchBar"
-        tools:listitem="@layout/item_card_chips" />
+        app:layout_constraintTop_toBottomOf="@id/vHeaderDivider">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvMenuCategories"
+        <include
+            android:id="@+id/searchBar"
+            layout="@layout/layout_staff_search_bar"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardVegSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            app:cardBackgroundColor="#F8FAFC"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E2E8F0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="4dp">
+
+                <TextView
+                    android:id="@+id/tvVegLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🟢 Veg"
+                    android:textColor="#64748B"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/switchVegOnly"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="2dp"
+                    app:useMaterialThemeColors="true" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <View
+        android:id="@+id/vFilterDivider"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_small"
-        android:clipToPadding="false"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/padding_medium"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintTop_toBottomOf="@id/rvDietFilters"
-        tools:listitem="@layout/item_card_chips" />
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:background="#E2E8F0"
+        app:layout_constraintTop_toBottomOf="@id/layoutSearchAndVegRow" />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swipeRefresh"
+    <!-- DOMINO'S STYLE CATEGORY TABLAYOUT WITH RED INDICATOR LINE -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutCategories"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:background="@color/white"
+        app:tabIndicatorColor="#EF4444"
+        app:tabIndicatorHeight="3.5dp"
+        app:tabIndicatorFullWidth="false"
+        app:tabMode="scrollable"
+        app:tabRippleColor="@null"
+        app:tabSelectedTextColor="#111827"
+        app:tabTextColor="#64748B"
+        app:layout_constraintTop_toBottomOf="@id/vFilterDivider" />
+
+    <View
+        android:id="@+id/vCategoryDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#E2E8F0"
+        app:layout_constraintTop_toBottomOf="@id/tabLayoutCategories" />
+
+    <!-- MENU ITEMS LIST CONTAINER -->
+    <FrameLayout
+        android:id="@+id/layoutMenuListContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/margin_medium"
         app:layout_constraintBottom_toTopOf="@id/btnViewCart"
-        app:layout_constraintTop_toBottomOf="@id/rvMenuCategories">
+        app:layout_constraintTop_toBottomOf="@id/vCategoryDivider">
 
-        <FrameLayout
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvMenuItems"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/padding_medium"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_menu_food" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvMenuItems"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:paddingBottom="@dimen/padding_medium"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:listitem="@layout/item_menu_food" />
+        <include
+            android:id="@+id/includeErrorState"
+            layout="@layout/layout_error_retry_state"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
 
-            <include
-                android:id="@+id/includeErrorState"
-                layout="@layout/layout_error_retry_state"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+    </FrameLayout>
 
-        </FrameLayout>
+    <!-- HIDDEN BACKWARD COMPATIBILITY STUB FOR rvMenuCategories -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMenuCategories"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
+    <!-- VIEW CART BOTTOM BAR -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnViewCart"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/button_height_large"
-        android:layout_marginStart="@dimen/margin_medium"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="@dimen/margin_xl"
+        android:layout_height="52dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="16dp"
         android:background="@drawable/bg_btn_cart"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        android:paddingHorizontal="@dimen/padding_large"
+        android:paddingHorizontal="18dp"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
         <TextView
@@ -129,33 +224,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- FAST OVERLAY: For instant item customization centered popup -->
-    <FrameLayout
-        android:id="@+id/customizationOverlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#80000000"
-        android:clickable="true"
-        android:focusable="true"
-        android:padding="20dp"
-        android:visibility="gone">
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="24dp"
-            app:cardElevation="16dp"
-            app:cardPreventCornerOverlap="true"
-            app:strokeWidth="0dp">
-
-            <include
-                android:id="@+id/layoutCustomization"
-                layout="@layout/bottom_sheet_item_customization" />
-
-        </com.google.android.material.card.MaterialCardView>
-    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

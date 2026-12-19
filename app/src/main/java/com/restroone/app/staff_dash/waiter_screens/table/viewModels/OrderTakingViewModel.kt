@@ -350,7 +350,8 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
             val variantIndex = currentList.indexOfFirst { it.id == targetVariantId }
             if (variantIndex != -1) {
                 val existingVariant = currentList[variantIndex]
-                val newQty = if (increase) existingVariant.currentQuantity + 1 else maxOf(0, existingVariant.currentQuantity - 1)
+                val minQty = existingVariant.previousQuantity
+                val newQty = if (increase) existingVariant.currentQuantity + 1 else maxOf(minQty, existingVariant.currentQuantity - 1)
                 currentList[variantIndex] = existingVariant.copy(currentQuantity = newQty)
             } else if (increase) {
                 // Zero out uncommitted base item quantity if present
@@ -382,7 +383,8 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
         // Standard item without variants
         _originalFoodList.value = currentList.map { item ->
             if (item.id == foodId) {
-                val newQty = if (increase) item.currentQuantity + 1 else maxOf(0, item.currentQuantity - 1)
+                val minQty = item.previousQuantity
+                val newQty = if (increase) item.currentQuantity + 1 else maxOf(minQty, item.currentQuantity - 1)
                 item.copy(currentQuantity = newQty)
             } else item
         }

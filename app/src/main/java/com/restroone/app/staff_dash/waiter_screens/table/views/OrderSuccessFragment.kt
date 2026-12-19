@@ -64,6 +64,14 @@ class OrderSuccessFragment : Fragment() {
         setupSystemBackPress() // FIXED: Added custom hardware back press interceptor
         populateReceiptForm()
         setupNavigationActions()
+
+        // Adjust footer padding dynamically to clear bottom navigation bar
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.layoutSuccessFooter) { view, insets ->
+            val navInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            val baseMargin = (24 * resources.displayMetrics.density).toInt()
+            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, navInsets.bottom + baseMargin)
+            insets
+        }
     }
 
     // FIXED: Intercepts the phone's physical back button or gesture swipe

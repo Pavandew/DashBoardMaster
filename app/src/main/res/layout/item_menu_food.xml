@@ -7,39 +7,39 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="4dp"
+    android:layout_marginVertical="5dp"
     android:foreground="?attr/selectableItemBackground"
     android:clickable="true"
     android:focusable="true"
     app:cardBackgroundColor="@color/white"
-    app:cardCornerRadius="14dp"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="#F3F4F6"
+    app:strokeColor="#E5E7EB"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp">
+        android:padding="10dp">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/ivFoodImg"
             android:layout_width="72dp"
             android:layout_height="72dp"
             android:scaleType="centerCrop"
-            app:layout_constraintBottom_toTopOf="@id/vBottomDivider"
+            android:src="@drawable/ic_food_placeholder"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
-            tools:src="@android:drawable/ic_menu_report_image" />
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:layout_marginEnd="8dp"
             android:orientation="vertical"
-            app:layout_constraintBottom_toTopOf="@id/vBottomDivider"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/clQuantityControl"
             app:layout_constraintStart_toEndOf="@id/ivFoodImg"
             app:layout_constraintTop_toTopOf="parent">
@@ -59,8 +59,8 @@
                 android:id="@+id/tvFoodPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="#3554FF"
+                android:layout_marginTop="4dp"
+                android:textColor="#1F2937"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 tools:text="₹199" />
@@ -70,25 +70,29 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/clQuantityControl"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="38dp"
             android:background="@drawable/bg_quantity_stepper"
-            android:paddingHorizontal="6dp"
-            app:layout_constraintBottom_toTopOf="@id/vBottomDivider"
+            android:paddingHorizontal="4dp"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOnlyAdd"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:minWidth="72dp"
+                android:minWidth="76dp"
                 android:padding="0dp"
                 android:text="ADD +"
-                android:textColor="#3554FF"
-                android:textSize="14sp"
+                android:textColor="#16A34A"
+                android:textSize="13.5sp"
                 android:textStyle="bold"
                 android:visibility="gone"
+                app:backgroundTint="#F0FDF4"
+                app:cornerRadius="10dp"
+                app:strokeColor="#BBF7D0"
+                app:strokeWidth="1.5dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -96,8 +100,8 @@
 
             <ImageView
                 android:id="@+id/btnMinus"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
                 android:focusable="true"
@@ -110,11 +114,11 @@
 
             <TextView
                 android:id="@+id/tvQuantityText"
-                android:layout_width="34dp"
+                android:layout_width="30dp"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:textColor="#111827"
-                android:textSize="17sp"
+                android:textSize="16sp"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/btnMinus"
@@ -123,8 +127,8 @@
 
             <ImageView
                 android:id="@+id/btnPlus"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
                 android:focusable="true"
@@ -134,19 +138,9 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/tvQuantityText"
                 app:layout_constraintTop_toTopOf="parent"
-                app:tint="#3554FF" />
+                app:tint="#16A34A" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <View
-            android:id="@+id/vBottomDivider"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="12dp"
-            android:background="#F3F4F6"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/ivFoodImg" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

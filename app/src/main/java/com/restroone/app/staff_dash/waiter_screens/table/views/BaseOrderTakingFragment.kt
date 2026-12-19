@@ -120,8 +120,23 @@ abstract class BaseOrderTakingFragment : Fragment() {
         binding.btnOrderTakingBack.setOnClickListener { 
             if (overlayManager?.isVisible() == true) overlayManager?.hide() else parentFragmentManager.popBackStack()
         }
-        val tableName = arguments?.getString("tableName") ?: "N/A"
-        binding.tvOrderTakingTitle.text = if (tableName.startsWith("Table", true) || tableName.startsWith("Counter", true)) tableName else "Table $tableName"
+        val rawTableName = arguments?.getString("tableName") ?: "N/A"
+        val formattedTableName = when {
+            rawTableName.isBlank() || rawTableName.equals("N/A", ignoreCase = true) -> "Table"
+            rawTableName.startsWith("Table -", ignoreCase = true) -> rawTableName
+            rawTableName.startsWith("Table", ignoreCase = true) -> {
+                val num = rawTableName.substringAfter("Table").trim().removePrefix("-").trim()
+                if (num.isNotEmpty()) "Table - $num" else rawTableName
+            }
+            rawTableName.startsWith("Counter", ignoreCase = true) || rawTableName.startsWith("Takeaway", ignoreCase = true) -> {
+                rawTableName
+            }
+            else -> {
+                val num = rawTableName.trim()
+                "Table - $num"
+            }
+        }
+        binding.tvOrderTakingTitle.text = formattedTableName
         binding.searchBar.etSearchOrder.hint = "Search in menu..."
 
         // Adjust View Cart button margin dynamically to sit safely above system navigation bar

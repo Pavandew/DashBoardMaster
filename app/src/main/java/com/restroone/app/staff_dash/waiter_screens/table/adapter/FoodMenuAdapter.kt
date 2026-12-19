@@ -71,19 +71,23 @@ class FoodMenuAdapter(
             if (foodItem.imageUrl.isNotEmpty()) {
                 binding.ivFoodImg.load(foodItem.imageUrl) {
                     crossfade(true)
-                    placeholder(R.drawable.ic_restaurant_24dp)
-                    error(R.drawable.ic_restaurant_24dp)
+                    placeholder(R.drawable.ic_food_placeholder)
+                    error(R.drawable.ic_food_placeholder)
                 }
             } else {
-                binding.ivFoodImg.setImageResource(R.drawable.ic_restaurant_24dp)
+                binding.ivFoodImg.setImageResource(R.drawable.ic_food_placeholder)
             }
 
-            // 3. Reactively swap stepper layouts
+            // 3. Reactively swap stepper layouts and enforce kitchen-sent minimum quantity
             if (foodItem.currentQuantity > 0) {
                 binding.btnOnlyAdd.visibility = View.GONE
                 binding.btnMinus.visibility = View.VISIBLE
                 binding.tvQuantityText.visibility = View.VISIBLE
                 binding.btnPlus.visibility = View.VISIBLE
+
+                val canDecrease = foodItem.currentQuantity > foodItem.previousQuantity
+                binding.btnMinus.isEnabled = canDecrease
+                binding.btnMinus.alpha = if (canDecrease) 1.0f else 0.35f
             } else {
                 binding.btnOnlyAdd.visibility = View.VISIBLE
                 binding.btnMinus.visibility = View.GONE

@@ -54,12 +54,12 @@ class ItemCustomizationOverlayManager(
         addonsAdapter = AddonsAdapter(customizationList) { recalculatePrice() }
         binding.rvAddonsList.adapter = addonsAdapter
 
-        if (item.imageUrl.isNotEmpty()) {
+        if (item.imageUrl.isNotBlank() && (item.imageUrl.startsWith("http://") || item.imageUrl.startsWith("https://"))) {
             binding.cardImageContainer.visibility = View.VISIBLE
             binding.ivFoodHeroImage.load(item.imageUrl) {
                 crossfade(true)
-                placeholder(R.drawable.ic_restaurant_24dp)
-                error(R.drawable.ic_restaurant_24dp)
+                placeholder(R.drawable.ic_food_placeholder)
+                error(R.drawable.ic_food_placeholder)
             }
         } else {
             binding.cardImageContainer.visibility = View.GONE
