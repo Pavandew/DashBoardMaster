@@ -134,7 +134,7 @@ class NotificationAdapter(
                     binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#10B981"))
                 }
                 titleLower.contains("bill") || msgLower.contains("bill") -> {
-                    binding.ivAlertIcon.setImageResource(R.drawable.biling)
+                    binding.ivAlertIcon.setImageResource(R.drawable.ic_receipt_24dp)
                     binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#17233D"))
                     binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#3B82F6"))
                 }

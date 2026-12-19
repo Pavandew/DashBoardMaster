@@ -90,13 +90,13 @@ object DrawerMenuFactory {
             DrawerMenuItem(
                 id = 300,
                 title = "Billing & Cashier",
-                iconRes = R.drawable.biling,
+                iconRes = R.drawable.ic_receipt_24dp,
                 isHeader = true,
                 children = listOf(
                     DrawerMenuItem(
                         id = 7,
                         title = "Billing Screen",
-                        iconRes = R.drawable.biling,
+                        iconRes = R.drawable.ic_receipt_24dp,
                         fragmentClass = CashierBillingFragment::class.java,
                         parentHeaderId = 300
                     ),

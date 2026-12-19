@@ -72,7 +72,6 @@ class CashierHomeActivity : AppCompatActivity() {
         bottomNav.setOnItemSelectedListener { item ->
             val tag = when (item.itemId) {
                 R.id.cashier_billsFragment      -> TAG_BILLS
-                R.id.cashier_tablesFragment     -> TAG_TABLES
                 R.id.cashier_orderFragment      -> TAG_ORDERS
                 R.id.cashier_logFragment        -> TAG_LOGS
                 R.id.cashier_settingFragment    -> TAG_PROFILE
@@ -96,7 +95,6 @@ class CashierHomeActivity : AppCompatActivity() {
     }
 
     fun openBills() = navigateTo(TAG_BILLS)
-    fun openTables() = navigateTo(TAG_TABLES)
     fun openOrders() = navigateTo(TAG_ORDERS)
     fun openAlerts() = navigateTo(TAG_LOGS)
     fun openProfile() = navigateTo(TAG_PROFILE)
@@ -104,9 +102,8 @@ class CashierHomeActivity : AppCompatActivity() {
     fun navigateTo(tag: String) {
         when (tag) {
             TAG_BILLS    -> bottomNav.selectedItemId = R.id.cashier_billsFragment
-            TAG_TABLES   -> bottomNav.selectedItemId = R.id.cashier_tablesFragment
-            TAG_ORDERS    -> bottomNav.selectedItemId = R.id.cashier_orderFragment
-            TAG_LOGS      -> bottomNav.selectedItemId = R.id.cashier_logFragment
+            TAG_ORDERS   -> bottomNav.selectedItemId = R.id.cashier_orderFragment
+            TAG_LOGS     -> bottomNav.selectedItemId = R.id.cashier_logFragment
             TAG_PROFILE  -> bottomNav.selectedItemId = R.id.cashier_settingFragment
         }
     }

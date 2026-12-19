@@ -229,7 +229,7 @@ class ManagerDashboardAdapter (
                 QuickActionModel(
                     QuickActionType.BILLING_MAIN,
                     "Settlement Center",
-                    R.drawable.biling,
+                    R.drawable.ic_receipt_24dp,
                     context.getColor(R.color.accent_blue),
                     "#1D2D4B".toColorInt(),
                     "#121826".toColorInt()
