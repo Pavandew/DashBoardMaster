@@ -2,6 +2,8 @@ package com.restroone.app.staff_dash.waiter_screens.table.utils
 
 import android.app.AlertDialog
 import android.content.Context
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import coil.load
@@ -24,6 +26,7 @@ class ItemCustomizationOverlayManager(
 
     private var currentItem: FoodItemData? = null
     private var quantity: Int = 1
+    private var isUpdatingQuantityProgrammatically = false
     private val customizationList = mutableListOf<CustomizationItem>()
     private var addonsAdapter: AddonsAdapter? = null
 
@@ -54,15 +57,16 @@ class ItemCustomizationOverlayManager(
         addonsAdapter = AddonsAdapter(customizationList) { recalculatePrice() }
         binding.rvAddonsList.adapter = addonsAdapter
 
+        // Always keep image container VISIBLE to maintain 100% consistent layout alignment
+        binding.cardImageContainer.visibility = View.VISIBLE
         if (item.imageUrl.isNotBlank() && (item.imageUrl.startsWith("http://") || item.imageUrl.startsWith("https://"))) {
-            binding.cardImageContainer.visibility = View.VISIBLE
             binding.ivFoodHeroImage.load(item.imageUrl) {
                 crossfade(true)
                 placeholder(R.drawable.ic_food_placeholder)
                 error(R.drawable.ic_food_placeholder)
             }
         } else {
-            binding.cardImageContainer.visibility = View.GONE
+            binding.ivFoodHeroImage.setImageResource(R.drawable.ic_food_placeholder)
         }
 
         binding.btnIncrementQty.setOnClickListener {
@@ -77,14 +81,46 @@ class ItemCustomizationOverlayManager(
             }
         }
 
+        // Allow direct text editing of quantity count
+        binding.etQuantityCount.setOnClickListener {
+            binding.etQuantityCount.selectAll()
+        }
+
+        binding.etQuantityCount.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (isUpdatingQuantityProgrammatically) return
+                val text = s?.toString()?.trim() ?: ""
+                val enteredQty = text.toIntOrNull()
+                if (enteredQty != null && enteredQty > 0) {
+                    quantity = enteredQty
+                    recalculatePrice()
+                }
+            }
+        })
+
         binding.btnAddToOrder.setOnClickListener {
+            val typedQty = binding.etQuantityCount.text?.toString()?.trim()?.toIntOrNull()
+            if (typedQty != null && typedQty > 0) {
+                quantity = typedQty
+            } else if (quantity < 1) {
+                quantity = 1
+            }
+
             val selectedVariant = customizationList.find { it.isVariant && it.isSelected }
             val selectedAddons = customizationList.filter { !it.isVariant && it.isSelected }.map { it.id }
+
+            val variantName = if (selectedVariant != null && selectedVariant.id != "v_default") {
+                selectedVariant.name
+            } else {
+                item.variantName
+            }
 
             onConfirm(
                 item.id,
                 quantity,
-                selectedVariant?.name ?: "",
+                variantName,
                 selectedAddons,
                 selectedVariant?.price?.toInt()
             )
@@ -130,10 +166,20 @@ class ItemCustomizationOverlayManager(
                 )
             }
         } else {
-            binding.tvCustomizationLabel.visibility = if (item.availableAddons.isNotEmpty()) View.VISIBLE else View.GONE
-            if (item.availableAddons.isNotEmpty()) {
-                binding.tvCustomizationLabel.text = "Select Add-ons"
-            }
+            // Show default option row (e.g. Regular) when item has no explicit variants list
+            binding.tvCustomizationLabel.visibility = View.VISIBLE
+            binding.tvCustomizationLabel.text = if (item.availableAddons.isNotEmpty()) "Select Option & Add-ons" else "Select Option"
+
+            val defaultVariantName = if (item.variantName.isNotEmpty()) item.variantName else "Regular"
+            customizationList.add(
+                CustomizationItem(
+                    id = "v_default",
+                    name = defaultVariantName,
+                    price = item.price.toDouble(),
+                    isSelected = true,
+                    isVariant = true
+                )
+            )
         }
 
         // 2. Add Addons
@@ -154,7 +200,10 @@ class ItemCustomizationOverlayManager(
     }
 
     private fun updateQuantityText() {
-        _binding?.tvQuantityCount?.text = quantity.toString()
+        val b = _binding ?: return
+        isUpdatingQuantityProgrammatically = true
+        b.etQuantityCount.setText(quantity.toString())
+        isUpdatingQuantityProgrammatically = false
         recalculatePrice()
     }
 

@@ -81,18 +81,14 @@ class FoodMenuAdapter(
             // 3. Reactively swap stepper layouts and enforce kitchen-sent minimum quantity
             if (foodItem.currentQuantity > 0) {
                 binding.btnOnlyAdd.visibility = View.GONE
-                binding.btnMinus.visibility = View.VISIBLE
-                binding.tvQuantityText.visibility = View.VISIBLE
-                binding.btnPlus.visibility = View.VISIBLE
+                binding.clQuantityControl.visibility = View.VISIBLE
 
                 val canDecrease = foodItem.currentQuantity > foodItem.previousQuantity
                 binding.btnMinus.isEnabled = canDecrease
                 binding.btnMinus.alpha = if (canDecrease) 1.0f else 0.35f
             } else {
                 binding.btnOnlyAdd.visibility = View.VISIBLE
-                binding.btnMinus.visibility = View.GONE
-                binding.tvQuantityText.visibility = View.GONE
-                binding.btnPlus.visibility = View.GONE
+                binding.clQuantityControl.visibility = View.GONE
             }
 
             // 4. Hook up modular layout interaction tracking callbacks

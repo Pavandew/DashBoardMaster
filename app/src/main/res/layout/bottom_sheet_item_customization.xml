@@ -95,7 +95,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
-                            android:src="@drawable/ic_restaurant_24dp"
+                            android:src="@drawable/ic_food_placeholder"
                             tools:ignore="ContentDescription" />
 
                     </com.google.android.material.card.MaterialCardView>
@@ -232,29 +232,38 @@
 
                 <ImageButton
                     android:id="@+id/btnDecrementQty"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Minus"
+                    android:padding="4dp"
                     android:src="@drawable/ic_remove_24dp"
                     app:tint="#111827" />
 
-                <TextView
-                    android:id="@+id/tvQuantityCount"
-                    android:layout_width="28dp"
-                    android:layout_height="wrap_content"
+                <EditText
+                    android:id="@+id/etQuantityCount"
+                    android:layout_width="44dp"
+                    android:layout_height="36dp"
+                    android:background="@android:color/transparent"
                     android:gravity="center"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:maxLength="3"
+                    android:selectAllOnFocus="true"
                     android:text="1"
                     android:textColor="#111827"
                     android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:ignore="LabelFor" />
 
                 <ImageButton
                     android:id="@+id/btnIncrementQty"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Plus"
+                    android:padding="4dp"
                     android:src="@drawable/ic_add_24dp"
                     app:tint="#111827" />
 

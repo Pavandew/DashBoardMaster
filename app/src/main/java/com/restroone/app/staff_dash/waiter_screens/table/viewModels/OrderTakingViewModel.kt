@@ -603,6 +603,7 @@ class OrderTakingViewModel(private val repository: OrderTakingRepository) : View
 
     // --- Helper Utilities ---
     fun setCustomerDetails(name: String, phone: String, type: String) { customerName = name; customerMobile = phone; orderType = type }
+    fun hasPrefilledCustomerDetails(): Boolean = customerName.trim().isNotEmpty() || customerMobile.trim().isNotEmpty()
     fun setPaymentMethod(method: String) { selectedPaymentMethod = method }
     fun resetUploadStatus() { _orderUploadStatus.value = null }
 }
