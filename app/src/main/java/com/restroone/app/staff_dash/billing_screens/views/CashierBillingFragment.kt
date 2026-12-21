@@ -104,6 +104,7 @@ class CashierBillingFragment : Fragment() {
                         .commit()
                 }
             }
+
             if (parentFragmentManager.backStackEntryCount > 0) {
                 toolbarImgMenu.visibility = View.VISIBLE
                 toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)

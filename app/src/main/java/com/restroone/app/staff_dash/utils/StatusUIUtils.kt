@@ -206,6 +206,9 @@ object StatusUIUtils {
         val normalized = status.uppercase().trim()
 
         when {
+            normalized == "REJECTED" || normalized == "CANCELLED" -> {
+                applyUI(context, textView, "ORDER REJECTED", R.color.status_occupied_label_bg, R.color.red_alert)
+            }
             normalized == "COMPLETED" -> {
                 applyUI(context, textView, "HANDED OVER", R.color.light_green, R.color.dark_green)
             }
@@ -223,6 +226,12 @@ object StatusUIUtils {
             }
             normalized == "SERVED" -> {
                 applyUI(context, textView, "EATING / SERVED", R.color.bg_light_purple, R.color.accent_purple)
+            }
+            normalized == "PREPARING" -> {
+                applyUI(context, textView, "COOKING IN KITCHEN", R.color.status_reserved_bg, R.color.status_reserved)
+            }
+            normalized == "PENDING" -> {
+                applyUI(context, textView, "ORDER PENDING", R.color.status_reserved_bg, R.color.status_reserved)
             }
             else -> {
                 applyUI(context, textView, "RUNNING BILL", R.color.bg_light_blue, R.color.primary_blue)
@@ -255,11 +264,6 @@ object StatusUIUtils {
                 colorRes = R.color.dark_green
                 textView.visibility = View.VISIBLE
             }
-            isNewAddition || delta > 0 -> {
-                label = if (delta > 1) "• $delta New Items Added" else "• New Item Added"
-                colorRes = R.color.status_occupied
-                textView.visibility = View.VISIBLE
-            }
             status.equals("SERVED", true) || status.equals("HANDED_OVER", true) -> {
                 label = if (isCounter) "• Handed Over" else "• Served"
                 colorRes = R.color.accent_purple
@@ -273,6 +277,11 @@ object StatusUIUtils {
             status.equals("PREPARING", true) -> {
                 label = "• Preparing in Kitchen"
                 colorRes = R.color.status_reserved
+                textView.visibility = View.VISIBLE
+            }
+            isNewAddition || delta > 0 -> {
+                label = if (delta > 1) "• $delta New Items Added" else "• New Item Added"
+                colorRes = R.color.status_occupied
                 textView.visibility = View.VISIBLE
             }
             else -> {

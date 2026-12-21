@@ -1,5 +1,6 @@
 package com.restroone.app.staff_dash.billing_screens.views
 
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -25,7 +26,6 @@ import com.restroone.app.staff_dash.billing_screens.viewmodel.CashierSettleViewM
 import com.restroone.app.staff_dash.utils.PaymentDialogHelper
 import com.restroone.app.staff_dash.waiter_screens.table.uistate.ResourceUiState
 import com.restroone.app.utils.SessionManager
-import com.restroone.app.utils.AppConstants
 import com.restroone.app.staff_dash.utils.StatusUIUtils
 import com.restroone.app.utils.TaxCalculator
 import kotlinx.coroutines.flow.collectLatest
@@ -99,7 +99,10 @@ class CashierSettleBillFragment : Fragment() {
     }
 
     private fun setupUI() {
-        mBinding.settleToolbar.tvToolbarTitle.text = getString(R.string.settle_bill_title)
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupStandardStaffToolbar(
+            mBinding.settleToolbar,
+            getString(R.string.settle_bill_title)
+        )
         mBinding.settleToolbar.toolbarImgMenu.setOnClickListener {
             Log.v(TAG, "Back button clicked")
             parentFragmentManager.popBackStack()
@@ -150,13 +153,31 @@ class CashierSettleBillFragment : Fragment() {
         }
 
         mBinding.btnSettleAndPrint.setOnClickListener {
-            val order = viewModel.activeBillingOrder.value
-            if (order?.orderStatus?.uppercase() == "PAID" || order?.orderStatus?.uppercase() == "COMPLETED") {
-                Log.d(TAG, "Re-printing bill for Order: ${order.orderId}")
-                order?.let { printController.checkAndPrint(it) }
-                return@setOnClickListener
+            val order = viewModel.activeBillingOrder.value ?: return@setOnClickListener
+            val status = order.orderStatus.uppercase()
+
+            when (status) {
+                "PAID", "COMPLETED" -> {
+                    Log.d(TAG, "Re-printing bill for Order: ${order.orderId}")
+                    printController.checkAndPrint(order)
+                }
+                "REJECTED", "CANCELLED" -> {
+                    Toast.makeText(requireContext(), "This order was rejected and cannot be settled.", Toast.LENGTH_SHORT).show()
+                }
+                "PENDING", "PREPARING" -> {
+                    val isCounter = order.orderType == "TAKE_AWAY" || order.orderType == "DELIVERY" 
+                        || order.tableName.contains("TAKE", ignoreCase = true) 
+                        || order.tableName.contains("Counter", ignoreCase = true)
+                    if (!isCounter) {
+                        Toast.makeText(requireContext(), "Order is still cooking in kitchen. Settlement available after items are served.", Toast.LENGTH_LONG).show()
+                    } else {
+                        showPaymentConfirmationDialog()
+                    }
+                }
+                else -> {
+                    showPaymentConfirmationDialog()
+                }
             }
-            showPaymentConfirmationDialog()
         }
     }
 
@@ -183,6 +204,11 @@ class CashierSettleBillFragment : Fragment() {
 
     private fun showPaymentConfirmationDialog() {
         val currentOrder = viewModel.activeBillingOrder.value ?: return
+        val status = currentOrder.orderStatus.uppercase()
+        if (status == "REJECTED" || status == "CANCELLED") {
+            Toast.makeText(requireContext(), "This order was rejected and cannot be settled.", Toast.LENGTH_SHORT).show()
+            return
+        }
         val method = viewModel.getSelectedPaymentMode()
 
         PaymentDialogHelper.showPaymentConfirmation(
@@ -298,7 +324,10 @@ class CashierSettleBillFragment : Fragment() {
                             when (status) {
                                 "COMPLETED" -> {
                                     mBinding.btnPrintProvisionalBill.isVisible = false
+                                    mBinding.btnSettleAndPrint.isVisible = true
+                                    mBinding.btnSettleAndPrint.isEnabled = true
                                     mBinding.btnSettleAndPrint.text = getString(R.string.reprint_bill)
+                                    mBinding.btnSettleAndPrint.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#3554FF"))
                                     mBinding.btnHandOver.isVisible = false
                                     disableInteraction()
                                     showPaidInfo(order)
@@ -312,14 +341,51 @@ class CashierSettleBillFragment : Fragment() {
                                         || order.tableName.contains("Counter", ignoreCase = true)
                                     mBinding.btnPrintProvisionalBill.isVisible = false
                                     mBinding.btnHandOver.isVisible = isCounterOrder
+                                    mBinding.btnSettleAndPrint.isVisible = true
+                                    mBinding.btnSettleAndPrint.isEnabled = true
                                     mBinding.btnSettleAndPrint.text = getString(R.string.reprint_bill)
+                                    mBinding.btnSettleAndPrint.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#3554FF"))
                                     
                                     disableInteraction()
                                     showPaidInfo(order)
                                 }
+                                "REJECTED", "CANCELLED" -> {
+                                    mBinding.btnPrintProvisionalBill.isVisible = false
+                                    mBinding.btnSettleAndPrint.isVisible = true
+                                    mBinding.btnSettleAndPrint.isEnabled = false
+                                    mBinding.btnSettleAndPrint.text = "Order Rejected"
+                                    mBinding.btnSettleAndPrint.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#9CA3AF"))
+                                    mBinding.btnHandOver.isVisible = false
+                                    disableInteraction()
+                                }
+                                "PENDING", "PREPARING" -> {
+                                    if (!isCounter) {
+                                        mBinding.btnPrintProvisionalBill.isVisible = true
+                                        mBinding.btnPrintProvisionalBill.isEnabled = true
+                                        mBinding.btnSettleAndPrint.isVisible = true
+                                        mBinding.btnSettleAndPrint.isEnabled = false
+                                        mBinding.btnSettleAndPrint.text = "Cooking in Kitchen"
+                                        mBinding.btnSettleAndPrint.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#9CA3AF"))
+                                        mBinding.btnHandOver.isVisible = false
+                                        enableInteraction()
+                                    } else {
+                                        mBinding.btnPrintProvisionalBill.isVisible = true
+                                        mBinding.btnPrintProvisionalBill.isEnabled = true
+                                        mBinding.btnSettleAndPrint.isVisible = true
+                                        mBinding.btnSettleAndPrint.isEnabled = true
+                                        mBinding.btnSettleAndPrint.text = "Settle & Pay"
+                                        mBinding.btnSettleAndPrint.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#3554FF"))
+                                        mBinding.btnHandOver.isVisible = false
+                                        enableInteraction()
+                                    }
+                                }
                                 else -> {
                                     mBinding.btnPrintProvisionalBill.isVisible = true
+                                    mBinding.btnPrintProvisionalBill.isEnabled = true
+                                    mBinding.btnSettleAndPrint.isVisible = true
+                                    mBinding.btnSettleAndPrint.isEnabled = true
                                     mBinding.btnSettleAndPrint.text = "Settle & Pay"
+                                    mBinding.btnSettleAndPrint.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#3554FF"))
                                     mBinding.btnHandOver.isVisible = false
                                     enableInteraction()
                                 }

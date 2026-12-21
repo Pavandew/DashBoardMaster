@@ -50,6 +50,11 @@ class CashierBillingAdapter(
 
             // Button logic only
             when {
+                status == "REJECTED" || status == "CANCELLED" -> {
+                    binding.btnGenerateBill.visibility = android.view.View.VISIBLE
+                    binding.btnGenerateBill.text = "View Details"
+                    binding.btnGenerateBill.setOnClickListener { onGenerateBillClicked(item) }
+                }
                 status == "COMPLETED" -> {
                     binding.btnGenerateBill.visibility = android.view.View.GONE
                 }
@@ -66,14 +71,14 @@ class CashierBillingAdapter(
                 status == "PAID" -> {
                     binding.btnGenerateBill.visibility = android.view.View.GONE
                 }
-                status == "BILLING" -> {
+                status == "BILLING" || status == "SERVED" -> {
                     binding.btnGenerateBill.visibility = android.view.View.VISIBLE
                     binding.btnGenerateBill.text = "Collect Payment"
                     binding.btnGenerateBill.setOnClickListener { onGenerateBillClicked(item) }
                 }
-                status == "SERVED" -> {
+                !isCounterOrder && (status == "PENDING" || status == "PREPARING") -> {
                     binding.btnGenerateBill.visibility = android.view.View.VISIBLE
-                    binding.btnGenerateBill.text = "Generate Bill"
+                    binding.btnGenerateBill.text = "Print Pre-Bill"
                     binding.btnGenerateBill.setOnClickListener { onGenerateBillClicked(item) }
                 }
                 else -> {

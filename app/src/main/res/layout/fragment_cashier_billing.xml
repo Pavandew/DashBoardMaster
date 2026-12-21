@@ -10,7 +10,7 @@
 
     <include
         android:id="@+id/billingToolbar"
-        layout="@layout/staff_custom_toolbar"
+        layout="@layout/layout_primary_staff_toolbar"
         app:layout_constraintTop_toTopOf="parent" />
 
     <include
