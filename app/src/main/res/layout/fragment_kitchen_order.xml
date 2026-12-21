@@ -8,27 +8,14 @@
     tools:context=".staff_dash.kitchen_screens.views.KitchenOrderFragment">
 
     <!-- Top App Bar Section -->
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBarLayout"
+    <include
+        android:id="@+id/kitchen_order_toolbar"
+        layout="@layout/layout_primary_staff_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        app:elevation="0dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar_kitchen"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:title="Kitchen Display (KDS)"
-            app:titleCentered="true"
-            app:subtitleCentered="true"
-            app:titleTextColor="@color/black"
-            app:titleTextAppearance="@style/TextAppearance.MaterialComponents.Headline6" />
-
-    </com.google.android.material.appbar.AppBarLayout>
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Search Bar (Re-constrained to Toolbar bottom) -->
     <include
@@ -40,7 +27,7 @@
         android:layout_marginTop="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout" />
+        app:layout_constraintTop_toBottomOf="@id/kitchen_order_toolbar" />
 
     <!-- Order Status Filter Chips (Pending, Preparing, Ready, etc.) -->
     <androidx.recyclerview.widget.RecyclerView

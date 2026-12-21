@@ -53,27 +53,21 @@ class KitchenOrderFragment : Fragment(R.layout.fragment_kitchen_order) {
     }
 
     private fun setupToolbar() {
-        binding.toolbarKitchen.title = getString(R.string.title_live_orders)
-        
+        val toolbar = binding.kitchenOrderToolbar
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupPrimaryHomeStaffToolbar(
+            toolbar,
+            sessionManager,
+            getString(R.string.title_live_orders)
+        )
+
         if (parentFragmentManager.backStackEntryCount > 0) {
-            binding.toolbarKitchen.setNavigationIcon(R.drawable.ic_arrow_back_24dp)
-            binding.toolbarKitchen.setNavigationOnClickListener {
+            toolbar.toolbarImgMenu.visibility = View.VISIBLE
+            toolbar.toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
+            toolbar.toolbarImgMenu.setOnClickListener {
                 parentFragmentManager.popBackStack()
             }
         } else {
-            binding.toolbarKitchen.navigationIcon = null
-        }
-        
-        // Optional: If you want menu items (like Sound Toggle or Refresh) on the toolbar
-        binding.toolbarKitchen.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.action_refresh -> {
-                    val managerId = sessionManager.getRestaurantId()
-                    viewModel.startListeningOrders(managerId)
-                    true
-                }
-                else -> false
-            }
+            toolbar.toolbarImgMenu.visibility = View.GONE
         }
     }
 
@@ -120,7 +114,7 @@ class KitchenOrderFragment : Fragment(R.layout.fragment_kitchen_order) {
                     binding.pbKitchenLoading.visibility = if (state.isLoading) View.VISIBLE else View.GONE
 
                     if (state.errorMessage != null) {
-                        binding.toolbarKitchen.subtitle = "Error loading orders"
+                        binding.kitchenOrderToolbar.tvToolbarSubtitle.text = "Error loading orders"
                         Toast.makeText(context, "Error: ${state.errorMessage}", Toast.LENGTH_LONG).show()
                     } else {
                         orderAdapter.submitList(state.orders)
@@ -137,11 +131,8 @@ class KitchenOrderFragment : Fragment(R.layout.fragment_kitchen_order) {
 
                         // Dynamic update of subtitle with live order count
                         val count = state.orders.size
-                        binding.toolbarKitchen.subtitle = if (count == 0) {
-                            "No active tickets"
-                        } else {
-                            "$count active tickets to prepare"
-                        }
+                        val countText = if (count == 0) "No active tickets" else "$count active tickets"
+                        binding.kitchenOrderToolbar.tvToolbarSubtitle.text = "${getString(R.string.title_live_orders)} • $countText"
                     }
                 }
             }

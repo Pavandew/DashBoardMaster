@@ -19,19 +19,12 @@
         android:focusableInTouchMode="true"
         app:elevation="0dp">
 
-        <com.google.android.material.appbar.CollapsingToolbarLayout
+        <include
+            android:id="@+id/waiter_tables_toolbar"
+            layout="@layout/layout_primary_staff_toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_scrollFlags="scroll|enterAlwaysCollapsed|exitUntilCollapsed">
-
-            <include
-                android:id="@+id/waiter_tables_toolbar"
-                layout="@layout/staff_custom_toolbar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:layout_collapseMode="parallax" />
-
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
+            app:layout_scrollFlags="scroll|enterAlways" />
 
         <LinearLayout
             android:id="@+id/llStickyContainer"
@@ -45,13 +38,14 @@
                 layout="@layout/layout_staff_search_bar"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:layout_marginHorizontal="16dp" />
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="4dp" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvFloorChips"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:layout_marginBottom="8dp"
                 android:clipToPadding="false"
                 android:orientation="horizontal"

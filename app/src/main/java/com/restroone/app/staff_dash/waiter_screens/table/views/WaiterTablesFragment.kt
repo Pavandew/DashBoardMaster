@@ -112,7 +112,7 @@ class WaiterTablesFragment : Fragment() {
             sessionManager,
             getString(R.string.title_manage_tables)
         )
-        
+
         if (parentFragmentManager.backStackEntryCount > 0) {
             toolbar.toolbarImgMenu.visibility = View.VISIBLE
             toolbar.toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)

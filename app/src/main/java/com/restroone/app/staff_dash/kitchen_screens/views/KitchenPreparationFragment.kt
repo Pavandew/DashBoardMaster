@@ -67,9 +67,8 @@ class KitchenPreparationFragment : Fragment(R.layout.fragment_kitchen_preparatio
     }
 
     private fun setupToolbar() {
-        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupPrimaryHomeStaffToolbar(
+        com.restroone.app.staff_dash.utils.StaffToolbarHelper.setupStandardStaffToolbar(
             binding.kitchenToolbar,
-            sessionManager,
             getString(R.string.title_cooking_workstation)
         )
         binding.kitchenToolbar.apply {
