@@ -56,6 +56,62 @@ async function getNotificationTokens(restaurantId, spec) {
         .filter((token) => typeof token === "string" && token);
 }
 
+async function resolveWaiterStaffDocId(restaurantId, rawWaiterId) {
+    if (!rawWaiterId || typeof rawWaiterId !== "string" || rawWaiterId.toLowerCase() === "qr_guest") {
+        return "";
+    }
+    const cleanId = rawWaiterId.trim();
+
+    // 1. Direct lookup in restaurants/{restaurantId}/staff/{cleanId}
+    const directStaffDoc = await db.collection("restaurants").doc(restaurantId)
+        .collection("staff").doc(cleanId).get().catch(() => null);
+    if (directStaffDoc?.exists && directStaffDoc.get("status") === "Active") {
+        return directStaffDoc.id;
+    }
+
+    // 2. Lookup in users/{cleanId}
+    const userDoc = await db.collection("users").doc(cleanId).get().catch(() => null);
+    if (userDoc?.exists) {
+        const staffDocId = userDoc.get("staffDocId");
+        if (typeof staffDocId === "string" && staffDocId) {
+            const staffDoc = await db.collection("restaurants").doc(restaurantId)
+                .collection("staff").doc(staffDocId).get().catch(() => null);
+            if (staffDoc?.exists && staffDoc.get("status") === "Active") {
+                return staffDoc.id;
+            }
+        }
+        const staffId = userDoc.get("staffId");
+        if (typeof staffId === "string" && staffId) {
+            const staffQuery = await db.collection("restaurants").doc(restaurantId)
+                .collection("staff").where("staffId", "==", staffId).get().catch(() => ({ docs: [] }));
+            const activeMatch = staffQuery.docs.find((d) => d.get("status") === "Active");
+            if (activeMatch) return activeMatch.id;
+        }
+    }
+
+    // 3. Query staff collection where staffId == cleanId
+    const byStaffId = await db.collection("restaurants").doc(restaurantId)
+        .collection("staff").where("staffId", "==", cleanId).get().catch(() => ({ docs: [] }));
+    const activeStaffIdMatch = byStaffId.docs.find((d) => d.get("status") === "Active");
+    if (activeStaffIdMatch) {
+        return activeStaffIdMatch.id;
+    }
+
+    // 4. Query staff collection where authUid == cleanId or uid == cleanId
+    const [byAuthUid, byUid] = await Promise.all([
+        db.collection("restaurants").doc(restaurantId)
+            .collection("staff").where("authUid", "==", cleanId).get().catch(() => ({ docs: [] })),
+        db.collection("restaurants").doc(restaurantId)
+            .collection("staff").where("uid", "==", cleanId).get().catch(() => ({ docs: [] }))
+    ]);
+    const match = [...byAuthUid.docs, ...byUid.docs].find((d) => d.get("status") === "Active");
+    if (match) {
+        return match.id;
+    }
+
+    return "";
+}
+
 exports.createStaffNotification = onAppCheckCall(async (request) => {
     const { restaurantId, event, orderDocPath, inventoryId } = request.data || {};
     if (typeof restaurantId !== "string" || !restaurantId) {
@@ -75,6 +131,7 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         KITCHEN_NEW_ORDER: allStaffRoles,
         BILL_REQUEST: allStaffRoles,
         ORDER_READY: allStaffRoles,
+        ORDER_REJECTED: allStaffRoles,
         INVENTORY_UPDATE: allStaffRoles,
         PAYMENT_SUCCESS: allStaffRoles
     };
@@ -144,20 +201,16 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         const tableName = String(order.tableName || "Order");
         const baseNotifId = `order_${Date.now()}_${orderId.slice(-6)}`;
 
-        // Resolve assigned Waiter's staffDocId (checking staff doc ID directly or user Auth UID)
-        let waiterStaffDocId = "";
-        if (typeof order.waiterId === "string" && order.waiterId) {
-            const staffDoc = await db.collection("restaurants").doc(restaurantId)
-                .collection("staff").doc(order.waiterId).get();
-            if (staffDoc.exists && staffDoc.get("status") === "Active") {
-                waiterStaffDocId = staffDoc.id;
-            } else {
-                const userDoc = await db.collection("users").doc(order.waiterId).get();
-                if (userDoc.exists && userDoc.get("staffDocId")) {
-                    waiterStaffDocId = userDoc.get("staffDocId");
-                }
-            }
-        }
+        // Resolve assigned Waiter's staffDocId using multi-tier lookup
+        const waiterStaffDocId = await resolveWaiterStaffDocId(restaurantId, order.waiterId);
+
+        const actorIsAssignedWaiter = Boolean(
+            waiterStaffDocId && (
+                actor.staffDocId === waiterStaffDocId ||
+                actor.user?.uid === waiterStaffDocId ||
+                actor.user?.uid === order.waiterId
+            )
+        );
 
         if (event === "KITCHEN_NEW_ORDER") {
             notificationSpecs = [
@@ -209,14 +262,16 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
                     orderDocPath: orderRef.path
                 }
             ];
-            if (waiterStaffDocId) {
+
+            // Only notify the assigned waiter if the bill request was NOT initiated by the assigned waiter themselves
+            if (!actorIsAssignedWaiter) {
                 notificationSpecs.push({
                     id: `${baseNotifId}_waiter`,
                     title: `Bill Requested: ${tableName} (${displayOrderId})`,
                     message: `Customer at ${tableName} requested the bill.`,
                     type: "INFORMATIONAL",
                     targetRole: "waiter",
-                    targetStaffId: waiterStaffDocId,
+                    targetStaffId: waiterStaffDocId || "",
                     tableName,
                     orderId,
                     orderDocPath: orderRef.path
@@ -249,6 +304,34 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
                     orderDocPath: orderRef.path
                 });
             }
+        } else if (event === "ORDER_REJECTED") {
+            const reason = String(order.rejectionReason || "Items unavailable");
+            notificationSpecs = [
+                {
+                    id: `${baseNotifId}_manager`,
+                    title: `Order Rejected by Chef! (${displayOrderId})`,
+                    message: `Order for ${tableName} (${displayOrderId}) was rejected by Chef. Reason: ${reason}`,
+                    type: "INFORMATIONAL",
+                    targetRole: "manager",
+                    targetStaffId: "",
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                }
+            ];
+            if (waiterStaffDocId) {
+                notificationSpecs.push({
+                    id: `${baseNotifId}_waiter`,
+                    title: `Order Rejected by Chef! (${displayOrderId})`,
+                    message: `Chef rejected order for ${tableName} (${displayOrderId}). Reason: ${reason}`,
+                    type: "INFORMATIONAL",
+                    targetRole: "waiter",
+                    targetStaffId: waiterStaffDocId,
+                    tableName,
+                    orderId,
+                    orderDocPath: orderRef.path
+                });
+            }
         } else if (event === "PAYMENT_SUCCESS") {
             notificationSpecs = [
                 {
@@ -261,21 +344,19 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
                     tableName,
                     orderId,
                     orderDocPath: orderRef.path
-                }
-            ];
-            if (waiterStaffDocId) {
-                notificationSpecs.push({
+                },
+                {
                     id: `${baseNotifId}_waiter`,
-                    title: `Table Free & Paid: ${tableName}`,
-                    message: `${tableName} is now paid and free.`,
+                    title: `Payment Received: ${tableName} (${displayOrderId})`,
+                    message: `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) has been paid. Table is now free.`,
                     type: "INFORMATIONAL",
                     targetRole: "waiter",
-                    targetStaffId: waiterStaffDocId,
+                    targetStaffId: waiterStaffDocId || "",
                     tableName,
                     orderId,
                     orderDocPath: orderRef.path
-                });
-            }
+                }
+            ];
         }
     }
 
@@ -303,6 +384,7 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
         KITCHEN_NEW_ORDER: "NEW_ORDER",
         BILL_REQUEST: "BILL_REQUESTED",
         ORDER_READY: "ORDER_READY",
+        ORDER_REJECTED: "ORDER_REJECTED",
         INVENTORY_UPDATE: "INVENTORY_UPDATE",
         PAYMENT_SUCCESS: "PAYMENT_SUCCESS"
     };

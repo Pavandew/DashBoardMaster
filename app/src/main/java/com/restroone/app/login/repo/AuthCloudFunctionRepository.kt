@@ -2,8 +2,13 @@ package com.restroone.app.login.repo
 
 import android.util.Log
 import com.google.firebase.functions.FirebaseFunctions
-import com.google.firebase.functions.FirebaseFunctionsException
+import com.restroone.app.login.models.UserModelData
 import kotlinx.coroutines.tasks.await
+
+data class CloudAuthResult(
+    val token: String,
+    val user: UserModelData? = null
+)
 
 class AuthCloudFunctionRepository {
 
@@ -14,6 +19,14 @@ class AuthCloudFunctionRepository {
      * Authenticates user via server-side Cloud Function (auto-heals legacy account mappings).
      */
     suspend fun authenticateUser(mobile: String, password: String): Result<String> {
+        return authenticateUserWithProfile(mobile, password).map { it.token }
+    }
+
+    /**
+     * Authenticates user via server-side Cloud Function and returns the custom token
+     * along with the sanitized user profile when provided by the backend.
+     */
+    suspend fun authenticateUserWithProfile(mobile: String, password: String): Result<CloudAuthResult> {
         val formattedMobile = if (mobile.startsWith("+91")) mobile else "+91$mobile"
         return try {
             val data = hashMapOf(
@@ -30,10 +43,27 @@ class AuthCloudFunctionRepository {
 
             val resultMap = result.data as? Map<*, *>
             val token = resultMap?.get("token") as? String
+            val userMap = resultMap?.get("user") as? Map<*, *>
+            val fallbackUid = resultMap?.get("uid") as? String ?: ""
+
+            val user = userMap?.let {
+                UserModelData(
+                    uid = (it["uid"] as? String).takeUnless { s -> s.isNullOrEmpty() } ?: fallbackUid,
+                    fullName = it["fullName"] as? String ?: "",
+                    mobile = it["mobile"] as? String ?: "",
+                    phone = it["phone"] as? String ?: "",
+                    role = it["role"] as? String ?: "",
+                    portalType = it["portalType"] as? String ?: "",
+                    isSetupComplete = it["isSetupComplete"] as? Boolean ?: false,
+                    restaurantId = it["restaurantId"] as? String ?: "",
+                    isVerified = it["isVerified"] as? Boolean ?: false,
+                    status = it["status"] as? String ?: "Active"
+                )
+            }
 
             if (!token.isNullOrEmpty()) {
-                Log.i(TAG, "🟢 [Auth] Received Custom Token from Cloud Function")
-                Result.success(token)
+                Log.i(TAG, "🟢 [Auth] Received Custom Token from Cloud Function (profileIncluded=${user != null})")
+                Result.success(CloudAuthResult(token = token, user = user))
             } else {
                 Result.failure(Exception("Custom token response was empty."))
             }

@@ -331,6 +331,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /restaurants/{restaurantId}/active_orders/{orderId} {
+      allow read: if isTenantMember(restaurantId);
+      allow write: if isTenantMember(restaurantId);
+    }
+
     match /restaurants/{restaurantId}/completed_orders/{orderId} {
       allow read: if isTenantMember(restaurantId);
       allow write: if false;

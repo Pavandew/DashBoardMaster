@@ -4,7 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.restroone.app.notifications.AppNotificationHelper
-import com.restroone.app.staff_dash.kitchen_screens.repo.KitchenOrderDetailsRepository
+import com.restroone.app.staff_dash.kitchen_screens.repo.KitchenOrderDetailRepository
 import com.restroone.app.staff_dash.kitchen_screens.uistate.KitchenOrderDetailUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 class KitchenOrderDetailViewModel(
-    private val repository: KitchenOrderDetailsRepository = KitchenOrderDetailsRepository()
+    private val repository: KitchenOrderDetailRepository = KitchenOrderDetailRepository()
 ) : ViewModel() {
 
     companion object {

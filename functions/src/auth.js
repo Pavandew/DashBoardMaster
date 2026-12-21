@@ -133,8 +133,12 @@ exports.authenticateUser = onAppCheckCall(async (request) => {
 
         const cleanMobile = normalizeMobile(mobile);
 
+        let mappingDoc;
         try {
-            await checkRateLimit(cleanMobile);
+            [, mappingDoc] = await Promise.all([
+                checkRateLimit(cleanMobile),
+                db.collection("mobileMappings").doc(cleanMobile).get()
+            ]);
         } catch (error) {
             if (error instanceof HttpsError && error.code === "resource-exhausted") {
                 console.error("⚠️ [Auth] Rate limit exceeded for mobile:", cleanMobile);
@@ -143,7 +147,6 @@ exports.authenticateUser = onAppCheckCall(async (request) => {
             throw error;
         }
 
-        const mappingDoc = await db.collection("mobileMappings").doc(cleanMobile).get();
         let mappedUid = mappingDoc.exists && typeof mappingDoc.get("uid") === "string"
             ? mappingDoc.get("uid")
             : "";
@@ -222,10 +225,43 @@ exports.authenticateUser = onAppCheckCall(async (request) => {
             await batch.commit();
         }
 
-        await clearRateLimit(cleanMobile);
-        const customToken = await admin.auth().createCustomToken(mappedUid);
+        let isSetupComplete = Boolean(user.isSetupComplete);
+        let restaurantId = typeof user.restaurantId === "string" ? user.restaurantId : "";
+        const shouldCheckRestaurant = isSetupComplete || restaurantId.length > 0;
+        const targetResId = restaurantId || mappedUid;
+
+        const [, customToken, resDoc] = await Promise.all([
+            clearRateLimit(cleanMobile),
+            admin.auth().createCustomToken(mappedUid),
+            shouldCheckRestaurant
+                ? db.collection("restaurants").doc(targetResId).get()
+                : Promise.resolve(null)
+        ]);
+
+        if (shouldCheckRestaurant && resDoc && !resDoc.exists) {
+            console.warn("⚠️ [Auth] Restaurant document missing for UID:", mappedUid, "ResID:", targetResId, ". Auto-healing setup status.");
+            isSetupComplete = false;
+            restaurantId = "";
+            await userSnapshot.ref.update({ isSetupComplete: false, restaurantId: "" }).catch((healErr) => {
+                console.warn("⚠️ [Auth] Failed to auto-heal user setup status:", healErr.message);
+            });
+        }
+
+        const userProfile = {
+            uid: typeof user.uid === "string" && user.uid ? user.uid : mappedUid,
+            fullName: typeof user.fullName === "string" ? user.fullName : "",
+            mobile: typeof user.mobile === "string" ? user.mobile : "",
+            phone: typeof user.phone === "string" ? user.phone : "",
+            role: typeof user.role === "string" ? user.role : "",
+            portalType: typeof user.portalType === "string" ? user.portalType : "",
+            isSetupComplete,
+            restaurantId,
+            isVerified: user.isVerified === true,
+            status: typeof user.status === "string" ? user.status : "Active"
+        };
+
         console.log("🟢 [Auth] Authentication successful! Custom token generated for UID:", mappedUid);
-        return { token: customToken, uid: mappedUid };
+        return { token: customToken, uid: mappedUid, user: userProfile };
     } catch (error) {
         console.error("❌ [authenticateUser] Unexpected server exception:", error);
         if (error instanceof HttpsError) {
