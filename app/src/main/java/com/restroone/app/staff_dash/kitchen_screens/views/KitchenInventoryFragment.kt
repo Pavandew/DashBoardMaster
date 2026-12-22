@@ -105,7 +105,8 @@ class KitchenInventoryFragment : Fragment() {
     }
 
     private fun setupSearchBar() {
-        binding.searchBar.etSearch.addTextChangedListener(object : TextWatcher {
+        binding.searchBar.etSearchOrder.hint = "Search inventory items..."
+        binding.searchBar.etSearchOrder.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 viewModel.setSearchQuery(s.toString())

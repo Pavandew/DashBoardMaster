@@ -213,13 +213,16 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDialogSkip"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:text="Skip &amp; Start Order"
-                android:textColor="#6B7280"
+                android:textColor="#374151"
                 android:textSize="14sp"
+                android:textStyle="bold"
+                app:strokeColor="#D1D5DB"
+                app:strokeWidth="1.5dp"
                 app:cornerRadius="12dp" />
 
         </LinearLayout>

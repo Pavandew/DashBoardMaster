@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.Toast
 import com.restroone.app.databinding.DialogTableQrBinding
 import java.io.File
@@ -26,11 +27,15 @@ object TableQrDialogHelper {
 
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
 
-        // Construct the digital ordering deep link / URL
-        val orderingUrl = "https://restroone.app/order?restaurantId=$restaurantId&tableId=$tableId&tableName=$tableName"
+        // Construct the digital customer ordering portal URL matching RestroOne-WebApp
+        val orderingUrl = "https://restroone-webapp.web.app/customer-order/?restaurantId=$restaurantId&tableId=$tableId&tableName=$tableName"
 
         binding.tvTableInfo.text = "Table: $tableName • Floor: $floorName"
-        binding.tvQrUrl.visibility = android.view.View.GONE
+        binding.tvQrUrl.visibility = View.VISIBLE
+        binding.tvQrUrl.text = orderingUrl
+        binding.tvQrUrl.setOnClickListener {
+            LegalNavigationUtils.openWebPage(context, orderingUrl)
+        }
 
         // Generate QR Code bitmap
         val qrBitmap = QRCodeGenerator.generateQRCode(orderingUrl, 512, 512)
@@ -69,3 +74,4 @@ object TableQrDialogHelper {
         dialog.show()
     }
 }
+

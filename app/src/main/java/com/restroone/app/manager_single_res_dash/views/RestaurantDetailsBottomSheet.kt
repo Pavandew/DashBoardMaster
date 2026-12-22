@@ -61,7 +61,7 @@ class RestaurantDetailsBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        Log.i(TAG, "Bottom Sheet Opened for Owner UID: $ownerUid")
+        Log.i("BottomSheetDebug", "📄 [BOTTOM SHEET] Opened RestaurantDetailsBottomSheet for ownerUid: '$ownerUid'")
         sessionManager = SessionManager(requireContext())
         
         binding.btnClose.setOnClickListener { dismiss() }
