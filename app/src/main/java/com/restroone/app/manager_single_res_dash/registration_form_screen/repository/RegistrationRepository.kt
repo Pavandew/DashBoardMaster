@@ -32,15 +32,12 @@ class RegistrationRepository {
 
             // 1. Save complete restaurant outlet details into restaurants/{restaurantId}
             val outletDocRef = firestore.collection(AppConstants.COLLECTION_RESTAURANTS).document(restaurantId)
-            val outletData = data.toMap().toMutableMap()
-            outletData[AppConstants.FIELD_RESTAURANT_ID] = restaurantId
-            outletData["ownerUid"] = ownerUid
-            val ownerFullName = data.getUnifiedFullName().ifEmpty { "Owner" }
-            outletData["ownerName"] = ownerFullName
+            val outletData = data.toMap()
 
             outletDocRef.set(outletData, SetOptions.merge()).await()
 
             // 2. Also update user document users/{ownerUid} so user's fullName and mobile match the updated registration details
+            val ownerFullName = data.getUnifiedFullName().ifEmpty { "Owner" }
             try {
                 val userDocRef = firestore.collection(AppConstants.COLLECTION_USERS).document(ownerUid)
                 val userUpdates = mutableMapOf<String, Any>(

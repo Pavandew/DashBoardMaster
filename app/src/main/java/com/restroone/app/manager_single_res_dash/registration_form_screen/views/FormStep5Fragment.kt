@@ -19,6 +19,7 @@ import com.restroone.app.manager_single_res_dash.registration_form_screen.reposi
 import com.restroone.app.manager_single_res_dash.registration_form_screen.viewModel.RegistrationDataViewModel
 import com.restroone.app.manager_single_res_dash.registration_form_screen.viewModel.Step5ViewModel
 import com.restroone.app.subscription.views.SubscriptionPlansFragment
+import com.restroone.app.utils.NavigationUtils
 import com.restroone.app.utils.NetworkUtils
 import com.restroone.app.utils.SessionManager
 import kotlinx.coroutines.launch
@@ -144,6 +145,10 @@ class FormStep5Fragment : Fragment() {
                         sessionManager.setRestaurantSetup(true)
                         sessionManager.saveRestaurantId(restaurantId)
                         sessionManager.saveRestaurantName(finalData.restaurantName)
+                        val ownerName = finalData.getUnifiedFullName()
+                        if (ownerName.isNotEmpty()) {
+                            sessionManager.saveUserName(ownerName)
+                        }
                         val finalLogo = finalData.restaurantLogoUri ?: finalData.billingPrinterSettings.restaurantLogoUri ?: ""
                         sessionManager.saveRestaurantLogoUrl(finalLogo)
                         sessionManager.saveRestaurantDetails(finalData)
@@ -155,8 +160,10 @@ class FormStep5Fragment : Fragment() {
                         } else {
                             Toast.makeText(requireContext(), "Restaurant Setup Complete!", Toast.LENGTH_SHORT).show()
                             Log.i("FormStep5Fragment", "Navigating to SubscriptionPlansFragment after registration complete")
+                            val containerId = NavigationUtils.getHostContainerId(activity)
+                            val targetContainer = if (containerId != 0) containerId else R.id.single_owner_fragmentContainer
                             parentFragmentManager.beginTransaction()
-                                .replace(R.id.single_owner_fragmentContainer, SubscriptionPlansFragment())
+                                .replace(targetContainer, SubscriptionPlansFragment())
                                 .commit()
                         }
                     },
@@ -197,8 +204,10 @@ class FormStep5Fragment : Fragment() {
         }
         
         fragment?.let {
+            val containerId = com.restroone.app.utils.NavigationUtils.getHostContainerId(activity)
+            val targetContainer = if (containerId != 0) containerId else R.id.single_owner_fragmentContainer
             parentFragmentManager.beginTransaction()
-                .replace(R.id.single_owner_fragmentContainer, it)
+                .replace(targetContainer, it)
                 .addToBackStack(null)
                 .commit()
         }

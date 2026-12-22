@@ -54,8 +54,16 @@ class Step2ViewModel : ViewModel() {
             val addressInfo = data.getEffectiveAddressInfo()
             Log.d(TAG, "Initializing fields for Step 2 with current address: ${addressInfo.address}")
             
+            // Default restaurant contact number to the verified owner mobile if not set yet
+            val effectiveContactRaw = addressInfo.contactNumber.ifEmpty {
+                data.getUnifiedMobile10Digits()
+            }
+            if (addressInfo.contactNumber.isEmpty() && effectiveContactRaw.isNotEmpty()) {
+                data.contactNumber = effectiveContactRaw
+                data.addressInfo.contactNumber = effectiveContactRaw
+            }
             // Logic to split country code from phone number if they exist
-            val (contactCode, contactNum) = splitPhone(addressInfo.contactNumber, "+91 (IN)")
+            val (contactCode, contactNum) = splitPhone(effectiveContactRaw, "+91 (IN)")
             val (whatsappCode, whatsappNum) = splitPhone(addressInfo.whatsappNumber, "+91 (IN)")
             
             val selectedCountry = if (addressInfo.country.isEmpty()) "India" else addressInfo.country
@@ -89,7 +97,7 @@ class Step2ViewModel : ViewModel() {
                 FormItem.SectionHeader("RESTAURANT CONTACT", sectionNumber = "2"),
                 FormItem.PhoneInputField(
                     "contact_number", 
-                    "Contact number *", 
+                    "Restaurant contact number *", 
                     "00000 00000", 
                     COUNTRY_CODES,
                     selectedCode = contactCode,

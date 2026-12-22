@@ -544,17 +544,14 @@ data class RegistrationDataModel(
         val cleanResId = if (restaurantId.trim().isNotEmpty()) restaurantId.trim() else cleanUid
 
         return mapOf(
-            // Essential Top-Level Identifiers
+            // Essential Top-Level Identifiers for queries and security rules
             AppConstants.FIELD_RESTAURANT_NAME to effectiveRestaurant.restaurantName,
             "ownerName" to effectiveOwner.ownerFullName,
-            "ownerFullName" to effectiveOwner.ownerFullName,
-            "ownerEmail" to effectiveOwner.ownerEmail,
-            "ownerMobile" to effectiveOwner.ownerMobile,
-            AppConstants.FIELD_UID to cleanUid,
+            "ownerUid" to cleanUid,
             "restaurantId" to cleanResId,
             "updatedAt" to System.currentTimeMillis(),
 
-            // Grouped Domain Maps in Firestore
+            // Clean Grouped Domain Maps (Single Source of Truth)
             "ownerProfile" to effectiveOwner.toMap(),
             "restaurantProfile" to effectiveRestaurant.toMap(),
             "addressInfo" to effectiveAddress.toMap(),

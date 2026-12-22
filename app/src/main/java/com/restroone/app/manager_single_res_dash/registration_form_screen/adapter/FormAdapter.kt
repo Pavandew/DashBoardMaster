@@ -321,6 +321,10 @@ class FormAdapter(
 
             currentWatcher?.let { binding.etInput.removeTextChangedListener(it) }
             binding.etInput.setText(item.value)
+            binding.etInput.isEnabled = item.isEnabled
+            binding.etInput.isFocusable = item.isEnabled
+            binding.etInput.isFocusableInTouchMode = item.isEnabled
+            binding.textInputLayout.alpha = if (item.isEnabled) 1.0f else 0.7f
 
             binding.textInputLayout.error = item.error
             binding.textInputLayout.isErrorEnabled = item.error != null

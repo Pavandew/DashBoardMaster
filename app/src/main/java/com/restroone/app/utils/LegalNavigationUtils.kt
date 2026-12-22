@@ -20,6 +20,7 @@ object LegalNavigationUtils {
 
     const val URL_TERMS = "https://restroone.co.in/terms-and-conditions"
     const val URL_PRIVACY = "https://restroone.co.in/privacy-policy"
+    const val URL_REFUND = "https://restroone.co.in/refund-policy"
     const val URL_SUPPORT = "https://restroone.co.in/support"
     const val URL_DELETE_ACCOUNT = "https://restroone.co.in/delete-account"
 
@@ -54,6 +55,10 @@ object LegalNavigationUtils {
 
     fun openPrivacyPolicy(context: Context) {
         openWebPage(context, URL_PRIVACY)
+    }
+
+    fun openRefundPolicy(context: Context) {
+        openWebPage(context, URL_REFUND)
     }
 
     fun openHelpSupport(context: Context) {

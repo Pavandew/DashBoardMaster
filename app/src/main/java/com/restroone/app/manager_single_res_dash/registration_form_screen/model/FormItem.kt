@@ -80,6 +80,7 @@ sealed class FormItem {
         val isPassword: Boolean = false,
         var value: String = "",
         val helperText: String? = null,
-        var error: String? = null
+        var error: String? = null,
+        val isEnabled: Boolean = true
     ) : FormItem()
 }
