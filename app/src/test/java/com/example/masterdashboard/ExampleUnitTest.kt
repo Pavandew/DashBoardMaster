@@ -1,4 +1,4 @@
-package com.restroone.app
+package com.multirestro.app
 
 import org.junit.Test
 

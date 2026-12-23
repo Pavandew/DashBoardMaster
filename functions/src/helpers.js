@@ -339,11 +339,19 @@ async function assertRestaurantRole(request, restaurantId, allowedRoles) {
     // Server-side Subscription Expiration Enforcement
     const sub = restaurantSnapshot.get("subscription");
     if (sub && typeof sub === "object") {
+        const statusStr = String(sub.status || "").toUpperCase();
         const expiry = Number(sub.expiryDateTimestamp || 0);
-        if (expiry > 0 && expiry <= Date.now()) {
+        const trialDays = Number(sub.trialDaysRemaining ?? 30);
+        const now = Date.now();
+
+        const isExpired = statusStr === "EXPIRED"
+            || (expiry > 0 && expiry <= now)
+            || (statusStr === "TRIAL" && Number.isFinite(trialDays) && trialDays <= 0);
+
+        if (isExpired) {
             throw new HttpsError(
                 "permission-denied",
-                "Your restaurant subscription or free trial has expired. Please ask the restaurant manager or owner to renew the subscription to continue POS operations."
+                "SUBSCRIPTION_EXPIRED: Your restaurant subscription pass has ended. Please ask the restaurant manager or owner to renew the subscription to continue POS operations."
             );
         }
     }

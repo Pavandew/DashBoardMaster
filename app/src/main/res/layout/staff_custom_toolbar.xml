@@ -10,7 +10,8 @@
     android:elevation="4dp"
     android:translationZ="4dp"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp">
+    android:paddingTop="5dp"
+    android:paddingBottom="5dp">
 
     <!-- Back Button (Shown on sub-screens) -->
     <ImageView
@@ -50,7 +51,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:textColor="#111827"
-            android:textSize="17sp"
+            android:textSize="17.5sp"
             android:textStyle="bold"
             tools:text="Screen Title" />
 
@@ -69,7 +70,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#6B7280"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 tools:text="Subtitle" />
 
             <TextView
@@ -82,7 +83,7 @@
                 android:paddingVertical="1dp"
                 android:text="LIVE"
                 android:textColor="#166534"
-                android:textSize="9.5sp"
+                android:textSize="10sp"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

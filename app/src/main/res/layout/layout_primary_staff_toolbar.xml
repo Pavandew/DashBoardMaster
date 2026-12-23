@@ -10,14 +10,15 @@
     android:elevation="4dp"
     android:translationZ="4dp"
     android:paddingHorizontal="16dp"
-    android:paddingVertical="8dp">
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
 
     <!-- Back Button (Shown if opened from Manager/Owner Dashboard with backstack) -->
     <ImageView
         android:id="@+id/toolbar_imgMenu"
         android:layout_width="28dp"
         android:layout_height="28dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="10dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"
@@ -32,8 +33,9 @@
     <!-- Store Icon Badge -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardStoreBadge"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="8dp"
         app:cardBackgroundColor="#EEF2FF"
         app:cardCornerRadius="10dp"
         app:cardElevation="0dp"
@@ -45,8 +47,8 @@
 
         <ImageView
             android:id="@+id/ivStoreBadgeIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_restaurant_24dp"
             app:tint="#4F46E5"
@@ -59,8 +61,8 @@
         android:id="@+id/toolbar_title_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="12dp"
         android:gravity="center_vertical"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -75,7 +77,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#111827"
-            android:textSize="17sp"
+            android:textSize="17.5sp"
             android:textStyle="bold"
             tools:text="Tasty Bites Restaurant" />
 
@@ -92,7 +94,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="#6B7280"
-                android:textSize="11.5sp"
+                android:textSize="12sp"
                 tools:text="Dining Tables" />
 
             <TextView
@@ -105,7 +107,7 @@
                 android:paddingVertical="1dp"
                 android:text="LIVE"
                 android:textColor="#166534"
-                android:textSize="9.5sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>

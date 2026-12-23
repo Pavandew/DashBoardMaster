@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.restroone.app"
+    namespace = "com.multirestro.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.restroone.app"
+        applicationId = "com.multirestro.app"
         minSdk = 24
         targetSdk = 35
         versionCode = 1

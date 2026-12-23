@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">RestroOne</string>
-    <string name="splash_powered_by">RestroOne by Nikhil</string>
+    <string name="app_name">MultiRestro</string>
+    <string name="splash_powered_by">MultiRestro Platform</string>
     <string name="splash_version_format">v%1$s</string>
     <string name="title_activity_login">LoginActivity</string>
     <string name="prompt_email">Email</string>
@@ -265,7 +265,7 @@
 
     <!-- Help, Support & Legal Strings -->
     <string name="help_terms_title">Help &amp; Terms</string>
-    <string name="app_title_pos">RestroOne POS</string>
+    <string name="app_title_pos">MultiRestro POS</string>
     <string name="system_status_active">🟢 All Cloud Systems Operational</string>
     <string name="btn_call_helpline">Call Helpline</string>
     <string name="btn_email_support">Email Support</string>
@@ -279,7 +279,7 @@
     <string name="support_technical_title">Customer Support &amp; Technical Help</string>
     <string name="support_dedicated_sub">Dedicated support for restaurant operations</string>
     <string name="support_email_label">Official Support Email</string>
-    <string name="support_email_val">support@restroone.co.in</string>
+    <string name="support_email_val">support@multirestro.co.in</string>
     <string name="support_phone_label">Hotline / Priority Phone</string>
     <string name="support_phone_val">+91 98765 43210</string>
     <string name="support_hours_label">Operation Hours</string>
@@ -298,7 +298,7 @@
     <string name="privacy_title">Privacy Policy &amp; Security</string>
     <string name="privacy_sub">How we handle your data responsibly</string>
     <string name="privacy_encryption_title">Data Encryption in Transit &amp; at Rest</string>
-    <string name="privacy_encryption_desc">All sensitive communication between the RestroOne app and Firebase Cloud servers is encrypted using industry-standard TLS protocols.</string>
+    <string name="privacy_encryption_desc">All sensitive communication between the MultiRestro app and Firebase Cloud servers is encrypted using industry-standard TLS protocols.</string>
     <string name="privacy_no_share_title">Zero Third-Party Data Sharing</string>
     <string name="privacy_no_share_desc">We never trade, sell, or disclose your customer details, staff records, or sales earnings to external advertisers.</string>
     <string name="read_full_terms_web">Read Full Terms &amp; Conditions on Website</string>
@@ -320,23 +320,23 @@
 
     <!-- Terms Clause Strings -->
     <string name="terms_clause_1_title">1. Acceptance of Terms</string>
-    <string name="terms_clause_1_desc">By registering, logging in, or using RestroOne POS services, restaurant owners, managers, and authorized staff members agree to be bound by these Terms and Conditions. If you do not agree to these terms, please refrain from using the software.</string>
+    <string name="terms_clause_1_desc">By registering, logging in, or using MultiRestro POS services, restaurant owners, managers, and authorized staff members agree to be bound by these Terms and Conditions. If you do not agree to these terms, please refrain from using the software.</string>
 
     <string name="terms_clause_2_title">2. User Account &amp; Staff Security</string>
     <string name="terms_clause_2_desc">Restaurant owners and managers are responsible for maintaining the confidentiality of login credentials, manager security PINs, and staff passkeys. The account owner is fully liable for all transactions, order modifications, and inventory updates performed under their account.</string>
 
     <string name="terms_clause_3_title">3. Subscriptions &amp; Payments</string>
-    <string name="terms_clause_3_desc">Access to RestroOne POS features is provided under subscription plans or active trial periods. Subscription fees are billed periodically. Failure to renew an active plan may limit system access to read-only mode until subscription renewal.</string>
+    <string name="terms_clause_3_desc">Access to MultiRestro POS features is provided under subscription plans or active trial periods. Subscription fees are billed periodically. Failure to renew an active plan may limit system access to read-only mode until subscription renewal.</string>
 
     <string name="terms_clause_4_title">4. Data Ownership &amp; Merchant Rights</string>
-    <string name="terms_clause_4_desc">The restaurant retains 100% ownership of its business data, including food menu items, order logs, sales reports, and customer contact records. RestroOne POS will not sell or distribute merchant operational data to third parties.</string>
+    <string name="terms_clause_4_desc">The restaurant retains 100% ownership of its business data, including food menu items, order logs, sales reports, and customer contact records. MultiRestro POS will not sell or distribute merchant operational data to third parties.</string>
 
     <string name="terms_clause_5_title">5. Service Availability &amp; Cloud Limitations</string>
-    <string name="terms_clause_5_desc">While RestroOne POS maintains cloud infrastructure for maximum uptime, we are not liable for temporary service interruptions caused by local internet outages, hardware thermal printer disconnects, or third-party payment gateway downtime.</string>
+    <string name="terms_clause_5_desc">While MultiRestro POS maintains cloud infrastructure for maximum uptime, we are not liable for temporary service interruptions caused by local internet outages, hardware thermal printer disconnects, or third-party payment gateway downtime.</string>
 
     <string name="terms_clause_6_title">6. Acceptable Use Policy</string>
     <string name="terms_clause_6_desc">Users agree not to attempt unauthorized access, reverse-engineer the application, or use the system for fraudulent transaction logging or unauthorized financial tampering.</string>
 
     <string name="terms_clause_7_title">7. Account Termination &amp; Amendments</string>
-    <string name="terms_clause_7_desc">RestroOne POS reserves the right to suspend or terminate accounts engaging in fraudulent activity, software tampering, or severe breach of these terms. Terms may be updated periodically.</string>
+    <string name="terms_clause_7_desc">MultiRestro POS reserves the right to suspend or terminate accounts engaging in fraudulent activity, software tampering, or severe breach of these terms. Terms may be updated periodically.</string>
 </resources>

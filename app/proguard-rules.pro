@@ -27,13 +27,13 @@
 -dontwarn proguard.annotation.**
 
 # Preserve Data Models & Firestore Deserialization
--keep class com.restroone.app.login.models.** { *; }
--keep class com.restroone.app.manager_single_res_dash.models.** { *; }
--keep class com.restroone.app.manager_single_res_dash.registration_form_screen.model.** { *; }
--keep class com.restroone.app.staff_dash.kitchen_screens.model.** { *; }
--keep class com.restroone.app.staff_dash.billing_screens.model.** { *; }
--keep class com.restroone.app.notifications.alert.** { *; }
--keep class com.restroone.app.subscription.models.** { *; }
+-keep class com.multirestro.app.login.models.** { *; }
+-keep class com.multirestro.app.manager_single_res_dash.models.** { *; }
+-keep class com.multirestro.app.manager_single_res_dash.registration_form_screen.model.** { *; }
+-keep class com.multirestro.app.staff_dash.kitchen_screens.model.** { *; }
+-keep class com.multirestro.app.staff_dash.billing_screens.model.** { *; }
+-keep class com.multirestro.app.notifications.alert.** { *; }
+-keep class com.multirestro.app.subscription.models.** { *; }
 
 # Gson Rules
 -keepattributes Signature
