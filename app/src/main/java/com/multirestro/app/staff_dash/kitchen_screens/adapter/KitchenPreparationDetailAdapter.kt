@@ -10,6 +10,7 @@ import com.multirestro.app.databinding.ItemKitchenPreparationDetailRowBinding
 import com.multirestro.app.staff_dash.kitchen_screens.model.OrderDetailItem
 
 class KitchenPreparationDetailAdapter(
+    private val isItemSelected: (OrderDetailItem) -> Boolean,
     private val onItemToggled: (OrderDetailItem, Boolean) -> Unit
 ) : ListAdapter<OrderDetailItem, KitchenPreparationDetailAdapter.PrepItemViewHolder>(PrepItemDiffCallback) {
 
@@ -110,7 +111,7 @@ class KitchenPreparationDetailAdapter(
                 if (isEditableState && remainingToPrepare > 0) {
                     binding.cbItemSelect.visibility = View.VISIBLE
                     binding.cbItemSelect.setOnCheckedChangeListener(null)
-                    binding.cbItemSelect.isChecked = false
+                    binding.cbItemSelect.isChecked = isItemSelected(item)
                     
                     binding.cbItemSelect.setOnCheckedChangeListener { _, isChecked ->
                         onItemToggled(item, isChecked)

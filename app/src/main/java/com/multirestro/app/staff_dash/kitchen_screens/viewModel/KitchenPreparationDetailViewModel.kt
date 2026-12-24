@@ -32,16 +32,28 @@ class KitchenPreparationDetailViewModel(
     private val _statusUpdateAction = MutableStateFlow<Result<String>?>(null)
     val statusUpdateAction: StateFlow<Result<String>?> = _statusUpdateAction.asStateFlow()
 
+    fun initOrderData(data: KitchenOrderDetailData) {
+        if (_rawOrderData.value == null) {
+            _rawOrderData.value = data
+        }
+    }
+
     fun loadOrderDetails(docPath: String) {
         viewModelScope.launch {
             repository.listenToOrderDetails(docPath).collectLatest { updatedData ->
-                _rawOrderData.value = updatedData
+                if (updatedData != null) {
+                    _rawOrderData.value = updatedData
+                }
             }
         }
     }
 
     fun finalizeOrderToServe(docPath: String) {
-        val currentData = _rawOrderData.value ?: return
+        val currentData = _rawOrderData.value ?: run {
+            Log.e(TAG, "finalizeOrderToServe: _rawOrderData is null for path '$docPath'")
+            _statusUpdateAction.value = Result.failure(IllegalStateException("Order details not loaded yet."))
+            return
+        }
 
         // Optimistic UI update: Instantly update local state for 0ms lag
         val updatedItemsList = currentData.items.map { item ->
@@ -106,7 +118,11 @@ class KitchenPreparationDetailViewModel(
      * Marks a set of items as ready by incrementing their readyQuantity in Firestore.
      */
     fun markItemsAsReady(docPath: String, itemsToMark: List<OrderDetailItem>) {
-        val currentData = _rawOrderData.value ?: return
+        val currentData = _rawOrderData.value ?: run {
+            Log.e(TAG, "markItemsAsReady: _rawOrderData is null for path '$docPath'")
+            _statusUpdateAction.value = Result.failure(IllegalStateException("Order details not loaded yet."))
+            return
+        }
         
         viewModelScope.launch {
             try {

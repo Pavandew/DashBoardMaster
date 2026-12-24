@@ -51,6 +51,8 @@ class KitchenPreparationDetailFragment : Fragment(R.layout.fragment_kitchen_prep
         currentDocPath = sharedOrderData.docPath
         Log.i(TAG, "onViewCreated: Workstation details for path: [$currentDocPath]")
 
+        viewModel.initOrderData(sharedOrderData)
+
         setupRecyclerView()
         setupClickListeners()
         observeUiState()
@@ -65,10 +67,22 @@ class KitchenPreparationDetailFragment : Fragment(R.layout.fragment_kitchen_prep
     }
 
     private fun setupRecyclerView() {
-        preparationDetailAdapter = KitchenPreparationDetailAdapter { item, isChecked ->
-            if (isChecked) selectedItems.add(item) else selectedItems.remove(item)
-            updateButtonLabel()
-        }
+        preparationDetailAdapter = KitchenPreparationDetailAdapter(
+            isItemSelected = { item ->
+                val key = item.itemId.ifEmpty { "${item.itemName}_${item.variantName}" }
+                selectedItems.any { (it.itemId.ifEmpty { "${it.itemName}_${it.variantName}" }) == key }
+            },
+            onItemToggled = { item, isChecked ->
+                val key = item.itemId.ifEmpty { "${item.itemName}_${item.variantName}" }
+                if (isChecked) {
+                    selectedItems.removeAll { (it.itemId.ifEmpty { "${it.itemName}_${it.variantName}" }) == key }
+                    selectedItems.add(item)
+                } else {
+                    selectedItems.removeAll { (it.itemId.ifEmpty { "${it.itemName}_${it.variantName}" }) == key }
+                }
+                updateButtonLabel()
+            }
+        )
         binding.rvDetailItemsList.adapter = preparationDetailAdapter
     }
 
@@ -89,21 +103,13 @@ class KitchenPreparationDetailFragment : Fragment(R.layout.fragment_kitchen_prep
                     selectedItems.clear()
                     updateButtonLabel()
 
-                    // Async background execution
-                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                        viewModel.markItemsAsReady(currentDocPath, itemsToMark)
-                    }
-                    Toast.makeText(context, "Marked $count items as Ready!", Toast.LENGTH_SHORT).show()
+                    viewModel.markItemsAsReady(currentDocPath, itemsToMark)
+                    Toast.makeText(context, "Marking $count items as Ready...", Toast.LENGTH_SHORT).show()
                 } else {
                     val displayTitle = binding.tvDetailTitle.text.toString()
                     Toast.makeText(context, "$displayTitle marked as Ready!", Toast.LENGTH_SHORT).show()
 
-                    // Async background execution: Marks whole order as READY immediately
-                    lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                        viewModel.finalizeOrderToServe(currentDocPath)
-                    }
-
-                    // INSTANT NAVIGATION (0ms delay)
+                    viewModel.finalizeOrderToServe(currentDocPath)
                     parentFragmentManager.popBackStack()
                 }
             }
