@@ -96,20 +96,57 @@ Contains shared constants, rate limiting, path validators, and price/tax calcula
 
 ---
 
-## 2. Key Database Collections
+## 2. Core Firestore Database Collections & Architecture
+
+The backend uses a security-hardened, high-performance database schema divided into 5 core top-level collections:
 
 ```text
-users/{uid}                              # Top-level user account profiles (Owners, Managers, Staff)
-authCredentials/{uid}                   # Secure bcrypt password hashes (Inaccessible from client rules)
-mobileMappings/{+91XXXXXXXXXX}          # Global mobile number uniqueness index -> uid
-authRateLimits/{identifier}             # Rate-limiting tracking documents for brute-force protection
-restaurants/{restaurantId}               # Restaurant outlet details & tax/service-charge settings
-  ├── staff/{staffDocId}                # Staff roster record
+users/{uid}                              # Public/App user profile metadata (Owners, Managers, Staff)
+authCredentials/{uid}                    # Private bcrypt password hashes (Inaccessible to client rules)
+mobileMappings/{+91XXXXXXXXXX}           # High-speed O(1) mobile number -> UID index
+authRateLimits/{identifier}              # Anti-brute-force rate limiting & 15-min lockout tracker
+restaurants/{restaurantId}                # Multi-tenant outlet configuration & operational sub-collections
+  ├── staff/{staffDocId}                 # Staff roster records & permissions
   ├── res_floors/{floorId}/floor_tables/{tableId}/active_orders/{orderId}  # Live POS table orders
-  ├── completed_orders/{orderId}        # Paid & settled historical orders
-  ├── customers/{customerMobile}        # Customer visit and spend metrics
-  └── notifications/{notificationId}    # In-app actionable & informational notifications
+  ├── completed_orders/{orderId}         # Paid & settled historical orders
+  ├── customers/{customerMobile}         # Customer visit and spend metrics
+  └── notifications/{notificationId}     # Actionable FCM notifications across staff roles
 ```
+
+---
+
+### Detailed Breakdown of Core Collections
+
+#### 1. `users/{uid}` (User Account Profiles)
+- **Purpose:** Holds public and operational user profile information for all roles (Owners, Managers, Waiters, Chefs, Cashiers).
+- **Access Level:** Accessible by authenticated client apps according to Security Rules.
+- **Key Fields:** `uid`, `fullName`, `mobile`, `role`, `portalType`, `isSetupComplete`, `restaurantId`, `isVerified`, `status`, `subscription`, `fcmToken`.
+- **Why Separate?** Profile data is needed by client UIs (drawer header, manager profile, staff lists), so it is kept separate from sensitive auth credentials.
+
+#### 2. `authCredentials/{uid}` (Security Isolation for Password Hashes)
+- **Purpose:** Stores `bcrypt` password hashes used for user & staff authentication.
+- **Access Level:** Strictly **PRIVATE**. Client Firestore Security Rules block all direct reads/writes. Only server-side Firebase Cloud Functions (Admin SDK) read or write to this collection.
+- **Key Fields:** `uid`, `mobile`, `passwordHash`, `createdAt`, `updatedAt`.
+- **Why Separate?** Complete security isolation. Even if a user attempts to inspect Firestore network traffic, password hashes are never exposed to client devices.
+
+#### 3. `mobileMappings/{+91XXXXXXXXXX}` (O(1) Direct Lookup Index)
+- **Purpose:** Maps standard Indian mobile numbers (`+918888888888`) directly to their corresponding `uid` (`ZGmFRgkBEFNSWr1hR5eSTnlUwpB2`).
+- **Access Level:** Server-managed index used by `registerUser`, `isMobileRegistered`, and `authenticateUser`.
+- **Key Fields:** Document ID is `+91XXXXXXXXXX`, containing `{ uid: "...", createdAt: timestamp }`.
+- **Why Created?** 
+  - **O(1) Performance:** Looking up a document directly by ID (`doc("+918888888888")`) is significantly faster and cheaper than running a database search query (`where("mobile", "==", "+91...")`).
+  - **Uniqueness Guarantee:** Ensures no two accounts can register with the same phone number.
+  - **Auto-Healing:** If a user exists in `users` but lacks a mapping, Cloud Functions automatically recreate the `mobileMappings` record during login.
+
+#### 4. `authRateLimits/{identifier}` (Brute-Force & Security Protection)
+- **Purpose:** Tracks failed login attempts per mobile number or IP/user identifier to block automated password-guessing attacks.
+- **Key Fields:** `attempts` (number of failed tries), `lastAttempt` (timestamp), `lockoutUntil` (timestamp).
+- **How It Works:**
+  - After 5 consecutive failed login attempts within 15 minutes, the backend triggers a **15-minute account lockout**.
+  - On a successful login, `clearRateLimit` automatically deletes the rate-limit document.
+
+#### 5. `restaurants/{restaurantId}` (Outlet Configuration & Operations)
+- **Purpose:** Root container for restaurant settings (taxes, service charges, subscription status, printer settings, working hours) and all operational sub-collections (`staff`, `res_floors`, `completed_orders`, `customers`, `notifications`).
 
 ---
 
@@ -122,3 +159,4 @@ restaurants/{restaurantId}               # Restaurant outlet details & tax/servi
    ```bash
    firebase deploy --only functions
    ```
+

@@ -333,30 +333,47 @@ exports.createStaffNotification = onAppCheckCall(async (request) => {
                 });
             }
         } else if (event === "PAYMENT_SUCCESS") {
+            const cleanOrderType = String(order.orderType || "").toUpperCase();
+            const cleanTable = String(order.tableName || "").trim();
+            const isTakeawayOrDelivery = cleanOrderType === "TAKE_AWAY"
+                || cleanOrderType === "DELIVERY"
+                || cleanTable.toLowerCase().includes("takeaway")
+                || cleanTable.toLowerCase().includes("delivery")
+                || cleanTable.toLowerCase().includes("counter")
+                || cleanTable === "Order";
+
+            const notifTitle = `Payment Received: ${tableName} (${displayOrderId})`;
+            const notifMessage = isTakeawayOrDelivery
+                ? `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) has been paid.`
+                : `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) has been paid. ${tableName} is now free.`;
+
             notificationSpecs = [
                 {
                     id: `${baseNotifId}_manager`,
-                    title: `Payment Received: ${tableName} (${displayOrderId})`,
-                    message: `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) paid.`,
+                    title: notifTitle,
+                    message: notifMessage,
                     type: "INFORMATIONAL",
                     targetRole: "manager",
                     targetStaffId: "",
                     tableName,
                     orderId,
                     orderDocPath: orderRef.path
-                },
-                {
+                }
+            ];
+
+            if (waiterStaffDocId) {
+                notificationSpecs.push({
                     id: `${baseNotifId}_waiter`,
-                    title: `Payment Received: ${tableName} (${displayOrderId})`,
-                    message: `Bill of ₹${String(order.grandTotal || 0)} for ${tableName} (${displayOrderId}) has been paid. Table is now free.`,
+                    title: notifTitle,
+                    message: notifMessage,
                     type: "INFORMATIONAL",
                     targetRole: "waiter",
-                    targetStaffId: waiterStaffDocId || "",
+                    targetStaffId: waiterStaffDocId,
                     tableName,
                     orderId,
                     orderDocPath: orderRef.path
-                }
-            ];
+                });
+            }
         }
     }
 
