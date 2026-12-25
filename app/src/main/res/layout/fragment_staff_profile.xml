@@ -12,7 +12,7 @@
         android:id="@+id/staff_profile_toolbar"
         layout="@layout/staff_custom_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="16dp"
-            android:paddingTop="20dp"
+            android:paddingTop="12dp"
             android:paddingBottom="32dp">
 
             <!-- Profile Header Card -->

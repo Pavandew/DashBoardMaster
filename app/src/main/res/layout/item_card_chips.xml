@@ -7,8 +7,9 @@
     android:layout_marginEnd="8dp"
     android:background="@drawable/bg_chip_selector"
     android:textColor="@color/color_chip_text_selector"
-    android:textSize="14sp"
-    android:textStyle="bold"
+    android:textSize="13.5sp"
+    android:fontFamily="sans-serif-medium"
+    android:letterSpacing="0.01"
     android:clickable="true"
     android:focusable="true"
     tools:text="First Floor" />

@@ -4,38 +4,38 @@
     <item android:state_selected="true">
         <shape android:shape="rectangle">
             <solid android:color="#2563EB" />
-            <corners android:radius="28dp" />
+            <corners android:radius="24dp" />
             <padding
-                android:bottom="10dp"
-                android:left="20dp"
-                android:right="20dp"
-                android:top="10dp" />
+                android:bottom="8dp"
+                android:left="16dp"
+                android:right="16dp"
+                android:top="8dp" />
         </shape>
     </item>
 
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <solid android:color="#EFF6FF" />
-            <stroke android:width="1.5dp" android:color="#2563EB" />
-            <corners android:radius="28dp" />
+            <stroke android:width="1dp" android:color="#2563EB" />
+            <corners android:radius="24dp" />
             <padding
-                android:bottom="10dp"
-                android:left="20dp"
-                android:right="20dp"
-                android:top="10dp" />
+                android:bottom="8dp"
+                android:left="16dp"
+                android:right="16dp"
+                android:top="8dp" />
         </shape>
     </item>
 
     <item>
         <shape android:shape="rectangle">
             <solid android:color="#FFFFFF" />
-            <stroke android:width="1.2dp" android:color="#D1D5DB" />
-            <corners android:radius="28dp" />
+            <stroke android:width="1dp" android:color="#E2E8F0" />
+            <corners android:radius="24dp" />
             <padding
-                android:bottom="10dp"
-                android:left="20dp"
-                android:right="20dp"
-                android:top="10dp" />
+                android:bottom="8dp"
+                android:left="16dp"
+                android:right="16dp"
+                android:top="8dp" />
         </shape>
     </item>
 

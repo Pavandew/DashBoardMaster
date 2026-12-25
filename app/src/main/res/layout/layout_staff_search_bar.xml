@@ -3,11 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardSearchContainer"
     android:layout_width="match_parent"
-    android:layout_height="54dp"
-    app:cardBackgroundColor="#F9FAFB"
-    app:cardCornerRadius="14dp"
+    android:layout_height="50dp"
+    app:cardBackgroundColor="#F8FAFC"
+    app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E5E7EB"
+    app:strokeColor="#E2E8F0"
     app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -17,14 +17,14 @@
 
         <ImageView
             android:id="@+id/ivSearchIcon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:contentDescription="Search Icon"
-            android:src="@android:drawable/ic_menu_search"
+            android:src="@drawable/ic_search_24dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="#9CA3AF" />
+            app:tint="#94A3B8" />
 
         <EditText
             android:id="@+id/etSearchOrder"
@@ -32,13 +32,14 @@
             android:layout_height="match_parent"
             android:layout_marginStart="12dp"
             android:background="@null"
+            android:fontFamily="sans-serif"
             android:hint="Search table number or order ID..."
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
-            android:textColor="#111827"
-            android:textColorHint="#9CA3AF"
-            android:textSize="16sp"
+            android:textColor="#1E293B"
+            android:textColorHint="#94A3B8"
+            android:textSize="14.5sp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/ivSearchIcon"

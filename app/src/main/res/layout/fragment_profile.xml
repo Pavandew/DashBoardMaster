@@ -17,12 +17,13 @@
         android:fillViewport="true"
         android:background="#F7F8FC">
 
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp">
 
             <!-- Main Card -->
             <com.google.android.material.card.MaterialCardView
