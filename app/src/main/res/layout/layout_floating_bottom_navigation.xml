@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bottom_nav_container"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardElevation="10dp"
+    app:strokeWidth="1dp"
+    app:strokeColor="#E2E8F0"
+    app:shapeAppearanceOverlay="@style/TopRoundedCardShape">
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/shared_bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@android:color/transparent"
+        app:elevation="0dp"
+        app:labelVisibilityMode="labeled"
+        app:itemIconSize="22dp"
+        app:itemPaddingTop="4dp"
+        app:itemPaddingBottom="4dp"
+        app:itemIconPadding="2dp"
+        app:itemActiveIndicatorStyle="@style/NoActiveIndicatorStyle"
+        app:itemTextAppearanceActive="@style/BottomNavTextActive"
+        app:itemTextAppearanceInactive="@style/BottomNavTextInactive"
+        app:itemIconTint="@color/kitchen_nav_item_color_state"
+        app:itemTextColor="@color/kitchen_nav_item_color_state"
+        app:itemRippleColor="#33E11D48" />
+
+</com.google.android.material.card.MaterialCardView>

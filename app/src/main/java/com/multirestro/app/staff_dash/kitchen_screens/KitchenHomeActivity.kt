@@ -10,6 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
 import com.multirestro.app.R
 import com.multirestro.app.databinding.ActivityKitchenHomeBinding
@@ -52,6 +53,11 @@ class KitchenHomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
         binding = ActivityKitchenHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -71,8 +77,11 @@ class KitchenHomeActivity : AppCompatActivity() {
             initializeNavigationFramework()
         }
 
+        val bottomNav = binding.incBottomNav.sharedBottomNavigation
+        bottomNav.inflateMenu(R.menu.kitchen_bottom_nav_menu)
+
         // Listener to monitor menu selections
-        binding.kitchenBottomNavigation.setOnItemSelectedListener { item ->
+        bottomNav.setOnItemSelectedListener { item ->
             if (currentSelectedItem == item.itemId) {
                 return@setOnItemSelectedListener true
             }
@@ -97,38 +106,12 @@ class KitchenHomeActivity : AppCompatActivity() {
         }
 
         // Sync selection on launch (especially if restored)
-        binding.kitchenBottomNavigation.selectedItemId = currentSelectedItem
+        bottomNav.selectedItemId = currentSelectedItem
 
         // --- NEW: DYNAMIC BACKSTACK MONITOR TO HIDE/SHOW BOTTOM NAV ---
         supportFragmentManager.addOnBackStackChangedListener {
-            // Trigger insets update to refresh visibility based on new backstack count
-            ViewCompat.requestApplyInsets(binding.main)
-        }
-
-        // Edge To Edge Handler & Keyboard Visibility Monitor
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { _, insets ->
-            val statusBars = insets.getInsets(WindowInsetsCompat.Type.statusBars())
-            val navigationBars = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
-            val backStackCount = supportFragmentManager.backStackEntryCount
-
-            // 1. Pad top of container for status bar
-            binding.kitchenFragmentContainer.setPadding(0, statusBars.top, 0, 0)
-
-            // 2. Hide bottom navigation if keyboard is visible OR if we are in a deep screen (backstack > 0)
-            val shouldHideBottomNav = imeVisible || backStackCount > 0
-            
-            if (shouldHideBottomNav) {
-                binding.bottomNavContainer.visibility = View.GONE
-                // When hidden, ensure container doesn't have extra bottom padding
-                // and its constraints let it fill the bottom area (clearing nav bar)
-                binding.kitchenFragmentContainer.updatePadding(bottom = navigationBars.bottom)
-            } else {
-                binding.bottomNavContainer.visibility = View.VISIBLE
-                binding.kitchenFragmentContainer.updatePadding(bottom = 0)
-            }
-
-            insets
+            val isSubScreen = supportFragmentManager.backStackEntryCount > 0
+            binding.incBottomNav.bottomNavContainer.visibility = if (isSubScreen) View.GONE else View.VISIBLE
         }
 
         // Optimized Back Press Routing
@@ -147,7 +130,7 @@ class KitchenHomeActivity : AppCompatActivity() {
 
                 // Standard "Root Home" behavior: Back to first tab, then finish with double-tap
                 if (currentSelectedItem != R.id.kitchen_orderFragment) {
-                    binding.kitchenBottomNavigation.selectedItemId = R.id.kitchen_orderFragment
+                    bottomNav.selectedItemId = R.id.kitchen_orderFragment
                 } else {
                     if (backPressedTime + 2000 > System.currentTimeMillis()) {
                         finish()
@@ -188,16 +171,16 @@ class KitchenHomeActivity : AppCompatActivity() {
         val canAccessInventory = AppRoleConstants.isManagerRole(role) || com.multirestro.app.utils.AppRoleConstants.isKitchenRole(role)
         
         if (!canAccessInventory) {
-            binding.kitchenBottomNavigation.menu.findItem(R.id.kitchen_inventoryFragment)?.isVisible = false
+            binding.incBottomNav.sharedBottomNavigation.menu.findItem(R.id.kitchen_inventoryFragment)?.isVisible = false
         }
     }
 
     fun hideBottomNavigation() {
-        binding.bottomNavContainer.visibility = View.GONE
+        binding.incBottomNav.bottomNavContainer.visibility = View.GONE
     }
 
     fun showBottomNavigation() {
-        binding.bottomNavContainer.visibility = View.VISIBLE
+        binding.incBottomNav.bottomNavContainer.visibility = View.VISIBLE
     }
 
     /**

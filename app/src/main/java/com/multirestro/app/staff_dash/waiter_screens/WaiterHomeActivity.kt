@@ -17,6 +17,7 @@ import com.multirestro.app.utils.SessionManager
 import com.multirestro.app.notifications.NotificationPermissionHelper
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -45,18 +46,18 @@ class WaiterHomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
         binding = ActivityWaiterHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(0, systemBars.top, 0, 0)
-            insets
-        }
-
         permissionHelper = NotificationPermissionHelper(this)
         sessionManager = SessionManager(this)
-        bottomNav = binding.waiterBottomNavigation
+        bottomNav = binding.incBottomNav.sharedBottomNavigation
+        bottomNav.inflateMenu(R.menu.waiter_bottom_nav_menu)
 
         setupBottomNavigation()
         setupBackstackListener()
@@ -113,7 +114,7 @@ class WaiterHomeActivity : AppCompatActivity() {
     private fun setupBackstackListener() {
         supportFragmentManager.addOnBackStackChangedListener {
             val isSubScreen = supportFragmentManager.backStackEntryCount > 0
-            binding.bottomNavContainer.visibility = if (isSubScreen) View.GONE else View.VISIBLE
+            binding.incBottomNav.bottomNavContainer.visibility = if (isSubScreen) View.GONE else View.VISIBLE
         }
     }
 
@@ -194,8 +195,8 @@ class WaiterHomeActivity : AppCompatActivity() {
         )
     }
 
-    fun hideBottomNavigation() { binding.bottomNavContainer.visibility = View.GONE }
-    fun showBottomNavigation() { binding.bottomNavContainer.visibility = View.VISIBLE }
+    fun hideBottomNavigation() { binding.incBottomNav.bottomNavContainer.visibility = View.GONE }
+    fun showBottomNavigation() { binding.incBottomNav.bottomNavContainer.visibility = View.VISIBLE }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)

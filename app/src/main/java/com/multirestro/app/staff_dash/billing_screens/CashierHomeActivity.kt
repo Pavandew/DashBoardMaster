@@ -56,7 +56,8 @@ class CashierHomeActivity : AppCompatActivity() {
 
         permissionHelper = NotificationPermissionHelper(this)
         sessionManager = SessionManager(this)
-        bottomNav = binding.billingBottomNavigation
+        bottomNav = binding.incBottomNav.sharedBottomNavigation
+        bottomNav.inflateMenu(R.menu.cashier_bottom_nav_menu)
 
         setupBottomNavigation()
         setupBackstackListener()
@@ -113,7 +114,7 @@ class CashierHomeActivity : AppCompatActivity() {
     private fun setupBackstackListener() {
         supportFragmentManager.addOnBackStackChangedListener {
             val isSubScreen = supportFragmentManager.backStackEntryCount > 0
-            binding.bottomNavContainer.visibility = if (isSubScreen) View.GONE else View.VISIBLE
+            binding.incBottomNav.bottomNavContainer.visibility = if (isSubScreen) View.GONE else View.VISIBLE
         }
     }
 
@@ -193,8 +194,8 @@ class CashierHomeActivity : AppCompatActivity() {
         )
     }
 
-    fun hideBottomNavigation() { binding.bottomNavContainer.visibility = View.GONE }
-    fun showBottomNavigation() { binding.bottomNavContainer.visibility = View.VISIBLE }
+    fun hideBottomNavigation() { binding.incBottomNav.bottomNavContainer.visibility = View.GONE }
+    fun showBottomNavigation() { binding.incBottomNav.bottomNavContainer.visibility = View.VISIBLE }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)

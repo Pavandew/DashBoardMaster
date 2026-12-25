@@ -5,8 +5,10 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import com.multirestro.app.R
 import com.multirestro.app.databinding.ActivityMasterHomeBinding
@@ -45,14 +47,21 @@ class MasterHomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         Log.d(TAG, "onCreate: HomeActivity initialized")
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         binding = ActivityMasterHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         permissionHelper = NotificationPermissionHelper(this)
 
-        bottomNav = binding.hostBottomNav
+        bottomNav = binding.incBottomNav.sharedBottomNavigation
+        bottomNav.inflateMenu(R.menu.bottom_nav_menu)
 
         setupBottomNavigation()
         setupDrawer()
@@ -183,7 +192,7 @@ class MasterHomeActivity : AppCompatActivity() {
 
         currentTag = tag
 
-        bottomNav.visibility =
+        binding.incBottomNav.bottomNavContainer.visibility =
             if (tag == TAG_CHANGE_PASSWORD)
                 View.GONE
             else
