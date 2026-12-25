@@ -57,6 +57,19 @@ abstract class BaseViewCartFragment : Fragment() {
         setupRecyclerView()
         observeCartStateFlow()
         setupBottomButton()
+
+        // Adjust bottom buttons margin dynamically to sit safely above system navigation bar
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.llBottomButtons) { v, insets ->
+            val navInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
+            val baseMargin = (16 * resources.displayMetrics.density).toInt()
+            val params = v.layoutParams as? ViewGroup.MarginLayoutParams
+            if (params != null) {
+                val extraInset = if (navInsets.bottom > 0) Math.min(navInsets.bottom, (16 * resources.displayMetrics.density).toInt()) else 0
+                params.bottomMargin = baseMargin + extraInset
+                v.layoutParams = params
+            }
+            insets
+        }
     }
 
     /**

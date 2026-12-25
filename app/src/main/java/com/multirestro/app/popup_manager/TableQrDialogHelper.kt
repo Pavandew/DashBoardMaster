@@ -1,5 +1,6 @@
-package com.multirestro.app.utils
+package com.multirestro.app.popup_manager
 
+import android.R
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
 import com.multirestro.app.databinding.DialogTableQrBinding
+import com.multirestro.app.utils.LegalNavigationUtils
+import com.multirestro.app.utils.QRCodeGenerator
 import java.io.File
 import java.io.FileOutputStream
 
@@ -25,7 +28,7 @@ object TableQrDialogHelper {
             .setView(binding.root)
             .create()
 
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setBackgroundDrawableResource(R.color.transparent)
 
         // Construct the digital customer ordering portal URL matching RestroOne-WebApp
         val orderingUrl = "https://restroone-webapp.web.app/customer-order/?restaurantId=$restaurantId&tableId=$tableId&tableName=$tableName"

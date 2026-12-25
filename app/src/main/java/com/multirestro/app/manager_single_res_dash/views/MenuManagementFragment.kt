@@ -22,7 +22,7 @@ import com.multirestro.app.manager_single_res_dash.utils.AddCategoryBottomSheet
 import com.multirestro.app.manager_single_res_dash.viewModel.MenuManagementViewModel
 import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.AppRoleConstants
-import com.multirestro.app.utils.MenuDialogHelper
+import com.multirestro.app.popup_manager.MenuDialogHelper
 import com.multirestro.app.utils.SessionManager
 import kotlinx.coroutines.launch
 

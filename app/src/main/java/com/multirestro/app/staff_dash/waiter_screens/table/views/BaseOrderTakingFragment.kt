@@ -143,10 +143,11 @@ abstract class BaseOrderTakingFragment : Fragment() {
         // Adjust View Cart button margin dynamically to sit safely above system navigation bar
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.btnViewCart) { view, insets ->
             val navInsets = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())
-            val baseMargin = (12 * resources.displayMetrics.density).toInt()
+            val baseMargin = (16 * resources.displayMetrics.density).toInt()
             val params = view.layoutParams as? ViewGroup.MarginLayoutParams
             if (params != null) {
-                params.bottomMargin = navInsets.bottom + baseMargin
+                val extraInset = if (navInsets.bottom > 0) Math.min(navInsets.bottom, (16 * resources.displayMetrics.density).toInt()) else 0
+                params.bottomMargin = baseMargin + extraInset
                 view.layoutParams = params
             }
             insets

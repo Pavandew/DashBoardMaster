@@ -29,8 +29,7 @@ import com.multirestro.app.staff_dash.waiter_screens.order.repo.OrderDetailRepos
 import com.multirestro.app.staff_dash.waiter_screens.order.viewModel.OrderDetailViewModel
 import com.multirestro.app.staff_dash.waiter_screens.table.views.WaiterOrderTakingFragment
 import com.multirestro.app.utils.AppRoleConstants
-import com.multirestro.app.utils.ManagerPinVerificationDialog
-import kotlinx.coroutines.delay
+import com.multirestro.app.popup_manager.ManagerPinVerificationDialog
 import kotlinx.coroutines.launch
 
 class OrderDetailExpansionFragment : Fragment() {

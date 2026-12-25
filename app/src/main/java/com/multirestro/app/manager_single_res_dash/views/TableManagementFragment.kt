@@ -20,9 +20,8 @@ import com.multirestro.app.manager_single_res_dash.uistate.TableUiState
 import com.multirestro.app.manager_single_res_dash.utils.AddFloorBottomSheet
 import com.multirestro.app.manager_single_res_dash.viewModel.TableManagementViewModel
 import com.multirestro.app.manager_single_res_dash.table_management.adapter.FloorListAdapter
-import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.AppRoleConstants
-import com.multirestro.app.utils.MenuDialogHelper
+import com.multirestro.app.popup_manager.MenuDialogHelper
 import com.multirestro.app.utils.SessionManager
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch

@@ -16,15 +16,24 @@ class TaxSettingsRepository(
     }
 
     /**
-     * Fetches Tax Settings from Firestore for a given owner/restaurant ID.
+     * Fetches Tax Settings from Firestore for a given owner/restaurant ID with session cache fallback.
      */
-    suspend fun getTaxSettings(ownerUid: String): Result<TaxSettings> {
+    suspend fun getTaxSettings(ownerUid: String, sessionManager: com.multirestro.app.utils.SessionManager? = null): Result<TaxSettings> {
         return try {
-            Log.d(TAG, "Fetching tax settings for restaurant/user: $ownerUid")
+            val cachedModel = sessionManager?.getCachedRestaurantDetails()
+            if (cachedModel != null && sessionManager.isRestaurantDetailsCacheValid()) {
+                Log.d(TAG, "getTaxSettings: Returning tax settings from local cache (0 Firestore reads)")
+                return Result.success(cachedModel.getEffectiveTaxSettings())
+            }
+
+            Log.d(TAG, "Fetching tax settings from Firestore for restaurant/user: $ownerUid")
             val docRef = RestaurantPathHelper.getRestaurantDocRef(ownerUid)
             val doc = docRef.get().await()
 
             val regModel = doc.toObject(RegistrationDataModel::class.java)
+            if (regModel != null && sessionManager != null) {
+                sessionManager.saveRestaurantDetails(regModel)
+            }
             val settings = regModel?.getEffectiveTaxSettings() ?: TaxSettings()
             
             Log.i(TAG, "Tax settings loaded successfully: rate=${settings.defaultTaxRate}%, label=${settings.taxLabel}")

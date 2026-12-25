@@ -16,15 +16,24 @@ class ReceiptSettingsRepository(
     }
 
     /**
-     * Fetches Receipt/Billing Printer Settings from Firestore for a given owner/restaurant ID.
+     * Fetches Receipt/Billing Printer Settings from Firestore for a given owner/restaurant ID with session cache fallback.
      */
-    suspend fun getReceiptSettings(ownerUid: String): Result<BillingPrinterSettings> {
+    suspend fun getReceiptSettings(ownerUid: String, sessionManager: com.multirestro.app.utils.SessionManager? = null): Result<BillingPrinterSettings> {
         return try {
+            val cachedModel = sessionManager?.getCachedRestaurantDetails()
+            if (cachedModel != null && sessionManager.isRestaurantDetailsCacheValid()) {
+                Log.d(TAG, "getReceiptSettings: Returning receipt settings from local cache (0 Firestore reads)")
+                return Result.success(cachedModel.getEffectiveBillingPrinterSettings())
+            }
+
             Log.d(TAG, "Fetching receipt settings for restaurant/user: $ownerUid")
             val docRef = RestaurantPathHelper.getRestaurantDocRef(ownerUid)
             val doc = docRef.get().await()
 
             val regModel = doc.toObject(RegistrationDataModel::class.java)
+            if (regModel != null && sessionManager != null) {
+                sessionManager.saveRestaurantDetails(regModel)
+            }
             val settings = regModel?.getEffectiveBillingPrinterSettings() ?: BillingPrinterSettings()
             
             Log.i(TAG, "Receipt settings loaded: prefix=${settings.invoicePrefix}, size=${settings.printSize}")

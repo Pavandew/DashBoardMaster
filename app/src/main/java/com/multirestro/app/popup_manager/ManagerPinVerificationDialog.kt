@@ -1,10 +1,12 @@
-package com.multirestro.app.utils
+package com.multirestro.app.popup_manager
 
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.multirestro.app.databinding.DialogManagerPinVerificationBinding
+import com.multirestro.app.utils.RestaurantPathHelper
+import com.multirestro.app.utils.SessionManager
 
 /**
  * Reusable Manager PIN Verification Popup Dialog.

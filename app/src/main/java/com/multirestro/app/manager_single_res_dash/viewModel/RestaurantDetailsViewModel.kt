@@ -20,11 +20,16 @@ class RestaurantDetailsViewModel : ViewModel() {
 
     /**
      * Fetches restaurant details using the repository and updates the UI state.
-     * Implements "Fast-Open" by checking local cache first.
+     * Implements "Fast-Open" by checking local cache first with a 5-minute TTL to save Firestore reads.
      */
-    fun fetchRestaurantDetails(restaurantId: String, sessionManager: SessionManager) {
-        // 1. FAST-OPEN: Try to load from cache immediately
+    fun fetchRestaurantDetails(
+        restaurantId: String,
+        sessionManager: SessionManager,
+        forceRefresh: Boolean = false
+    ) {
         val cachedData = sessionManager.getCachedRestaurantDetails()
+        val isCacheFresh = sessionManager.isRestaurantDetailsCacheValid(5 * 60 * 1000L)
+
         if (cachedData != null) {
             Log.d("ResDetailsVM", "Fast-Open: Emitting cached restaurant details")
             _uiState.value = RestaurantDetailsUiState.Success(cachedData)
@@ -32,7 +37,13 @@ class RestaurantDetailsViewModel : ViewModel() {
             _uiState.value = RestaurantDetailsUiState.Loading
         }
 
-        // 2. BACKGROUND REFRESH: Fetch from Firestore
+        // Skip redundant background Firestore reads if cache is fresh (< 5 mins old) and not force refreshed
+        if (isCacheFresh && !forceRefresh) {
+            Log.d("ResDetailsVM", "Cache is fresh (< 5 mins). Skipping redundant Firestore read!")
+            return
+        }
+
+        // BACKGROUND REFRESH: Fetch from Firestore only if cache is missing/stale or forceRefresh is true
         viewModelScope.launch {
             Log.d("ResDetailsVM", "Background Refresh: Fetching latest details for ID: $restaurantId")
             
@@ -40,7 +51,6 @@ class RestaurantDetailsViewModel : ViewModel() {
             
             result.onSuccess { details ->
                 if (details != null) {
-                    // Update cache and state
                     sessionManager.saveRestaurantDetails(details)
                     _uiState.value = RestaurantDetailsUiState.Success(details)
                 } else if (_uiState.value !is RestaurantDetailsUiState.Success) {

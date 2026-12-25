@@ -23,7 +23,7 @@ import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.multirestro.app.staff_dash.billing_screens.CashierHomeActivity
 import com.multirestro.app.staff_dash.kitchen_screens.KitchenHomeActivity
 import com.multirestro.app.utils.AppRoleConstants
-import com.multirestro.app.utils.DeleteDialogHelper
+import com.multirestro.app.popup_manager.DeleteDialogHelper
 import com.multirestro.app.utils.SessionManager
 import kotlinx.coroutines.launch
 

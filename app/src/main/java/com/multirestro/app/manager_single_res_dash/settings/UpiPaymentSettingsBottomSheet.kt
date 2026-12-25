@@ -120,8 +120,10 @@ class UpiPaymentSettingsBottomSheet : BottomSheetDialogFragment() {
                 }
 
                 val updates = mapOf(
-                    "upiId" to upiId,
-                    "upiQrUrl" to updatedQrUrl
+                    "upiSettings" to mapOf(
+                        "upiId" to upiId,
+                        "upiQrUrl" to updatedQrUrl
+                    )
                 )
                 val docRef = RestaurantPathHelper.getRestaurantDocRef(ownerUid)
                 docRef.set(updates, SetOptions.merge()).await()

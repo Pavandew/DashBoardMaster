@@ -115,11 +115,13 @@ class ServiceChargeSettingsBottomSheet : BottomSheetDialogFragment() {
                 Log.d(TAG, "Saving Service Charge Rules to Firestore: enabled=$isEnabled, rate=$percent%, label=$label")
 
                 val serviceChargeUpdates = mapOf(
-                    "serviceChargeEnabled" to isEnabled,
-                    "serviceChargePercent" to percent,
-                    "serviceChargeLabel" to label,
-                    "serviceChargeDineInOnly" to isDineInOnly,
-                    "serviceChargeApplyTax" to isApplyTax
+                    "serviceChargeSettings" to mapOf(
+                        "enabled" to isEnabled,
+                        "percent" to percent,
+                        "label" to label,
+                        "dineInOnly" to isDineInOnly,
+                        "applyTax" to isApplyTax
+                    )
                 )
 
                 // 1. Update Firestore restaurant document using RestaurantPathHelper

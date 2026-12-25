@@ -19,8 +19,7 @@ import com.multirestro.app.manager_single_res_dash.models.TableData
 import com.multirestro.app.manager_single_res_dash.uistate.TableItemUiState
 import com.multirestro.app.manager_single_res_dash.viewModel.TableItemListViewModel
 import com.multirestro.app.manager_single_res_dash.table_management.adapter.AddTableListAdapter
-import com.multirestro.app.utils.AppConstants
-import com.multirestro.app.utils.MenuDialogHelper
+import com.multirestro.app.popup_manager.MenuDialogHelper
 import com.multirestro.app.utils.SessionManager
 import com.multirestro.app.qrcode.TableQrDialogHelper
 import com.multirestro.app.utils.AppRoleConstants

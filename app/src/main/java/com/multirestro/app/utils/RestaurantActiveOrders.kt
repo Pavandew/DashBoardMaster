@@ -3,6 +3,8 @@ package com.multirestro.app.utils
 import android.util.Log
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,6 +27,7 @@ object RestaurantActiveOrders {
 
     private val sharedScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val sharedStreams = ConcurrentHashMap<String, SharedFlow<List<DocumentSnapshot>>>()
+    private val activeRegistrations = ConcurrentHashMap<String, ListenerRegistration>()
 
     /**
      * Real-time shared stream of all active orders for a given restaurant using collectionGroup.
@@ -45,6 +48,15 @@ object RestaurantActiveOrders {
 
                 val registration = query.addSnapshotListener { snapshot, error ->
                     if (error != null) {
+                        val isAuthOrPermissionError = error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED ||
+                                error.code == FirebaseFirestoreException.Code.UNAUTHENTICATED ||
+                                error.code.name.contains("PERMISSION", ignoreCase = true) ||
+                                error.message?.contains("PERMISSION_DENIED", ignoreCase = true) == true
+
+                        if (isAuthOrPermissionError) {
+                            Log.i(TAG, "Active orders snapshot listener closed cleanly for $id during auth state change.")
+                            return@addSnapshotListener
+                        }
                         Log.e(TAG, "Error in active_orders collectionGroup listener for $id: ${error.message}", error)
                         return@addSnapshotListener
                     }
@@ -54,9 +66,12 @@ object RestaurantActiveOrders {
                     trySendBlocking(docs)
                 }
 
+                activeRegistrations[id] = registration
+
                 awaitClose {
                     Log.d(TAG, "Dismantling SHARED active_orders collectionGroup listener for $id")
                     registration.remove()
+                    activeRegistrations.remove(id)
                 }
             }
                 .buffer(Channel.UNLIMITED)
@@ -69,6 +84,22 @@ object RestaurantActiveOrders {
                     replay = 1
                 )
         }
+    }
+
+    /**
+     * Instantly detaches all active Firestore snapshot listeners and clears cached streams on logout.
+     */
+    fun clearAll() {
+        Log.d(TAG, "clearAll: Detaching ${activeRegistrations.size} active Firestore snapshot registrations immediately.")
+        activeRegistrations.values.forEach { registration ->
+            try {
+                registration.remove()
+            } catch (e: Exception) {
+                Log.w(TAG, "clearAll: Error removing registration: ${e.message}")
+            }
+        }
+        activeRegistrations.clear()
+        sharedStreams.clear()
     }
 
     /**

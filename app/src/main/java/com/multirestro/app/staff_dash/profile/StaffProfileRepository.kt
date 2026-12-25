@@ -50,6 +50,8 @@ class StaffProfileRepository(
                 } else {
                     trySend(Result.failure(Exception("Staff profile could not be parsed.")))
                 }
+            } else if (snapshot != null && snapshot.metadata.isFromCache) {
+                Log.d(TAG, "📦 [REPO] Cold local cache snapshot missing staff doc; awaiting Firestore server response...")
             } else {
                 trySend(Result.failure(Exception("Staff profile does not exist.")))
             }

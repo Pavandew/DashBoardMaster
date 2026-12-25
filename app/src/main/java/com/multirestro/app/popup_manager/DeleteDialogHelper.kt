@@ -1,5 +1,6 @@
-package com.multirestro.app.utils
+package com.multirestro.app.popup_manager
 
+import android.R
 import android.content.Context
 import android.view.LayoutInflater
 import androidx.appcompat.app.AlertDialog
@@ -27,7 +28,7 @@ object DeleteDialogHelper {
             .setView(binding.root)
             .create()
 
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        dialog.window?.setBackgroundDrawableResource(R.color.transparent)
 
         binding.btnDeleteCancel.setOnClickListener {
             dialog.dismiss()

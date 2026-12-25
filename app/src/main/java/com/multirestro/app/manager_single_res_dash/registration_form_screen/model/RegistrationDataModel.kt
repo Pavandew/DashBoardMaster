@@ -547,6 +547,9 @@ data class RegistrationDataModel(
             // Essential Top-Level Identifiers for queries and security rules
             AppConstants.FIELD_RESTAURANT_NAME to effectiveRestaurant.restaurantName,
             "ownerName" to effectiveOwner.ownerFullName,
+            "ownerMobile" to effectiveOwner.ownerMobile,
+            "mobile" to getUnifiedMobile(),
+            "phone" to getUnifiedMobile(),
             "ownerUid" to cleanUid,
             "restaurantId" to cleanResId,
             "updatedAt" to System.currentTimeMillis(),

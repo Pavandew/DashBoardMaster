@@ -216,12 +216,19 @@ class SessionManager(context: Context) {
         val logo = data.restaurantLogoUri ?: data.billingPrinterSettings.restaurantLogoUri ?: ""
         prefs.edit {
             putString(AppConstants.KEY_RESTAURANT_DETAILS, json)
+            putLong("key_restaurant_details_last_fetch", System.currentTimeMillis())
             if (logo.startsWith("http://") || logo.startsWith("https://")) {
                 putString("restaurantLogoUrl", logo)
             } else {
                 remove("restaurantLogoUrl")
             }
         }
+    }
+
+    fun isRestaurantDetailsCacheValid(maxAgeMs: Long = 5 * 60 * 1000L): Boolean {
+        val json = prefs.getString(AppConstants.KEY_RESTAURANT_DETAILS, null) ?: return false
+        val lastFetch = prefs.getLong("key_restaurant_details_last_fetch", 0L)
+        return (System.currentTimeMillis() - lastFetch) < maxAgeMs
     }
 
     fun getCachedRestaurantDetails(): RegistrationDataModel? {

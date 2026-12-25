@@ -19,9 +19,8 @@ import com.multirestro.app.manager_single_res_dash.adapter.FoodItemListAdapter
 import com.multirestro.app.manager_single_res_dash.models.MenuFoodItemsData
 import com.multirestro.app.manager_single_res_dash.uistate.MenuItemUiState
 import com.multirestro.app.manager_single_res_dash.viewModel.MenuItemViewModel
-import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.AppRoleConstants
-import com.multirestro.app.utils.MenuDialogHelper
+import com.multirestro.app.popup_manager.MenuDialogHelper
 import com.multirestro.app.utils.SessionManager
 import kotlinx.coroutines.launch
 

@@ -124,7 +124,7 @@ class SubscriptionRepository(private val context: Context) {
                         val planId = subDoc.getString("planId")
                         val autoRenew = subDoc.getBoolean("autoRenew") ?: true
 
-                        val daysLeft = if (expiry > now) ((expiry - now) / (1000 * 60 * 60 * 24)).toInt() else 0
+                        val daysLeft = if (expiry > now) kotlin.math.ceil((expiry - now).toDouble() / (1000 * 60 * 60 * 24)).toInt() else 0
                         val status = parseSubscriptionStatus(statusStr, daysLeft)
 
                         val info = UserSubscriptionInfo(
@@ -165,7 +165,7 @@ class SubscriptionRepository(private val context: Context) {
                     }
 
                     val autoRenew = subMap["autoRenew"] as? Boolean ?: true
-                    val daysLeft = if (expiry > now) ((expiry - now) / (1000 * 60 * 60 * 24)).toInt() else 0
+                    val daysLeft = if (expiry > now) kotlin.math.ceil((expiry - now).toDouble() / (1000 * 60 * 60 * 24)).toInt() else 0
                     val status = parseSubscriptionStatus(statusStr, daysLeft)
 
                     val info = UserSubscriptionInfo(

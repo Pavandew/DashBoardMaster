@@ -41,9 +41,10 @@ class LogoutManager(private val context: Context) {
         Log.i(TAG, "executeUniversalLogout: Initializing application-wide session termination framework sequence.")
 
         try {
-            // 0. Stop background services
+            // 0. Stop background services & clear active real-time listeners
             val kitchenServiceIntent = Intent(context, KitchenNotificationService::class.java)
             context.stopService(kitchenServiceIntent)
+            RestaurantActiveOrders.clearAll()
 
             // 1. Invalidate Firebase Auth cloud access session token safely
             if (FirebaseAuth.getInstance().currentUser != null) {
