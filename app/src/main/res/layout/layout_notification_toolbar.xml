@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="56dp"
     android:background="@color/white"
-    android:elevation="6dp"
+    android:elevation="4dp"
     android:paddingHorizontal="16dp">
 
     <ImageView
@@ -18,22 +18,23 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/white" />
+        app:tint="#111827" />
 
     <TextView
         android:id="@+id/tvNotificationToolbarTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="start"
+        android:gravity="center"
         android:text="@string/title_live_alerts"
-        android:textColor="#222222"
-        android:textSize="18sp"
+        android:textColor="#111827"
+        android:textSize="17sp"
         android:textStyle="bold"
         android:ellipsize="end"
         android:maxLines="1"
+        android:layout_marginHorizontal="32dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/tvMarkAllReadAction"
-        app:layout_constraintStart_toEndOf="@id/btnToolbarBack"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView

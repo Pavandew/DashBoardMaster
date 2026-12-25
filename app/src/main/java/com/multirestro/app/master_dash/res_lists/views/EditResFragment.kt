@@ -44,16 +44,16 @@ class EditResFragment : Fragment() {
         super.onResume()
 
         requireActivity()
-            .findViewById<View>(R.id.host_bottom_nav)
-            .visibility = View.GONE
+            .findViewById<View>(R.id.inc_bottom_nav)
+            ?.visibility = View.GONE
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
 
         requireActivity()
-            .findViewById<View>(R.id.host_bottom_nav)
-            .visibility = View.VISIBLE
+            .findViewById<View>(R.id.inc_bottom_nav)
+            ?.visibility = View.VISIBLE
 
         _binding = null
     }
@@ -74,8 +74,6 @@ class EditResFragment : Fragment() {
         binding.editResToolbar.toolbarImgMenu.setOnClickListener {
             goBack()
         }
-
-        binding.editResToolbar.toolbarImgNotification.visibility = View.GONE
     }
 
     // Form Fields

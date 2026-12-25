@@ -5,19 +5,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/customToolbar"
     android:layout_width="match_parent"
-    android:layout_height="64dp"
+    android:layout_height="56dp"
     android:background="@color/white"
-    android:elevation="4dp"
-    android:translationZ="4dp"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="5dp"
-    android:paddingBottom="5dp">
+    android:elevation="4dp">
 
     <!-- Back Button (Shown on sub-screens) -->
     <ImageView
         android:id="@+id/toolbar_imgMenu"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="16dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"
@@ -34,7 +31,6 @@
         android:id="@+id/toolbar_title_container"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
         android:gravity="center"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -51,7 +47,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:textColor="#111827"
-            android:textSize="17.5sp"
+            android:textSize="17sp"
             android:textStyle="bold"
             tools:text="Screen Title" />
 
@@ -92,6 +88,7 @@
         android:id="@+id/tvToolbarEndText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
         android:textColor="#EF4444"
         android:textSize="14sp"
         android:textStyle="bold"
@@ -105,6 +102,7 @@
         android:id="@+id/toolbar_imgNotification"
         android:layout_width="26dp"
         android:layout_height="26dp"
+        android:layout_marginEnd="16dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"

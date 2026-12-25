@@ -106,7 +106,6 @@ class ChangePasswordFragment : Fragment() {
         binding.settingsToolbar.toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
         binding.settingsToolbar.toolbarImgMenu.visibility = View.VISIBLE
         binding.settingsToolbar.toolbarImgProfile.visibility = View.GONE
-        binding.settingsToolbar.toolbarImgNotification.visibility = View.GONE
 
         binding.settingsToolbar.toolbarImgMenu.setOnClickListener {
             Log.d(TAG, "Toolbar: Back/Menu icon clicked")

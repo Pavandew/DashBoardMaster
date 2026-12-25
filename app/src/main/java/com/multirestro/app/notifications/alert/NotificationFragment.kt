@@ -145,7 +145,7 @@ class NotificationFragment : Fragment() {
         val toolbar = binding.notificationToolbar
         isInSelectionMode = false
         toolbar.tvNotificationToolbarTitle.text = getString(R.string.title_live_alerts)
-        toolbar.tvNotificationToolbarTitle.gravity = android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+        toolbar.tvNotificationToolbarTitle.gravity = android.view.Gravity.CENTER
 
         val role = sessionManager.getRole()
         val isManager = AppRoleConstants.isManagerRole(role)
