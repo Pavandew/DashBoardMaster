@@ -5,6 +5,7 @@ import com.multirestro.app.manager_single_res_dash.settings.ManagerSettingsFragm
 import com.multirestro.app.manager_single_res_dash.views.CustomerManagementFragment
 import com.multirestro.app.manager_single_res_dash.views.ManagerDashboardFragment
 import com.multirestro.app.manager_single_res_dash.views.MenuManagementFragment
+import com.multirestro.app.manager_single_res_dash.views.OffersRewardsFragment
 import com.multirestro.app.manager_single_res_dash.views.ReportsAnalyticsFragment
 import com.multirestro.app.manager_single_res_dash.views.StaffManagementFragment
 import com.multirestro.app.manager_single_res_dash.views.TableManagementFragment
@@ -149,7 +150,7 @@ object DrawerMenuFactory {
                         id = 13,
                         title = "Offers & Discounts",
                         iconRes = R.drawable.ic_discount_24dp,
-                        fragmentClass = null,
+                        fragmentClass = OffersRewardsFragment::class.java,
                         parentHeaderId = 400
                     )
                 )
