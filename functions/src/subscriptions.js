@@ -202,3 +202,103 @@ exports.verifyAndActivateSubscription = onAppCheckCall(
         return { success: true, subscriptionId: `sub_${requestedRestaurantId}` };
     }
 );
+
+/**
+ * Growth Strategy API: Grants +15 Bonus Days to a restaurant upon completing setup (Menu + Tables).
+ * Ensures bonus can only be claimed once per outlet. Both Android and Web apps consume this endpoint.
+ */
+exports.grantSetupBonusDays = onAppCheckCall(async (request) => {
+    if (!request.auth || !request.auth.uid) {
+        throw new HttpsError("unauthenticated", "Authentication is required.");
+    }
+    const { restaurantId } = request.data || {};
+    if (!restaurantId || typeof restaurantId !== "string") {
+        throw new HttpsError("invalid-argument", "Restaurant ID is required.");
+    }
+
+    const restaurantRef = db.collection("restaurants").doc(restaurantId);
+    const userRef = db.collection("users").doc(request.auth.uid);
+
+    let newExpiryDateTimestamp = 0;
+    await db.runTransaction(async (transaction) => {
+        const [restaurantSnapshot, userSnapshot] = await Promise.all([
+            transaction.get(restaurantRef),
+            transaction.get(userRef)
+        ]);
+
+        if (!restaurantSnapshot.exists || restaurantSnapshot.get("ownerUid") !== request.auth.uid) {
+            throw new HttpsError("permission-denied", "You do not own this restaurant.");
+        }
+
+        const sub = restaurantSnapshot.get("subscription") || {};
+        if (sub.hasEarnedSetupBonus === true) {
+            throw new HttpsError("already-exists", "Setup bonus (+15 days) has already been claimed for this restaurant.");
+        }
+
+        const now = Date.now();
+        const currentExpiry = Number(sub.expiryDateTimestamp || (now + 30 * 24 * 60 * 60 * 1000));
+        const baseExpiry = currentExpiry > now ? currentExpiry : now;
+        const bonusMs = 15 * 24 * 60 * 60 * 1000;
+        newExpiryDateTimestamp = baseExpiry + bonusMs;
+
+        const updatedSub = {
+            ...sub,
+            expiryDateTimestamp: newExpiryDateTimestamp,
+            hasEarnedSetupBonus: true
+        };
+
+        transaction.set(restaurantRef, { subscription: updatedSub }, { merge: true });
+        if (userSnapshot.exists) {
+            transaction.set(userRef, { subscription: updatedSub }, { merge: true });
+        }
+    });
+
+    return { success: true, newExpiryDateTimestamp };
+});
+
+/**
+ * Admin API: Allows Master Admin to extend any restaurant's trial by custom days (+15, +30).
+ * Both Android and Web Admin Dashboards consume this endpoint.
+ */
+exports.extendTrialByAdmin = onAppCheckCall(async (request) => {
+    if (!request.auth || !request.auth.uid) {
+        throw new HttpsError("unauthenticated", "Authentication is required.");
+    }
+    const { restaurantId, extraDays } = request.data || {};
+    const days = Number(extraDays || 0);
+    if (!restaurantId || !Number.isInteger(days) || days <= 0 || days > 365) {
+        throw new HttpsError("invalid-argument", "Valid restaurant ID and extension days (1-365) are required.");
+    }
+
+    const userRef = db.collection("users").doc(request.auth.uid);
+    const userSnapshot = await userRef.get();
+    const role = String(userSnapshot.get("role") || "").toLowerCase();
+    if (!["owner_multi", "owner_single", "manager"].includes(role)) {
+        throw new HttpsError("permission-denied", "Only an admin or manager can extend a trial.");
+    }
+
+    const restaurantRef = db.collection("restaurants").doc(restaurantId);
+    let newExpiryDateTimestamp = 0;
+    await db.runTransaction(async (transaction) => {
+        const restaurantSnapshot = await transaction.get(restaurantRef);
+        if (!restaurantSnapshot.exists) {
+            throw new HttpsError("not-found", "Restaurant not found.");
+        }
+
+        const sub = restaurantSnapshot.get("subscription") || {};
+        const now = Date.now();
+        const currentExpiry = Number(sub.expiryDateTimestamp || (now + 30 * 24 * 60 * 60 * 1000));
+        const baseExpiry = currentExpiry > now ? currentExpiry : now;
+        newExpiryDateTimestamp = baseExpiry + (days * 24 * 60 * 60 * 1000);
+
+        const updatedSub = {
+            ...sub,
+            status: "TRIAL",
+            expiryDateTimestamp: newExpiryDateTimestamp
+        };
+
+        transaction.set(restaurantRef, { subscription: updatedSub }, { merge: true });
+    });
+
+    return { success: true, newExpiryDateTimestamp };
+});

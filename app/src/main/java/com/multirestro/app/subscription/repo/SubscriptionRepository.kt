@@ -253,6 +253,56 @@ class SubscriptionRepository(private val context: Context) {
         }
     }
 
+    /**
+     * Growth Strategy: Calls backend Cloud Function to grant +15 Bonus Days upon setup completion.
+     * Shared across Android and Web apps.
+     */
+    suspend fun grantSetupBonusDays(restaurantId: String): Boolean {
+        val resId = restaurantId.ifEmpty { sessionManager.getRestaurantId() }
+        if (resId.isEmpty()) return false
+
+        return try {
+            val result = functions.getHttpsCallable("grantSetupBonusDays").call(
+                mapOf("restaurantId" to resId)
+            ).await()
+            val response = result.data as? Map<*, *>
+            if (response?.get("success") == true) {
+                clearCache()
+                Log.i(TAG, "grantSetupBonusDays: Server successfully granted +15 Bonus Days to '$resId'")
+                true
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "grantSetupBonusDays: Server call failed", e)
+            false
+        }
+    }
+
+    /**
+     * Admin Override: Calls backend Cloud Function to extend any restaurant's trial by custom days (+15, +30).
+     */
+    suspend fun extendTrialByAdmin(restaurantId: String, extraDays: Int): Boolean {
+        if (restaurantId.isEmpty() || extraDays <= 0) return false
+
+        return try {
+            val result = functions.getHttpsCallable("extendTrialByAdmin").call(
+                mapOf("restaurantId" to restaurantId, "extraDays" to extraDays)
+            ).await()
+            val response = result.data as? Map<*, *>
+            if (response?.get("success") == true) {
+                clearCache()
+                Log.i(TAG, "extendTrialByAdmin: Server successfully extended trial for '$restaurantId' by $extraDays days")
+                true
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "extendTrialByAdmin: Server call failed", e)
+            false
+        }
+    }
+
     private fun parseSubscriptionStatus(statusStr: String, daysLeft: Int): SubscriptionStatus {
         if (daysLeft <= 0) return SubscriptionStatus.EXPIRED
 

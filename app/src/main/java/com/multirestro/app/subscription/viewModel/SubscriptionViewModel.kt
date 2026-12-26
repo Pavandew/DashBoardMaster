@@ -173,6 +173,16 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    fun claimSetupBonusDays(onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val success = repository.grantSetupBonusDays("")
+            if (success) {
+                loadSubscriptionData()
+            }
+            onResult(success)
+        }
+    }
+
     fun resetPaymentState() {
         Log.d(TAG, "resetPaymentState: Resetting payment state to Idle")
         _paymentState.value = PaymentState.Idle

@@ -100,6 +100,24 @@ class SubscriptionPlansFragment : Fragment(), PaymentGatewayListener {
     }
 
     private fun setupListeners() {
+        binding.btnClaimBonus.setOnClickListener {
+            binding.btnClaimBonus.isEnabled = false
+            viewModel.claimSetupBonusDays { success ->
+                binding.btnClaimBonus.isEnabled = true
+                if (success) {
+                    com.multirestro.app.popup_manager.SuccessPopupManager(requireContext()).showSuccessPopup(
+                        "🎉 Congratulations! You unlocked +15 Bonus Days! Your trial has been extended."
+                    )
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Bonus days already claimed or setup bonus is not available.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+
         binding.cardTrialPlan.setOnClickListener {
             val state = viewModel.uiState.value
             if (state is SubscriptionUiState.Success) {
