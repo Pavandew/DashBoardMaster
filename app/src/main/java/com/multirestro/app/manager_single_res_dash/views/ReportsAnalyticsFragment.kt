@@ -234,7 +234,7 @@ class ReportsAnalyticsFragment : Fragment() {
             Log.i(TAG, "Action: 'Print Summary' button clicked")
             val state = viewModel.reportState.value
             if (state is com.multirestro.app.staff_dash.waiter_screens.table.uistate.ResourceUiState.Success) {
-                val resName = sessionManager.getRestaurantName().ifEmpty { "Restroone Outlet" }
+                val resName = sessionManager.getRestaurantName().ifEmpty { "MultiRestro Outlet" }
                 val filterLabel = binding.tvActiveDateFilter.text.toString()
                 com.multirestro.app.utils.ReportExportHelper.printReportSummary(
                     context = requireContext(),
@@ -251,7 +251,7 @@ class ReportsAnalyticsFragment : Fragment() {
             Log.i(TAG, "Action: 'Export PDF' button clicked")
             val state = viewModel.reportState.value
             if (state is com.multirestro.app.staff_dash.waiter_screens.table.uistate.ResourceUiState.Success) {
-                val resName = sessionManager.getRestaurantName().ifEmpty { "Restroone Outlet" }
+                val resName = sessionManager.getRestaurantName().ifEmpty { "MultiRestro Outlet" }
                 val filterLabel = binding.tvActiveDateFilter.text.toString()
                 com.multirestro.app.utils.ReportExportHelper.exportReportToPdf(
                     context = requireContext(),

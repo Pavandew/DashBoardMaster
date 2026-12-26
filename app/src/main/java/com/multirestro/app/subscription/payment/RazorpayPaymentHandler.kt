@@ -31,7 +31,7 @@ class RazorpayPaymentHandler(
             checkout.setKeyID(orderDetails.gatewayKeyId)
 
             val options = JSONObject().apply {
-                put("name", "RestroOne")
+                put("name", "MultiRestro")
                 put("description", "Subscription: ${orderDetails.planTitle}")
                 put("theme.color", "#1E88E5")
                 put("currency", orderDetails.currency)

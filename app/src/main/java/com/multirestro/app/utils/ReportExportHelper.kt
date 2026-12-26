@@ -45,7 +45,7 @@ object ReportExportHelper {
         context: Context,
         reportSummary: ReportSummaryModel,
         filterLabel: String,
-        restaurantName: String = "Restroone Outlet"
+        restaurantName: String = "MultiRestro Outlet"
     ) {
         try {
             Log.i(TAG, "exportReportToPdf: Generating PDF for $restaurantName (Filter: $filterLabel)...")
@@ -76,7 +76,7 @@ object ReportExportHelper {
         context: Context,
         reportSummary: ReportSummaryModel,
         filterLabel: String,
-        restaurantName: String = "Restroone Outlet"
+        restaurantName: String = "MultiRestro Outlet"
     ) {
         try {
             Log.i(TAG, "printReportSummary: Spooling print job for $restaurantName...")
@@ -294,7 +294,7 @@ object ReportExportHelper {
         // --- FOOTER ---
         paint.color = Color.parseColor("#94A3B8")
         paint.textSize = 9f
-        canvas.drawText("Generated via Restroone Master Dashboard POS System", 170f, 825f, paint)
+        canvas.drawText("Generated via MultiRestro Master Dashboard POS System", 170f, 825f, paint)
 
         pdfDocument.finishPage(page)
         return pdfDocument

@@ -18,11 +18,11 @@ object LegalNavigationUtils {
 
     private const val TAG = "LegalNavigationUtils"
 
-    const val URL_TERMS = "https://restroone.co.in/terms-and-conditions"
-    const val URL_PRIVACY = "https://restroone.co.in/privacy-policy"
-    const val URL_REFUND = "https://restroone.co.in/refund-policy"
-    const val URL_SUPPORT = "https://restroone.co.in/support"
-    const val URL_DELETE_ACCOUNT = "https://restroone.co.in/delete-account"
+    const val URL_TERMS = "https://multirestro.com/terms-and-conditions"
+    const val URL_PRIVACY = "https://multirestro.com/privacy-policy"
+    const val URL_REFUND = "https://multirestro.com/refund-policy"
+    const val URL_SUPPORT = "https://multirestro.com/support"
+    const val URL_DELETE_ACCOUNT = "https://multirestro.com/delete-account"
 
     fun openWebPage(context: Context, url: String) {
         try {

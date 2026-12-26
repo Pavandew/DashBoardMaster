@@ -30,8 +30,8 @@ object TableQrDialogHelper {
 
         dialog.window?.setBackgroundDrawableResource(R.color.transparent)
 
-        // Construct the digital customer ordering portal URL matching RestroOne-WebApp
-        val orderingUrl = "https://restroone-webapp.web.app/customer-order/?restaurantId=$restaurantId&tableId=$tableId&tableName=$tableName"
+        // Construct the digital customer ordering portal URL matching MultiRestro WebApp
+        val orderingUrl = "https://multirestro.com/customer-order/?restaurantId=$restaurantId&tableId=$tableId&tableName=$tableName"
 
         binding.tvTableInfo.text = "Table: $tableName • Floor: $floorName"
         binding.tvQrUrl.visibility = View.VISIBLE

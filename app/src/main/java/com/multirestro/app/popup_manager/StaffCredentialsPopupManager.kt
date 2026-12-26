@@ -54,10 +54,10 @@ class StaffCredentialsPopupManager(private val context: Context) {
             binding.tvStaffPasswordValue.text = passwordPin
         }
 
-        val shareText = "Hello $staffName,\nYour RestroOne staff account is ready!\n\n" +
+        val shareText = "Hello $staffName,\nYour MultiRestro staff account is ready!\n\n" +
                 "👤 Staff Login ID: $staffId\n" +
                 "🔑 Password PIN: $passwordPin\n\n" +
-                "Download the RestroOne Staff App and sign in."
+                "Download the MultiRestro Staff App and sign in."
 
         binding.btnCopy.setOnClickListener {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager

@@ -25,7 +25,7 @@
         android:lineSpacingExtra="3dp"
         android:textColor="@color/text_secondary"
         android:textSize="13sp"
-        tools:text="By registering, logging in, or using RestroOne POS services, restaurant owners agree to be bound by these terms." />
+        tools:text="By registering, logging in, or using MultiRestro POS services, restaurant owners agree to be bound by these terms." />
 
     <View
         android:layout_width="match_parent"

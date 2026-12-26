@@ -35,7 +35,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="RESTROONE"
+                android:text="MULTIRESTRO"
                 android:textAllCaps="true"
                 android:layout_marginTop="4dp"
                 android:textSize="16sp"

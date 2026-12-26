@@ -32,7 +32,7 @@ class PhonePePaymentHandler(
                 .scheme("upi")
                 .authority("pay")
                 .appendQueryParameter("pa", MERCHANT_VPA)
-                .appendQueryParameter("pn", "RestroOne")
+                .appendQueryParameter("pn", "MultiRestro")
                 .appendQueryParameter("mc", "5812")
                 .appendQueryParameter("tr", txnId)
                 .appendQueryParameter("tn", "Subscription Pass: ${orderDetails.planTitle}")

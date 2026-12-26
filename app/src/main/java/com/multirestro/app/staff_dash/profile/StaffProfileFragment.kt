@@ -145,7 +145,7 @@ class StaffProfileFragment : Fragment() {
             if (cachedResName.isNotEmpty()) {
                 rowRestaurant.tvRowValue.text = cachedResName
             } else {
-                rowRestaurant.tvRowValue.text = "Restroone Outlet"
+                rowRestaurant.tvRowValue.text = "MultiRestro Outlet"
                 sessionManager.fetchAndCacheRestaurantName { fetched ->
                     if (fetched.isNotEmpty()) {
                         rowRestaurant.tvRowValue.text = fetched
