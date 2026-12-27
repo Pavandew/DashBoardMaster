@@ -61,9 +61,18 @@ class ManagerDashboardRepository {
         return try {
             val doc = RestaurantPathHelper.getRestaurantDocRef(ownerUid).get().await()
             val name = doc.getString(AppConstants.FIELD_RESTAURANT_NAME)
+                ?: (doc.get("restaurantProfile") as? Map<*, *>)?.get("restaurantName") as? String
             val logo = doc.getString("restaurantLogoUri")
                 ?: doc.getString("restaurantLogoUrl")
+                ?: doc.getString("logoUrl")
+                ?: doc.getString("logo")
+                ?: doc.getString("restaurantLogo")
                 ?: (doc.get("billingPrinterSettings") as? Map<*, *>)?.get("restaurantLogoUri") as? String
+                ?: (doc.get("billingPrinterSettings") as? Map<*, *>)?.get("restaurantLogoUrl") as? String
+                ?: (doc.get("billingPrinterSettings") as? Map<*, *>)?.get("logoUrl") as? String
+                ?: (doc.get("restaurantProfile") as? Map<*, *>)?.get("restaurantLogoUri") as? String
+                ?: (doc.get("restaurantProfile") as? Map<*, *>)?.get("restaurantLogoUrl") as? String
+                ?: (doc.get("restaurantProfile") as? Map<*, *>)?.get("logoUrl") as? String
             name to logo
         } catch (e: Exception) {
             Log.e("ManagerRepo", "Error fetching restaurant details for $ownerUid", e)

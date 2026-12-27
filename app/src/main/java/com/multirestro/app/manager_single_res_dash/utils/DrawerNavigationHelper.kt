@@ -98,6 +98,14 @@ class DrawerNavigationHelper(private val fragment: Fragment) {
         }
 
         val isSubscriptionPlanPage = item.fragmentClass == SubscriptionPlansFragment::class.java
+        val userRole = sessionManager.getRole()
+        val isManagerOnly = userRole.equals("manager", ignoreCase = true)
+
+        if (isSubscriptionPlanPage && isManagerOnly) {
+            Toast.makeText(context, "Subscription & Billing is managed exclusively by the Restaurant Owner.", Toast.LENGTH_LONG).show()
+            return
+        }
+
         val isReportsPage = item.fragmentClass == ReportsAnalyticsFragment::class.java
                 || item.fragmentClass == StaffOrderHistoryFragment::class.java
                 || item.fragmentClass == PaidOrderHistoryFragment::class.java
@@ -245,40 +253,50 @@ class DrawerNavigationHelper(private val fragment: Fragment) {
             roleTv?.text = state.displayRole
         }
 
-        if (trialBadgeTv != null) {
-            when {
-                state.subscriptionStatus == SubscriptionStatus.EXPIRED || state.trialDaysRemaining <= 0 -> {
-                    trialBadgeTv.text = "⚠️ Free Trial Expired"
-                    trialBadgeTv.setBackgroundResource(R.drawable.bg_expired_badge)
-                    trialBadgeTv.setTextColor(Color.parseColor("#EF5350"))
-                }
-                state.subscriptionStatus == SubscriptionStatus.TRIAL -> {
-                    trialBadgeTv.text = "👑 ${state.trialDaysRemaining} Days Trial Left"
-                    trialBadgeTv.setBackgroundResource(R.drawable.bg_trial_badge)
-                    trialBadgeTv.setTextColor(Color.parseColor("#FFD54F"))
-                }
-                else -> {
-                    trialBadgeTv.text = "⭐ PRO Member"
-                    trialBadgeTv.setBackgroundResource(R.drawable.bg_pro_badge)
-                    trialBadgeTv.setTextColor(Color.parseColor("#D8B4FE"))
-                }
-            }
+        val userRole = sessionManager.getRole()
+        val isManagerOnly = userRole.equals("manager", ignoreCase = true)
 
-            trialBadgeTv.setOnClickListener {
-                handleNavigation(
-                    DrawerMenuItem(
-                        17,
-                        "Subscription & Plans",
-                        R.drawable.ic_card_payment_24dp,
-                        fragmentClass = SubscriptionPlansFragment::class.java,
-                    )
-                )
-                val drawerLayout = when (currentActivity) {
-                    is ManagerHomeActivity -> currentActivity.binding.drawerLayout
-                    is SingleResOwnerHomeActivity -> currentActivity.activityBinding.drawerLayout
-                    else -> null
+        if (trialBadgeTv != null) {
+            if (isManagerOnly) {
+                trialBadgeTv.text = "🏢 Branch Manager"
+                trialBadgeTv.setBackgroundResource(R.drawable.bg_pro_badge)
+                trialBadgeTv.setTextColor(Color.parseColor("#D8B4FE"))
+                trialBadgeTv.setOnClickListener(null)
+            } else {
+                when {
+                    state.subscriptionStatus == SubscriptionStatus.EXPIRED || state.trialDaysRemaining <= 0 -> {
+                        trialBadgeTv.text = "⚠️ Free Trial Expired"
+                        trialBadgeTv.setBackgroundResource(R.drawable.bg_expired_badge)
+                        trialBadgeTv.setTextColor(Color.parseColor("#EF5350"))
+                    }
+                    state.subscriptionStatus == SubscriptionStatus.TRIAL -> {
+                        trialBadgeTv.text = "👑 ${state.trialDaysRemaining} Days Trial Left"
+                        trialBadgeTv.setBackgroundResource(R.drawable.bg_trial_badge)
+                        trialBadgeTv.setTextColor(Color.parseColor("#FFD54F"))
+                    }
+                    else -> {
+                        trialBadgeTv.text = "⭐ PRO Member"
+                        trialBadgeTv.setBackgroundResource(R.drawable.bg_pro_badge)
+                        trialBadgeTv.setTextColor(Color.parseColor("#D8B4FE"))
+                    }
                 }
-                drawerLayout?.closeDrawer(GravityCompat.START)
+
+                trialBadgeTv.setOnClickListener {
+                    handleNavigation(
+                        DrawerMenuItem(
+                            17,
+                            "Subscription & Plans",
+                            R.drawable.ic_card_payment_24dp,
+                            fragmentClass = SubscriptionPlansFragment::class.java,
+                        )
+                    )
+                    val drawerLayout = when (currentActivity) {
+                        is ManagerHomeActivity -> currentActivity.binding.drawerLayout
+                        is SingleResOwnerHomeActivity -> currentActivity.activityBinding.drawerLayout
+                        else -> null
+                    }
+                    drawerLayout?.closeDrawer(GravityCompat.START)
+                }
             }
         }
 
