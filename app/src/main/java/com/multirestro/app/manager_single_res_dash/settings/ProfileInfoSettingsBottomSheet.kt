@@ -70,8 +70,8 @@ class ProfileInfoSettingsBottomSheet : BottomSheetDialogFragment() {
             try {
                 val subInfo = subscriptionRepository.getUserSubscriptionInfo()
                 val statusText = when (subInfo.status) {
-                    SubscriptionStatus.ACTIVE_YEARLY -> "⭐ Yearly Owner Pass (Valid till ${subInfo.getFormattedExpiryDate()})"
-                    SubscriptionStatus.ACTIVE_MONTHLY -> "⭐ Monthly Owner Pass (Valid till ${subInfo.getFormattedExpiryDate()})"
+                    SubscriptionStatus.ACTIVE_YEARLY -> "⭐ 12 Months Owner Pass (Valid till ${subInfo.getFormattedExpiryDate()})"
+                    SubscriptionStatus.ACTIVE_SIX_MONTHS -> "⭐ 6 Months Owner Pass (Valid till ${subInfo.getFormattedExpiryDate()})"
                     SubscriptionStatus.TRIAL -> if (subInfo.trialDaysRemaining > 0) "👑 ${subInfo.trialDaysRemaining} Days Free Trial Left" else "⚠️ Free Trial Expired"
                     SubscriptionStatus.EXPIRED -> "⚠️ Subscription Expired"
                     SubscriptionStatus.FREE_BASE -> "🎁 Free Starter Plan"

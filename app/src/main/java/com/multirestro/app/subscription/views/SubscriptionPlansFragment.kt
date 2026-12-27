@@ -137,9 +137,9 @@ class SubscriptionPlansFragment : Fragment(), PaymentGatewayListener {
             viewModel.selectBillingCycle(BillingCycle.YEARLY)
         }
 
-        binding.cardMonthlyPlan.setOnClickListener {
-            Log.d(TAG, "User clicked Monthly Plan card")
-            viewModel.selectBillingCycle(BillingCycle.MONTHLY)
+        binding.cardSixMonthsPlan.setOnClickListener {
+            Log.d(TAG, "User clicked 6 Months Plan card")
+            viewModel.selectBillingCycle(BillingCycle.SIX_MONTHS)
         }
 
         binding.btnSubscribe.setOnClickListener {

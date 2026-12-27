@@ -58,10 +58,9 @@ class SubscriptionCardUiHelper(private val context: Context) {
                 binding.cardTrialStatus.strokeColor = colorPurplePrimary
                 binding.cardTrialStatus.strokeWidth = dpToPx(1.5f)
 
-                val planTitle = if (userSub.status == SubscriptionStatus.ACTIVE_YEARLY) {
-                    context.getString(R.string.sub_yearly_owner_pass)
-                } else {
-                    context.getString(R.string.sub_monthly_owner_pass)
+                val planTitle = when (userSub.status) {
+                    SubscriptionStatus.ACTIVE_YEARLY -> context.getString(R.string.sub_yearly_owner_pass)
+                    else -> context.getString(R.string.sub_six_months_owner_pass)
                 }
                 binding.tvTrialTitle.text = context.getString(R.string.sub_pro_member_format, planTitle)
                 binding.tvTrialTitle.setTextColor(colorPurplePrimary)
@@ -108,6 +107,15 @@ class SubscriptionCardUiHelper(private val context: Context) {
                 binding.cardTrialStatus.visibility = View.GONE
             }
         }
+
+        // Bonus Offer Banner Card (+15 Days) is strictly visible ONLY during an Active Free Trial
+        val isTrialActive = userSub.status == SubscriptionStatus.TRIAL && userSub.trialDaysRemaining > 0 && !userSub.isExpired()
+        if (isTrialActive) {
+            binding.cardBonusOffer.visibility = View.VISIBLE
+        } else {
+            // PRO Members (Paid Subscription) and Expired Trial users DO NOT see the +15 Days bonus card!
+            binding.cardBonusOffer.visibility = View.GONE
+        }
     }
 
     /**
@@ -149,7 +157,7 @@ class SubscriptionCardUiHelper(private val context: Context) {
             }
         }
 
-        // 2. Active Badges for Monthly & Yearly plans
+        // 2. Active Badges for 6 Months & Yearly plans
         if (userSub.status == SubscriptionStatus.ACTIVE_YEARLY) {
             binding.tvBadgeYearly.text = context.getString(R.string.sub_badge_current_plan)
             binding.tvBadgeYearly.setTextColor(colorGreenPrimary)
@@ -160,10 +168,10 @@ class SubscriptionCardUiHelper(private val context: Context) {
             binding.tvBadgeYearly.setBackgroundResource(R.drawable.bg_subscription_badge_discount)
         }
 
-        if (userSub.status == SubscriptionStatus.ACTIVE_MONTHLY) {
-            binding.tvTitleMonthly.text = context.getString(R.string.sub_monthly_owner_pass_current)
+        if (userSub.status == SubscriptionStatus.ACTIVE_SIX_MONTHS) {
+            binding.tvTitleSixMonths.text = context.getString(R.string.sub_six_months_owner_pass_current)
         } else {
-            binding.tvTitleMonthly.text = context.getString(R.string.sub_monthly_owner_pass)
+            binding.tvTitleSixMonths.text = context.getString(R.string.sub_six_months_owner_pass)
         }
 
         // 3. Selection Styling based on Billing Cycle
@@ -179,10 +187,10 @@ class SubscriptionCardUiHelper(private val context: Context) {
                 binding.cardYearlyPlan.strokeWidth = dpToPx(1f)
                 binding.tvPriceYearly.setTextColor(colorDarkText)
 
-                binding.cardMonthlyPlan.setCardBackgroundColor(colorWhite)
-                binding.cardMonthlyPlan.strokeColor = colorGrayBorder
-                binding.cardMonthlyPlan.strokeWidth = dpToPx(1f)
-                binding.tvPriceMonthly.setTextColor(colorDarkText)
+                binding.cardSixMonthsPlan.setCardBackgroundColor(colorWhite)
+                binding.cardSixMonthsPlan.strokeColor = colorGrayBorder
+                binding.cardSixMonthsPlan.strokeWidth = dpToPx(1f)
+                binding.tvPriceSixMonths.setTextColor(colorDarkText)
 
                 binding.btnSubscribe.text = context.getString(R.string.sub_btn_continue_trial)
                 binding.btnSubscribe.backgroundTintList = ColorStateList.valueOf(colorGreenPrimary)
@@ -198,16 +206,16 @@ class SubscriptionCardUiHelper(private val context: Context) {
                 binding.cardTrialPlan.strokeColor = colorGrayBorder
                 binding.cardTrialPlan.strokeWidth = dpToPx(1f)
 
-                binding.cardMonthlyPlan.setCardBackgroundColor(colorWhite)
-                binding.cardMonthlyPlan.strokeColor = colorGrayBorder
-                binding.cardMonthlyPlan.strokeWidth = dpToPx(1f)
-                binding.tvPriceMonthly.setTextColor(colorDarkText)
+                binding.cardSixMonthsPlan.setCardBackgroundColor(colorWhite)
+                binding.cardSixMonthsPlan.strokeColor = colorGrayBorder
+                binding.cardSixMonthsPlan.strokeWidth = dpToPx(1f)
+                binding.tvPriceSixMonths.setTextColor(colorDarkText)
 
-                val price = selectedPlan?.priceText ?: "₹2,999"
+                val price = selectedPlan?.priceText ?: "₹6,999"
                 val buttonText = when {
                     userSub.status == SubscriptionStatus.ACTIVE_YEARLY ->
                         context.getString(R.string.sub_btn_extend_yearly_format, price)
-                    userSub.status == SubscriptionStatus.ACTIVE_MONTHLY ->
+                    userSub.status == SubscriptionStatus.ACTIVE_SIX_MONTHS ->
                         context.getString(R.string.sub_btn_upgrade_yearly_format, price)
                     else ->
                         context.getString(R.string.sub_btn_subscribe_yearly_format, price)
@@ -216,12 +224,12 @@ class SubscriptionCardUiHelper(private val context: Context) {
                 binding.btnSubscribe.text = buttonText
                 binding.btnSubscribe.backgroundTintList = ColorStateList.valueOf(colorPurplePrimary)
             }
-            BillingCycle.MONTHLY -> {
-                // Monthly Selected
-                binding.cardMonthlyPlan.setCardBackgroundColor(colorPurpleLightBg)
-                binding.cardMonthlyPlan.strokeColor = colorPurplePrimary
-                binding.cardMonthlyPlan.strokeWidth = dpToPx(2.5f)
-                binding.tvPriceMonthly.setTextColor(colorPurplePrimary)
+            BillingCycle.SIX_MONTHS -> {
+                // 6 Months Selected
+                binding.cardSixMonthsPlan.setCardBackgroundColor(colorPurpleLightBg)
+                binding.cardSixMonthsPlan.strokeColor = colorPurplePrimary
+                binding.cardSixMonthsPlan.strokeWidth = dpToPx(2.5f)
+                binding.tvPriceSixMonths.setTextColor(colorPurplePrimary)
 
                 binding.cardTrialPlan.setCardBackgroundColor(colorWhite)
                 binding.cardTrialPlan.strokeColor = colorGrayBorder
@@ -232,11 +240,12 @@ class SubscriptionCardUiHelper(private val context: Context) {
                 binding.cardYearlyPlan.strokeWidth = dpToPx(1f)
                 binding.tvPriceYearly.setTextColor(colorDarkText)
 
-                val price = selectedPlan?.priceText ?: "₹299"
-                val buttonText = if (userSub.status == SubscriptionStatus.ACTIVE_MONTHLY) {
-                    context.getString(R.string.sub_btn_extend_monthly_format, price)
-                } else {
-                    context.getString(R.string.sub_btn_subscribe_monthly_format, price)
+                val price = selectedPlan?.priceText ?: "₹3,999"
+                val buttonText = when {
+                    userSub.status == SubscriptionStatus.ACTIVE_SIX_MONTHS ->
+                        context.getString(R.string.sub_btn_extend_six_months_format, price)
+                    else ->
+                        context.getString(R.string.sub_btn_subscribe_six_months_format, price)
                 }
 
                 binding.btnSubscribe.text = buttonText

@@ -50,6 +50,38 @@ exports.completeRestaurantSetup = onAppCheckCall(async (request) => {
             setup.subscription = trial;
             transaction.set(restaurantRef, { subscription: trial }, { merge: true });
         }
+
+        // Referral Verification: If new user used a referral code (e.g. RESTRO-AB12CD), reward ONLY the referrer (Owner A) with +15 Days upon setup completion!
+        const referredByCode = userSnapshot.get("referredByCode") || userSnapshot.get("referralCode");
+        const referralStatus = userSnapshot.get("referralStatus");
+
+        if (referredByCode && referralStatus !== "APPROVED") {
+            const cleanCode = String(referredByCode).replace("RESTRO-", "").trim().toUpperCase();
+            const referrerQuery = await db.collection("restaurants")
+                .where("restaurantId", "==", cleanCode)
+                .limit(1)
+                .get();
+
+            if (!referrerQuery.empty) {
+                const referrerDoc = referrerQuery.docs[0];
+                const referrerRef = referrerDoc.ref;
+                const referrerSub = referrerDoc.get("subscription") || {};
+
+                const now = Date.now();
+                const currentExpiry = Number(referrerSub.expiryDateTimestamp || (now + 30 * 24 * 60 * 60 * 1000));
+                const baseExpiry = currentExpiry > now ? currentExpiry : now;
+                const bonusMs = 15 * 24 * 60 * 60 * 1000;
+                const updatedReferrerSub = {
+                    ...referrerSub,
+                    expiryDateTimestamp: baseExpiry + bonusMs
+                };
+
+                transaction.set(referrerRef, { subscription: updatedReferrerSub }, { merge: true });
+                setup.referralStatus = "APPROVED";
+                setup.referralApprovedTimestamp = now;
+            }
+        }
+
         transaction.set(userRef, setup, { merge: true });
     });
     return { success: true };
@@ -59,8 +91,8 @@ exports.createSubscriptionPaymentOrder = onAppCheckCall(
     async (request) => {
         const { planId, restaurantId } = request.data || {};
         const plans = {
-            single_res_monthly: { billingCycle: "MONTHLY", amountRupees: 299, maxAllowedOutlets: 1 },
-            single_res_yearly: { billingCycle: "YEARLY", amountRupees: 2999, maxAllowedOutlets: 1 }
+            single_res_six_months: { billingCycle: "SIX_MONTHS", amountRupees: 3999, maxAllowedOutlets: 1 },
+            single_res_yearly: { billingCycle: "YEARLY", amountRupees: 6999, maxAllowedOutlets: 1 }
         };
         const plan = plans[planId];
         if (!plan || !restaurantId || !request.auth?.uid) {
@@ -161,8 +193,8 @@ exports.verifyAndActivateSubscription = onAppCheckCall(
             throw new HttpsError("permission-denied", "Payment is not captured for this subscription order.");
         }
         const plans = {
-            single_res_monthly: { billingCycle: "MONTHLY", amountRupees: 299, maxAllowedOutlets: 1 },
-            single_res_yearly: { billingCycle: "YEARLY", amountRupees: 2999, maxAllowedOutlets: 1 }
+            single_res_six_months: { billingCycle: "SIX_MONTHS", amountRupees: 3999, maxAllowedOutlets: 1 },
+            single_res_yearly: { billingCycle: "YEARLY", amountRupees: 6999, maxAllowedOutlets: 1 }
         };
         const planId = paymentOrder.get("planId");
         const plan = plans[planId];
@@ -182,8 +214,8 @@ exports.verifyAndActivateSubscription = onAppCheckCall(
                 throw new HttpsError("permission-denied", "Subscription destination restaurant is invalid.");
             }
             const now = Date.now();
-            const durationDays = plan.billingCycle === "YEARLY" ? 365 : 30;
-            const activeStatus = plan.billingCycle === "YEARLY" ? "ACTIVE_YEARLY" : "ACTIVE_MONTHLY";
+            const durationDays = plan.billingCycle === "YEARLY" ? 365 : 180;
+            const activeStatus = plan.billingCycle === "YEARLY" ? "ACTIVE_YEARLY" : "ACTIVE_SIX_MONTHS";
             const subscription = {
                 status: activeStatus,
                 planId,

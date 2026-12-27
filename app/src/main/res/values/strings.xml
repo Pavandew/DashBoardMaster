@@ -252,16 +252,17 @@
     <string name="sub_badge_expired">EXPIRED</string>
     <string name="sub_badge_free">100% FREE</string>
     <string name="sub_badge_current_plan">CURRENT PLAN</string>
-    <string name="sub_badge_save_16">SAVE 16%</string>
+    <string name="sub_badge_save_16">SAVE 12%</string>
     <string name="sub_btn_continue_trial">Continue with Free Trial (30 Days)</string>
-    <string name="sub_btn_extend_yearly_format">Extend Yearly Pass • %1$s</string>
-    <string name="sub_btn_upgrade_yearly_format">Upgrade to Yearly Pass • %1$s</string>
+    <string name="sub_btn_extend_yearly_format">Extend 12 Months Pass • %1$s</string>
+    <string name="sub_btn_upgrade_yearly_format">Upgrade to 12 Months Pass • %1$s</string>
     <string name="sub_btn_subscribe_yearly_format">Subscribe Now • %1$s / year</string>
-    <string name="sub_btn_extend_monthly_format">Extend Monthly Pass • %1$s</string>
-    <string name="sub_btn_subscribe_monthly_format">Subscribe Now • %1$s / month</string>
-    <string name="sub_monthly_owner_pass_current">Monthly Owner Pass (Current Plan)</string>
-    <string name="sub_monthly_owner_pass">Monthly Owner Pass</string>
-    <string name="sub_yearly_owner_pass">Yearly Owner Pass</string>
+    <string name="sub_btn_extend_six_months_format">Extend 6 Months Pass • %1$s</string>
+    <string name="sub_btn_upgrade_six_months_format">Upgrade to 6 Months Pass • %1$s</string>
+    <string name="sub_btn_subscribe_six_months_format">Subscribe Now • %1$s / 6 months</string>
+    <string name="sub_six_months_owner_pass_current">6 Months Owner Pass (Current Plan)</string>
+    <string name="sub_six_months_owner_pass">6 Months Owner Pass</string>
+    <string name="sub_yearly_owner_pass">12 Months Owner Pass</string>
 
     <!-- Help, Support & Legal Strings -->
     <string name="help_terms_title">Help &amp; Terms</string>
@@ -310,7 +311,7 @@
     <string name="sub_reminder_urgent_title">🚨 Last Day of Subscription!</string>
     <string name="sub_reminder_urgent_desc">Your plan expires today! Renew your plan now to prevent POS &amp; KDS service disruption tomorrow.</string>
     <string name="sub_reminder_expired_title">⛔ Subscription Has Expired</string>
-    <string name="sub_reminder_expired_desc">Your subscription has ended. Upgrade to Monthly or Yearly Owner Pass to restore full POS &amp; billing access.</string>
+    <string name="sub_reminder_expired_desc">Your subscription has ended. Upgrade to 6 Months or 12 Months Owner Pass to restore full POS &amp; billing access.</string>
     <string name="sub_reminder_btn_renew">Renew Plan</string>
     <string name="sub_reminder_btn_renew_now">Renew Now</string>
     <string name="sub_reminder_btn_upgrade">Upgrade</string>
@@ -358,4 +359,20 @@
     <string name="portal_staff_description">Take orders, manage tables, kitchen KDS &amp; staff</string>
     <string name="portal_staff_who">Who should login: Managers, Waiters, Chefs &amp; Cashiers</string>
     <string name="portal_staff_badge">Staff Portal</string>
+
+    <!-- Offers & Rewards Screen Strings -->
+    <string name="offers_rewards_title">Exclusive Offers &amp; Rewards</string>
+    <string name="offers_rewards_subtitle">Unlock bonus trial days and share MultiRestro with fellow owners</string>
+    <string name="offers_setup_bonus_title">Earn +15 Setup Bonus Days!</string>
+    <string name="offers_setup_bonus_desc">Complete restaurant menu &amp; table setup during your free trial to claim 15 bonus days.</string>
+    <string name="offers_claim_bonus_btn">Claim +15 Days</string>
+    <string name="offers_referral_title">Refer &amp; Earn +15 Free Days</string>
+    <string name="offers_referral_desc">Invite a fellow restaurant owner. Get +15 days free pass when they complete registration!</string>
+    <string name="offers_copy_code">Copy</string>
+    <string name="offers_share_whatsapp">Share via WhatsApp</string>
+    <string name="offers_terms_title">📜 Referral Terms &amp; Conditions</string>
+    <string name="offers_terms_line1">• Share your unique code MULTIRESTRO-XXXXXX with fellow restaurant owners.</string>
+    <string name="offers_terms_line2">• Referred owners must enter your referral code during account Sign Up.</string>
+    <string name="offers_terms_line3">• +15 Bonus Days are awarded to your account automatically when the referred owner completes their 5-step restaurant registration.</string>
+    <string name="offers_terms_line4">• Bonus trial days can only be claimed during an active free trial period.</string>
 </resources>

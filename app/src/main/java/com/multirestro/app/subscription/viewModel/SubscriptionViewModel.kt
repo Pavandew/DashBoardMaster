@@ -55,7 +55,7 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
                 val userSub = repository.getUserSubscriptionInfo()
 
                 val defaultCycle = when (userSub.status) {
-                    SubscriptionStatus.ACTIVE_MONTHLY -> BillingCycle.MONTHLY
+                    SubscriptionStatus.ACTIVE_SIX_MONTHS -> BillingCycle.SIX_MONTHS
                     SubscriptionStatus.ACTIVE_YEARLY -> BillingCycle.YEARLY
                     SubscriptionStatus.TRIAL -> {
                         if (userSub.trialDaysRemaining > 0) BillingCycle.TRIAL else BillingCycle.YEARLY

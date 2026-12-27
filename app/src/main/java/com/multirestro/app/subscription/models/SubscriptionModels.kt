@@ -9,7 +9,7 @@ import java.util.Locale
  */
 enum class SubscriptionStatus {
     TRIAL,
-    ACTIVE_MONTHLY,
+    ACTIVE_SIX_MONTHS,
     ACTIVE_YEARLY,
     EXPIRED,
     FREE_BASE
@@ -20,7 +20,7 @@ enum class SubscriptionStatus {
  */
 enum class BillingCycle {
     TRIAL,
-    MONTHLY,
+    SIX_MONTHS,
     YEARLY
 }
 
@@ -82,7 +82,7 @@ data class UserSubscriptionInfo(
     }
 
     fun isProActive(): Boolean {
-        return (status == SubscriptionStatus.ACTIVE_MONTHLY || status == SubscriptionStatus.ACTIVE_YEARLY) &&
+        return (status == SubscriptionStatus.ACTIVE_SIX_MONTHS || status == SubscriptionStatus.ACTIVE_YEARLY) &&
                 expiryDateTimestamp > System.currentTimeMillis()
     }
 

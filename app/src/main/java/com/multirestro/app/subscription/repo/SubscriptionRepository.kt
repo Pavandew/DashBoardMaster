@@ -62,11 +62,11 @@ class SubscriptionRepository(private val context: Context) {
                 maxAllowedOutlets = 1
             ),
             SubscriptionPlan(
-                id = "single_res_monthly",
-                title = "Monthly Owner Pass",
-                priceText = "₹299",
-                numericPrice = 299.0,
-                billingCycle = BillingCycle.MONTHLY,
+                id = "single_res_six_months",
+                title = "6 Months Owner Pass",
+                priceText = "₹3,999",
+                numericPrice = 3999.0,
+                billingCycle = BillingCycle.SIX_MONTHS,
                 discountTag = null,
                 originalPriceText = null,
                 features = singleOwnerFeatures,
@@ -75,12 +75,12 @@ class SubscriptionRepository(private val context: Context) {
             ),
             SubscriptionPlan(
                 id = "single_res_yearly",
-                title = "Yearly Owner Pass",
-                priceText = "₹2,999",
-                numericPrice = 2999.0,
+                title = "12 Months Owner Pass",
+                priceText = "₹6,999",
+                numericPrice = 6999.0,
                 billingCycle = BillingCycle.YEARLY,
-                discountTag = "SAVE 16%",
-                originalPriceText = "₹3,588",
+                discountTag = "SAVE 12%",
+                originalPriceText = "₹7,998",
                 features = singleOwnerFeatures,
                 isRecommended = true,
                 maxAllowedOutlets = 1
@@ -315,7 +315,8 @@ class SubscriptionRepository(private val context: Context) {
 
         return when {
             statusStr.equals("ACTIVE_YEARLY", ignoreCase = true) -> SubscriptionStatus.ACTIVE_YEARLY
-            statusStr.equals("ACTIVE_MONTHLY", ignoreCase = true) -> SubscriptionStatus.ACTIVE_MONTHLY
+            statusStr.equals("ACTIVE_SIX_MONTHS", ignoreCase = true) -> SubscriptionStatus.ACTIVE_SIX_MONTHS
+            statusStr.equals("ACTIVE_HALF_YEARLY", ignoreCase = true) -> SubscriptionStatus.ACTIVE_SIX_MONTHS
             statusStr.equals("ACTIVE", ignoreCase = true) -> SubscriptionStatus.ACTIVE_YEARLY
             statusStr.equals("TRIAL", ignoreCase = true) -> SubscriptionStatus.TRIAL
             else -> try {

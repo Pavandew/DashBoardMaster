@@ -41,7 +41,7 @@ class AdminOutletAdapter(
             binding.tvOutletTableCount.text = "${item.tableCountText} • Phone: ${item.ownerMobile}"
 
             when (item.status.uppercase()) {
-                "ACTIVE", "ACTIVE_YEARLY", "ACTIVE_MONTHLY" -> {
+                "ACTIVE", "ACTIVE_YEARLY", "ACTIVE_SIX_MONTHS" -> {
                     binding.tvOutletStatusPill.text = "ACTIVE PRO"
                     binding.tvOutletStatusPill.setBackgroundResource(R.drawable.bg_status_active)
                     binding.tvOutletStatusPill.setTextColor(Color.parseColor("#10B981"))

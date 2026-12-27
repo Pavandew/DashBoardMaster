@@ -91,7 +91,7 @@ Contains shared constants, rate limiting, path validators, and price/tax calcula
 | Cloud Function | Access | Description |
 | :--- | :--- | :--- |
 | `completeRestaurantSetup` | Owner | Completes restaurant setup and initializes 30-day trial subscription. |
-| `createSubscriptionPaymentOrder` | Owner | Creates a server-side Razorpay order for Monthly/Yearly SaaS plan subscriptions. |
+| `createSubscriptionPaymentOrder` | Owner | Creates a server-side Razorpay order for 6 Months (₹3999) / 12 Months (₹6999) SaaS plan subscriptions. |
 | `verifyAndActivateSubscription` | Owner | Verifies Razorpay payment HMAC SHA-256 signature, validates capture status via Razorpay API, and activates the subscription in `restaurants` and `users` collections. |
 
 ---

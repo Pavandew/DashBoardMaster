@@ -47,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
-                android:text="Upgrade to Monthly or Yearly Owner Pass to continue seamless POS operations."
+                android:text="Upgrade to 6 Months or 12 Months Owner Pass to continue seamless POS operations."
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
