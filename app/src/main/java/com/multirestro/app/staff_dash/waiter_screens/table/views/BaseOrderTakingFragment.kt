@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.multirestro.app.R
 import com.multirestro.app.databinding.FragmentOrderTakingBinding
 import com.multirestro.app.utils.SessionManager
-import com.multirestro.app.master_dash.utils.SearchQueryManager
+import com.multirestro.app.utils.SearchQueryManager
 import com.multirestro.app.staff_dash.waiter_screens.table.adapter.*
 import com.multirestro.app.staff_dash.waiter_screens.table.models.*
 import com.multirestro.app.staff_dash.waiter_screens.table.repo.OrderTakingRepository

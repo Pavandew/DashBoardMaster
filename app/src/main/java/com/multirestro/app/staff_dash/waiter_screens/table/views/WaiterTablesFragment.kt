@@ -16,7 +16,7 @@ import com.multirestro.app.databinding.FragmentWaiterTablesBinding
 import com.multirestro.app.staff_dash.utils.TableDialogHelper
 import com.multirestro.app.utils.NavigationUtils
 import com.multirestro.app.utils.SessionManager
-import com.multirestro.app.master_dash.utils.SearchQueryManager
+import com.multirestro.app.utils.SearchQueryManager
 import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.multirestro.app.staff_dash.waiter_screens.table.adapter.FloorChipsAdapter
 import com.multirestro.app.staff_dash.waiter_screens.table.adapter.TableCardsAdapter

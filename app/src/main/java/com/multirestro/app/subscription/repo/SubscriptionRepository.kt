@@ -261,6 +261,13 @@ class SubscriptionRepository(private val context: Context) {
         val resId = restaurantId.ifEmpty { sessionManager.getRestaurantId() }
         if (resId.isEmpty()) return false
 
+        // Rule Enforcement: Setup bonus offer (+15 Days) is valid ONLY during an active free trial
+        val subInfo = getUserSubscriptionInfo()
+        if (subInfo.isExpired() || subInfo.status != SubscriptionStatus.TRIAL || subInfo.trialDaysRemaining <= 0) {
+            Log.w(TAG, "grantSetupBonusDays rejected: Outlet '$resId' trial has expired or is not in active trial status.")
+            return false
+        }
+
         return try {
             val result = functions.getHttpsCallable("grantSetupBonusDays").call(
                 mapOf("restaurantId" to resId)

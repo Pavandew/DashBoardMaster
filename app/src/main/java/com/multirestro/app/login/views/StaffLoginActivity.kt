@@ -21,6 +21,7 @@ import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.multirestro.app.utils.SessionManager
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
+import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
 import com.multirestro.app.utils.AppRoleConstants
 import com.multirestro.app.utils.NetworkUtils
 import kotlinx.coroutines.launch
@@ -176,6 +177,7 @@ class StaffLoginActivity : AppCompatActivity() {
                             Toast.makeText(this@StaffLoginActivity, "Welcome, ${state.staffName}!", Toast.LENGTH_SHORT).show()
 
                             val targetActivityClass = when {
+                                AppRoleConstants.isManagerRole(authenticatedRole) -> ManagerHomeActivity::class.java
                                 AppRoleConstants.isKitchenRole(authenticatedRole) -> KitchenHomeActivity::class.java
                                 AppRoleConstants.isCashierRole(authenticatedRole) -> CashierHomeActivity::class.java
                                 else -> WaiterHomeActivity::class.java

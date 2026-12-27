@@ -23,7 +23,7 @@ import com.multirestro.app.manager_single_res_dash.models.StaffDataModel
 import com.multirestro.app.manager_single_res_dash.uistate.StaffListUiState
 import com.multirestro.app.manager_single_res_dash.viewModel.StaffFormViewModel
 import com.multirestro.app.manager_single_res_dash.viewModel.StaffManagementViewModel // Swapped to new ViewModel target location
-import com.multirestro.app.master_dash.utils.SearchQueryManager
+import com.multirestro.app.utils.SearchQueryManager
 import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.popup_manager.MenuDialogHelper
 import com.multirestro.app.utils.SessionManager

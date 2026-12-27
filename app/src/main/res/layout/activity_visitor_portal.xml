@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/app_background">
+    android:background="@color/white_neon_bg_primary">
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="18dp"
-            android:paddingTop="100dp"
+            android:paddingTop="80dp"
             android:paddingBottom="20dp">
 
             <!-- Header Section -->
@@ -41,14 +41,14 @@
                         android:layout_height="30dp"
                         android:layout_gravity="center"
                         android:src="@drawable/shield"
-                        app:tint="@color/golden_icon_tint" />
+                        app:tint="@color/white_neon_primary" />
 
                     <ImageView
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_lock_24dp"
-                        app:tint="@color/portal_title_end" />
+                        app:tint="@color/white_neon_deep_purple" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -61,7 +61,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
                         android:text="@string/visitor"
-                        android:textColor="#2D2825"
+                        android:textColor="@color/white_neon_text_primary"
                         android:textSize="28sp"
                         android:textStyle="bold" />
 
@@ -70,7 +70,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/portal"
-                        android:textColor="@color/portal_title_start"
+                        android:textColor="@color/white_neon_primary"
                         android:textSize="28sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -80,7 +80,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="@string/select_login_portal"
-                    android:textColor="#6E665E"
+                    android:textColor="@color/white_neon_text_secondary"
                     android:textStyle="italic"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -110,7 +110,7 @@
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="12dp"
                     app:cardElevation="0dp"
-                    app:cardBackgroundColor="#FAF0E6">
+                    app:cardBackgroundColor="@color/white_neon_bg_secondary">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -124,7 +124,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/all_systems_secured"
                             android:textSize="12sp"
-                            android:textColor="@color/brown"
+                            android:textColor="@color/white_neon_deep_purple"
                             android:textStyle="bold" />
 
                         <TextView
@@ -132,7 +132,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/unauthorized_prohibited"
                             android:textSize="11sp"
-                            android:textColor="@color/gray_text"
+                            android:textColor="@color/white_neon_text_secondary"
                             android:gravity="center"
                             android:layout_marginTop="4dp" />
                     </LinearLayout>

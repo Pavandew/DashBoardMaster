@@ -177,12 +177,13 @@ exports.authenticateUser = onAppCheckCall(async (request) => {
             db.collection("users").doc(mappedUid).get()
         ]);
 
-        if (!userSnapshot || !userSnapshot.exists) {
-            console.warn("❌ [Auth] User profile missing for UID:", mappedUid);
-            throw new HttpsError("not-found", "User account profile not found. Please contact support or sign up again.");
-        }
-
         const user = userSnapshot.data() || {};
+        const roleStr = String(user.role || "").toLowerCase();
+
+        if (["manager", "waiter", "chef", "cashier", "billing", "kitchen"].includes(roleStr)) {
+            console.warn("❌ [Auth] Staff/Manager attempting Owner Portal login for UID:", mappedUid);
+            throw new HttpsError("permission-denied", "Manager and Staff accounts must log in via the Staff Login Portal using their Staff ID & PIN.");
+        }
 
         if (user.status !== "Active") {
             console.warn("❌ [Auth] Inactive user account for UID:", mappedUid, "Status:", user.status);

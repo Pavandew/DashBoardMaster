@@ -339,4 +339,23 @@
 
     <string name="terms_clause_7_title">7. Account Termination &amp; Amendments</string>
     <string name="terms_clause_7_desc">MultiRestro POS reserves the right to suspend or terminate accounts engaging in fraudulent activity, software tampering, or severe breach of these terms. Terms may be updated periodically.</string>
+
+    <!-- Portal Strings -->
+    <string name="portal_multi_title">Super Admin Panel</string>
+    <string name="portal_multi_subtitle">Super Admin &amp; Platform Login</string>
+    <string name="portal_multi_description">Manage all restaurants, enterprise accounts &amp; system settings</string>
+    <string name="portal_multi_who">Who should login: Platform Super Admins &amp; Software Owners</string>
+    <string name="portal_multi_badge">Super Admin Portal</string>
+
+    <string name="portal_owner_title">Restaurant</string>
+    <string name="portal_owner_subtitle">Restaurant Owner Login</string>
+    <string name="portal_owner_description">Manage restaurant outlet and owner billing</string>
+    <string name="portal_owner_who">Who should login: Outlet Restaurant Owners</string>
+    <string name="portal_owner_badge">Restaurant Owner Portal</string>
+
+    <string name="portal_staff_title">Staff Portal</string>
+    <string name="portal_staff_subtitle">Manager &amp; Staff Login</string>
+    <string name="portal_staff_description">Take orders, manage tables, kitchen KDS &amp; staff</string>
+    <string name="portal_staff_who">Who should login: Managers, Waiters, Chefs &amp; Cashiers</string>
+    <string name="portal_staff_badge">Staff Portal</string>
 </resources>

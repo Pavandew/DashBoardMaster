@@ -100,17 +100,18 @@ class OffersRewardsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val userSub = subscriptionRepository.getUserSubscriptionInfo()
-                val isTrialActive = userSub.status == SubscriptionStatus.TRIAL && userSub.trialDaysRemaining > 0
+                val isTrialActive = userSub.status == SubscriptionStatus.TRIAL && userSub.trialDaysRemaining > 0 && !userSub.isExpired()
 
                 if (isTrialActive) {
+                    binding.cardSetupBonus.visibility = View.VISIBLE
                     binding.btnClaimSetupBonus.isEnabled = true
                     binding.btnClaimSetupBonus.setOnClickListener {
                         claimSetupBonus()
                     }
                 } else {
-                    binding.btnClaimSetupBonus.isEnabled = false
-                    binding.btnClaimSetupBonus.text = "Trial-Only Offer"
-                    binding.tvSetupBonusSubtitle.text = "Setup bonus (+15 days) is available exclusively during the initial free trial."
+                    // Offer is strictly valid ONLY during active free trial.
+                    // If trial is expired or user is on paid plan, hide the card completely!
+                    binding.cardSetupBonus.visibility = View.GONE
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Error checking bonus state", e)
