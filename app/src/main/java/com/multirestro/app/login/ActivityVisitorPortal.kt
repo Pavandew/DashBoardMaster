@@ -44,11 +44,11 @@ class ActivityVisitorPortal : AppCompatActivity() {
 
     private fun setupAllPortals() {
 
-        // 1. Multi Restaurant Portal (Slate Blue Theme)
+        // 1. Super Admin Panel (Software Owner & Enterprise Portal)
         val master = PortalItem(
-            "Multi Restaurant",
-            subTitle = "Multi Restaurant Owner Login",
-            description = "Manage all restaurants and system settings",
+            getString(R.string.portal_multi_title),
+            subTitle = getString(R.string.portal_multi_subtitle),
+            description = getString(R.string.portal_multi_description),
             R.drawable.shield,
             R.color.portal_multi_primary,
             R.color.portal_multi_bg_light,
@@ -58,14 +58,15 @@ class ActivityVisitorPortal : AppCompatActivity() {
                 PortalFeature(R.drawable.ic_settings_24dp, "Settings", R.color.portal_multi_primary)
             )
         ) {
-            showComingSoonDialog()
+            sessionManager.setSelectedPortal(AppRoleConstants.PORTAL_ADMIN_PANEL)
+            startActivity(Intent(this, LoginActivity::class.java))
         }
 
-        // 2. Restaurant Portal (Muted Purple Theme)
+        // 2. Restaurant Portal (Single Restaurant Owner)
         val manager = PortalItem(
-            "Single Restaurant ",
-            subTitle = "Owner/Manager Login",
-            description = "Manage restaurant and staff",
+            getString(R.string.portal_owner_title),
+            subTitle = getString(R.string.portal_owner_subtitle),
+            description = getString(R.string.portal_owner_description),
             R.drawable.manager,
             R.color.portal_restaurant_primary,
             R.color.portal_restaurant_bg_light,
@@ -91,11 +92,11 @@ class ActivityVisitorPortal : AppCompatActivity() {
             startActivity(Intent(this, LoginActivity::class.java))
         }
 
-        // 3. Staff Portal (Warm Terracotta/Peach Theme)
+        // 3. Staff Portal (Manager & Working Staffs)
         val staff = PortalItem(
-            "Staff Portal",
-            subTitle = "Working Staffs Login",
-            "Take orders, manage tables and kitchens",
+            getString(R.string.portal_staff_title),
+            subTitle = getString(R.string.portal_staff_subtitle),
+            description = getString(R.string.portal_staff_description),
             R.drawable.waiter,
             R.color.portal_staff_primary,
             R.color.portal_staff_bg_light,

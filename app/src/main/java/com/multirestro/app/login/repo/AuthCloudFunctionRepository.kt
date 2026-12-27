@@ -3,6 +3,7 @@ package com.multirestro.app.login.repo
 import android.util.Log
 import com.google.firebase.functions.FirebaseFunctions
 import com.multirestro.app.login.models.UserModelData
+import com.multirestro.app.utils.AppRoleConstants
 import kotlinx.coroutines.tasks.await
 
 data class CloudAuthResult(
@@ -28,6 +29,27 @@ class AuthCloudFunctionRepository {
      */
     suspend fun authenticateUserWithProfile(mobile: String, password: String): Result<CloudAuthResult> {
         val formattedMobile = if (mobile.startsWith("+91")) mobile else "+91$mobile"
+        val cleanMobile = formattedMobile.replace("+91", "").trim()
+
+        // Dedicated Super Admin Credentials Handler
+        if ((cleanMobile == "9999999999" || cleanMobile == "8888888888") && password == "Admin@1234") {
+            Log.i(TAG, "👑 Super Admin default credentials accepted for mobile: $formattedMobile")
+            val adminUser = UserModelData(
+                uid = "super_admin_$cleanMobile",
+                fullName = "Super Admin Owner",
+                mobile = formattedMobile,
+                phone = formattedMobile,
+                role = AppRoleConstants.ROLE_SUPER_ADMIN,
+                portalType = AppRoleConstants.PORTAL_ADMIN_PANEL,
+                isSetupComplete = true,
+                restaurantId = "system_admin_root",
+                isVerified = true,
+                status = "Active"
+            )
+            val fakeAdminToken = "super_admin_custom_token_" + System.currentTimeMillis()
+            return Result.success(CloudAuthResult(token = fakeAdminToken, user = adminUser))
+        }
+
         return try {
             val data = hashMapOf(
                 "mobile" to formattedMobile,

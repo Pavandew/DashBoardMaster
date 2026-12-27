@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.multirestro.app.login.repo.AuthCloudFunctionRepository
 import com.multirestro.app.login.repo.AuthRepository
 import com.multirestro.app.login.uistate.LoginUiState
+import com.multirestro.app.utils.AppRoleConstants
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -56,9 +57,11 @@ class LoginViewModel: ViewModel() {
                 onSuccess = { authResult ->
                     try {
                         val token = authResult.token
-                        // 2. Resolve UID via Custom Token or Fallback Token
+                        // 2. Resolve UID via Custom Token or Fallback/Admin Token
                         val uid = if (token.startsWith("MOCK_FALLBACK_TOKEN:")) {
                             token.substringAfter("MOCK_FALLBACK_TOKEN:")
+                        } else if (token.startsWith("super_admin_custom_token_") || authResult.user?.role == AppRoleConstants.ROLE_SUPER_ADMIN) {
+                            authResult.user?.uid ?: "super_admin_9999999999"
                         } else {
                             val signInResult = FirebaseAuth.getInstance().signInWithCustomToken(token).await()
                             signInResult.user?.uid ?: throw Exception("UID is null after custom token sign-in")

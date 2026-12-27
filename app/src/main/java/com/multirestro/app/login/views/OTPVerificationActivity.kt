@@ -16,7 +16,7 @@ import com.multirestro.app.login.uistate.OtpUiState
 import com.multirestro.app.login.viewmodel.OtpViewModel
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
 import com.multirestro.app.manager_single_res_dash.SingleResOwnerHomeActivity
-import com.multirestro.app.master_dash.MasterHomeActivity
+import com.multirestro.app.admin_panel.AdminPanelHomeActivity
 import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.AppRoleConstants
@@ -239,8 +239,8 @@ class OTPVerificationActivity : AppCompatActivity() {
         Log.i(TAG, "Navigating to dashboard for role: $role")
 
         val intent = when {
-            role == AppRoleConstants.ROLE_OWNER_MULTI -> {
-                Intent(this, MasterHomeActivity::class.java)
+            role == AppRoleConstants.ROLE_OWNER_MULTI || role == AppRoleConstants.ROLE_SUPER_ADMIN -> {
+                Intent(this, AdminPanelHomeActivity::class.java)
             }
 
             role == AppRoleConstants.ROLE_OWNER_SINGLE -> {

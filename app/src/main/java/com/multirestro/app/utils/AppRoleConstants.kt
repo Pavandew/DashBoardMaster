@@ -7,11 +7,14 @@ package com.multirestro.app.utils
 object AppRoleConstants {
 
     // Portal Types
+    const val PORTAL_ADMIN_PANEL = "admin_panel"
     const val PORTAL_MULTI_RESTAURANT = "multi_restaurant"
     const val PORTAL_RESTAURANT = "restaurant_portal"
     const val PORTAL_STAFF = "staff"
 
     // Role String Constants
+    const val ROLE_SUPER_ADMIN = "super_admin"
+    const val ROLE_ADMIN = "admin"
     const val ROLE_OWNER_MULTI = "owner_multi"
     const val ROLE_OWNER_SINGLE = "owner_single"
     const val ROLE_MANAGER = "manager"
@@ -52,6 +55,14 @@ object AppRoleConstants {
         ROLE_CASHIER,
         ROLE_MANAGER
     )
+
+    /**
+     * Checks if the given role string represents a Super Admin or Platform Owner.
+     */
+    fun isSuperAdminRole(role: String): Boolean {
+        val clean = role.lowercase().trim()
+        return clean == ROLE_SUPER_ADMIN || clean == ROLE_ADMIN || clean == ROLE_OWNER_MULTI || clean == "superadmin"
+    }
 
     /**
      * Checks if the given role string represents a Manager or Owner.

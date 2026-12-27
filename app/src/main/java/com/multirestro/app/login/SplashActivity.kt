@@ -10,7 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import com.multirestro.app.R
 import com.multirestro.app.databinding.ActivitySplashBinding
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
-import com.multirestro.app.master_dash.MasterHomeActivity
+import com.multirestro.app.admin_panel.AdminPanelHomeActivity
 import com.multirestro.app.staff_dash.billing_screens.CashierHomeActivity
 import com.multirestro.app.staff_dash.kitchen_screens.KitchenHomeActivity
 import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
@@ -126,12 +126,14 @@ class SplashActivity : AppCompatActivity() {
     private fun navigateToDashboard(role: String) {
         // Normalizing the role string eliminates bugs caused by case mismatch (e.g., "Waiter" vs "waiter")
         val cleanRole = role.lowercase().trim()
+        val selectedPortal = sessionManager.getSelectedPortal()
 
         val nextIntent = when {
-            cleanRole == AppRoleConstants.ROLE_OWNER_MULTI -> {
-                Intent(this, MasterHomeActivity::class.java)
+            selectedPortal == AppRoleConstants.PORTAL_ADMIN_PANEL || AppRoleConstants.isSuperAdminRole(cleanRole) -> {
+                Log.d(TAG, "Routing to Super Admin Panel Workspace")
+                Intent(this, AdminPanelHomeActivity::class.java)
             }
-            cleanRole == AppRoleConstants.ROLE_OWNER_SINGLE -> {
+            cleanRole == AppRoleConstants.ROLE_OWNER_SINGLE || cleanRole == AppRoleConstants.ROLE_OWNER_MULTI -> {
                 if (sessionManager.isRestaurantSetup()) {
                     Intent(this, ManagerHomeActivity::class.java)
                 } else {
