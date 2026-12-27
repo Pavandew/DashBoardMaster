@@ -27,8 +27,8 @@ object ImageUtils {
     fun compressImage(
         context: Context,
         imageUri: Uri,
-        quality: Int = 80,
-        maxDimension: Int = 600,
+        quality: Int = 75,
+        maxDimension: Int = 400,
         squareCrop: Boolean = true
     ): ByteArray? {
         return try {

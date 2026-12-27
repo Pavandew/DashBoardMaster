@@ -13,6 +13,9 @@ import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.ImageUtils
 import kotlinx.coroutines.tasks.await
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+
 class RegistrationRepository {
 
     private val firestore = FirebaseFirestore.getInstance()
@@ -21,22 +24,39 @@ class RegistrationRepository {
      * Final submission: Saves restaurant outlet profile into `restaurants/{restaurantId}`
      * and links `restaurantId` inside the owner's `users/{ownerUid}` document.
      */
-    suspend fun saveFinalRegistration(context: Context, data: RegistrationDataModel): Result<String> {
-        return try {
+    suspend fun saveFinalRegistration(context: Context, data: RegistrationDataModel): Result<String> = coroutineScope {
+        return@coroutineScope try {
             val ownerUid = data.ownerUid
             val restaurantId = if (data.restaurantId.isNotEmpty()) data.restaurantId else ownerUid
             Log.i("RegistrationRepo", "Saving restaurant outlet details to 'restaurants/$restaurantId' for Owner: $ownerUid")
 
-            // Upload logo to Firebase Storage if local URI is present
-            uploadLogoIfLocalUri(context, restaurantId, data)
+            // 1. Parallel Execution: Upload logo to Storage & Call completeRestaurantSetup Cloud Function
+            val logoJob = async { uploadLogoIfLocalUri(context, restaurantId, data) }
+            val setupJob = async {
+                try {
+                    FirebaseFunctions.getInstance().getHttpsCallable("completeRestaurantSetup")
+                        .call(
+                            mapOf(
+                                AppConstants.FIELD_RESTAURANT_ID to restaurantId,
+                                AppConstants.FIELD_RESTAURANT_NAME to data.restaurantName
+                            )
+                        )
+                        .await()
+                } catch (cfEx: Exception) {
+                    Log.w("RegistrationRepo", "completeRestaurantSetup call notice: ${cfEx.message}")
+                }
+            }
 
-            // 1. Save complete restaurant outlet details into restaurants/{restaurantId}
+            // Await logo upload so data.toMap() includes the new HTTPS download URL
+            logoJob.await()
+
+            // 2. Save complete restaurant outlet details into restaurants/{restaurantId}
             val outletDocRef = firestore.collection(AppConstants.COLLECTION_RESTAURANTS).document(restaurantId)
             val outletData = data.toMap()
 
             outletDocRef.set(outletData, SetOptions.merge()).await()
 
-            // 2. Also update user document users/{ownerUid} so user's fullName and mobile match the updated registration details
+            // 3. Also update user document users/{ownerUid} so user's fullName and mobile match the updated registration details
             val ownerFullName = data.getUnifiedFullName().ifEmpty { "Owner" }
             try {
                 val userDocRef = firestore.collection(AppConstants.COLLECTION_USERS).document(ownerUid)
@@ -52,15 +72,7 @@ class RegistrationRepository {
                 Log.w("RegistrationRepo", "Updating user profile doc failed (non-fatal): ${userEx.message}")
             }
 
-            // The callable verifies ownership and provisions the initial trial server-side.
-            FirebaseFunctions.getInstance().getHttpsCallable("completeRestaurantSetup")
-                .call(
-                    mapOf(
-                        AppConstants.FIELD_RESTAURANT_ID to restaurantId,
-                        AppConstants.FIELD_RESTAURANT_NAME to data.restaurantName
-                    )
-                )
-                .await()
+            setupJob.await()
 
             Log.i("RegistrationRepo", "Firebase Success: Outlet saved to 'restaurants/$restaurantId' & User linked.")
             Result.success(restaurantId)
