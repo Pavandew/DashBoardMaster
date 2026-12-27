@@ -15,7 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.appcompat.app.AlertDialog
 import com.multirestro.app.databinding.ActivityLoginBinding
 import com.multirestro.app.databinding.DialogForgotPasswordCustomBinding
-import com.multirestro.app.master_dash.MasterHomeActivity
+import com.multirestro.app.admin_panel.AdminPanelHomeActivity
 import com.multirestro.app.login.uistate.LoginUiState
 import com.multirestro.app.login.viewmodel.LoginViewModel
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
@@ -56,28 +56,40 @@ class LoginActivity : AppCompatActivity() {
     private fun setupPortalTheme() {
         val selectedPortal = sessionManager.getSelectedPortal()
         val portalBadge = binding.loginItem.tvPortalBadge
-        portalBadge.visibility = View.VISIBLE
+        val portalIconHint = binding.loginItem.tvPortalIconHint
+        val portalWhoDesc = binding.loginItem.tvPortalWhoDescription
 
-        // +91 is rendered separately in the XML layout for exact baseline alignment.
+        binding.loginItem.cardPortalInfo.visibility = View.VISIBLE
+
         when (selectedPortal) {
-            AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
-                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.blue_gradient_start)
-                val blueColor = portalAccentColor
-                portalBadge.text = "Multi-Restaurant Portal"
-                portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(blueColor)
-                binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(blueColor)
-                binding.loginItem.loginTvForgotPassword.setTextColor(blueColor)
-                binding.loginItem.loginCreateAccTv.setTextColor(blueColor)
-                binding.loginItem.loginPhoneLayout.boxStrokeColor = blueColor
-                binding.loginItem.loginPasswordLayout.boxStrokeColor = blueColor
-                val accentTint = android.content.res.ColorStateList.valueOf(blueColor)
+            AppRoleConstants.PORTAL_ADMIN_PANEL, AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
+                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.white_neon_primary)
+                val primaryColor = portalAccentColor
+
+                portalBadge.text = getString(R.string.portal_multi_badge)
+                portalIconHint.text = "👑 Enterprise"
+                portalWhoDesc.text = getString(R.string.portal_multi_who)
+
+                portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
+                binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(primaryColor)
+                binding.loginItem.loginTvForgotPassword.setTextColor(primaryColor)
+                binding.loginItem.loginCreateAccTv.setTextColor(primaryColor)
+                binding.loginItem.loginPhoneLayout.boxStrokeColor = primaryColor
+                binding.loginItem.loginPasswordLayout.boxStrokeColor = primaryColor
+                val accentTint = android.content.res.ColorStateList.valueOf(primaryColor)
                 binding.loginItem.loginPasswordLayout.setEndIconTintList(accentTint)
+
+                binding.loginItem.loginCreateAccTv.visibility = View.GONE
+                binding.loginItem.loginDontHaveCreateAccTv.visibility = View.GONE
             }
             AppRoleConstants.PORTAL_STAFF -> {
-                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.orange_gradient_start)
+                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.portal_staff_primary)
                 val orangeColor = portalAccentColor
 
-                portalBadge.text = "Staff Portal"
+                portalBadge.text = getString(R.string.portal_staff_badge)
+                portalIconHint.text = "👨‍🍳 Staff Ops"
+                portalWhoDesc.text = getString(R.string.portal_staff_who)
+
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(orangeColor)
                 binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(orangeColor)
                 binding.loginItem.loginTvForgotPassword.setTextColor(orangeColor)
@@ -91,10 +103,13 @@ class LoginActivity : AppCompatActivity() {
                 binding.loginItem.loginDontHaveCreateAccTv.visibility = View.GONE
             }
             else -> {
-                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.portal_restaurant_primary)
+                portalAccentColor = androidx.core.content.ContextCompat.getColor(this, R.color.white_neon_primary)
                 val purpleColor = portalAccentColor
 
-                portalBadge.text = "Single Restaurant Portal"
+                portalBadge.text = getString(R.string.portal_owner_badge)
+                portalIconHint.text = "🏪 Restaurant Owner"
+                portalWhoDesc.text = getString(R.string.portal_owner_who)
+
                 portalBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(purpleColor)
                 binding.loginItem.loginBtn.backgroundTintList = android.content.res.ColorStateList.valueOf(purpleColor)
                 binding.loginItem.loginCreateAccTv.setTextColor(purpleColor)
@@ -362,28 +377,27 @@ class LoginActivity : AppCompatActivity() {
 
         return when(selectedPortal) {
 
-            AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
-                role == AppRoleConstants.ROLE_OWNER_MULTI
+            AppRoleConstants.PORTAL_ADMIN_PANEL, AppRoleConstants.PORTAL_MULTI_RESTAURANT -> {
+                AppRoleConstants.isSuperAdminRole(role)
             }
             AppRoleConstants.PORTAL_RESTAURANT -> {
                 AppRoleConstants.isManagerRole(role)
             }
             AppRoleConstants.PORTAL_STAFF -> {
-                AppRoleConstants.isWaiterRole(role) ||
-                AppRoleConstants.isKitchenRole(role) ||
-                AppRoleConstants.isCashierRole(role)
+                false
             }
             else -> false
         }
     }
     private fun navigateToDashboard(role: String, isSetup: Boolean) {
+        val selectedPortal = sessionManager.getSelectedPortal()
 
         val intent = when {
-            role == AppRoleConstants.ROLE_OWNER_MULTI -> {
-                Intent(this, MasterHomeActivity::class.java)
+            selectedPortal == AppRoleConstants.PORTAL_ADMIN_PANEL || AppRoleConstants.isSuperAdminRole(role) -> {
+                Intent(this, AdminPanelHomeActivity::class.java)
             }
 
-            role == AppRoleConstants.ROLE_OWNER_SINGLE -> {
+            role == AppRoleConstants.ROLE_OWNER_SINGLE || role == AppRoleConstants.ROLE_OWNER_MULTI -> {
                 if (isSetup) {
                     Intent(this, ManagerHomeActivity::class.java)
                 } else {
@@ -391,24 +405,8 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
 
-            role == AppRoleConstants.ROLE_MANAGER -> {
-                Intent(this, ManagerHomeActivity::class.java)
-            }
-
-            AppRoleConstants.isWaiterRole(role) -> {
-                Intent(this, WaiterHomeActivity::class.java)
-            }
-
-            AppRoleConstants.isKitchenRole(role) -> {
-                Intent(this, KitchenHomeActivity::class.java)
-            }
-
-            AppRoleConstants.isCashierRole(role) -> {
-                Intent(this, CashierHomeActivity::class.java)
-            }
-
             else -> {
-                Toast.makeText(this, "Invalid role: $role", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Only Restaurant Owners can log in via this portal. Staff & Managers must use Staff Login.", Toast.LENGTH_LONG).show()
                 null
             }
         }

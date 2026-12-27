@@ -91,7 +91,7 @@
             android:name=".login.views.OTPVerificationActivity"
             android:exported="false" />
         <activity
-            android:name=".master_dash.MasterHomeActivity"
+            android:name=".admin_panel.AdminPanelHomeActivity"
             android:exported="false"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustPan" />
