@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Exclusive Offers &amp; Rewards"
+                android:text="@string/offers_rewards_title"
                 android:textColor="#111827"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -43,7 +43,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:layout_marginBottom="16dp"
-                android:text="Unlock bonus trial days and share MultiRestro with fellow owners"
+                android:text="@string/offers_rewards_subtitle"
                 android:textColor="#6B7280"
                 android:textSize="13sp" />
 
@@ -89,7 +89,7 @@
                                 android:id="@+id/tvSetupBonusTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Earn +15 Setup Bonus Days!"
+                                android:text="@string/offers_setup_bonus_title"
                                 android:textColor="#92400E"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -99,7 +99,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Complete restaurant menu &amp; table setup during your free trial to claim 15 bonus days."
+                                android:text="@string/offers_setup_bonus_desc"
                                 android:textColor="#B45309"
                                 android:textSize="12.5sp" />
                         </LinearLayout>
@@ -112,7 +112,7 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="14dp"
                         android:backgroundTint="#F59E0B"
-                        android:text="Claim +15 Days"
+                        android:text="@string/offers_claim_bonus_btn"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -161,7 +161,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Refer &amp; Earn +15 Free Days"
+                                android:text="@string/offers_referral_title"
                                 android:textColor="#3730A3"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
@@ -170,7 +170,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Invite a fellow restaurant owner. Get +15 days free pass when they sign up!"
+                                android:text="@string/offers_referral_desc"
                                 android:textColor="#4338CA"
                                 android:textSize="12.5sp" />
                         </LinearLayout>
@@ -196,14 +196,14 @@
                             android:textColor="#FFFFFF"
                             android:textSize="15sp"
                             android:textStyle="bold"
-                            tools:text="Code: RESTRO-7890" />
+                            tools:text="Code: MULTIRESTRO-7890" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnCopyCode"
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="36dp"
-                            android:text="Copy"
+                            android:text="@string/offers_copy_code"
                             android:textColor="#60A5FA"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -216,7 +216,7 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="12dp"
                         android:backgroundTint="#25D366"
-                        android:text="Share via WhatsApp"
+                        android:text="@string/offers_share_whatsapp"
                         android:textColor="#FFFFFF"
                         android:textSize="13sp"
                         android:textStyle="bold"
@@ -226,54 +226,62 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Future Offers Slot Card -->
+            <!-- Referral Terms & Conditions Notes Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="#F3F4F6"
+                app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
+                app:cardElevation="1dp"
                 app:strokeColor="#E5E7EB"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
                     android:padding="16dp">
 
                     <TextView
-                        android:layout_width="36dp"
-                        android:layout_height="36dp"
-                        android:gravity="center"
-                        android:text="⚡"
-                        android:textSize="22sp" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:text="@string/offers_terms_title"
+                        android:textColor="#111827"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="More Offers Coming Soon!"
-                            android:textColor="#374151"
-                            android:textSize="14.5sp"
-                            android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/offers_terms_line1"
+                        android:textColor="#4B5563"
+                        android:textSize="12.5sp" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Stay tuned for partner rewards, annual discount passes, and cashback deals."
-                            android:textColor="#6B7280"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/offers_terms_line2"
+                        android:textColor="#4B5563"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/offers_terms_line3"
+                        android:textColor="#4B5563"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/offers_terms_line4"
+                        android:textColor="#4B5563"
+                        android:textSize="12.5sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

@@ -72,7 +72,7 @@ class OffersRewardsFragment : Fragment() {
     private fun setupReferralSection() {
         val resId = sessionManager.getRestaurantId().ifEmpty { sessionManager.getUid() }
         val cleanSuffix = resId.takeLast(6).uppercase()
-        val referralCode = "RESTRO-$cleanSuffix"
+        val referralCode = "MULTIRESTRO-$cleanSuffix"
 
         binding.tvReferralCode.text = "Code: $referralCode"
 

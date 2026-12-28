@@ -145,13 +145,6 @@ object DrawerMenuFactory {
                         iconRes = R.drawable.ic_person_24dp,
                         fragmentClass = CustomerManagementFragment::class.java,
                         parentHeaderId = 400
-                    ),
-                    DrawerMenuItem(
-                        id = 13,
-                        title = "Offers & Discounts",
-                        iconRes = R.drawable.ic_discount_24dp,
-                        fragmentClass = OffersRewardsFragment::class.java,
-                        parentHeaderId = 400
                     )
                 )
             ),
@@ -180,7 +173,16 @@ object DrawerMenuFactory {
                 )
             ),
 
-            // 6. Notifications (Single top-level item)
+            // 7. Refer & Earn (+15 Days Free Pass) - Prominent Top-Level Item
+            DrawerMenuItem(
+                id = 13,
+                title = "🎁 Refer & Earn (+15 Days)",
+                iconRes = R.drawable.ic_discount_24dp,
+                fragmentClass = OffersRewardsFragment::class.java,
+                isHeader = false
+            ),
+
+            // 8. Notifications (Single top-level item)
             DrawerMenuItem(
                 id = 14,
                 title = "Notifications",
@@ -190,7 +192,7 @@ object DrawerMenuFactory {
                 isHeader = false
             ),
 
-            // 7. Account & Settings (Parent Header)
+            // 9. Account & Settings (Parent Header)
             DrawerMenuItem(
                 id = 500,
                 title = "Account & Settings",
@@ -214,7 +216,7 @@ object DrawerMenuFactory {
                 )
             ),
 
-            // 8. Logout (Single item)
+            // 10. Logout (Single item)
             DrawerMenuItem(
                 id = 16,
                 title = "Logout",

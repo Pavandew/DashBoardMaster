@@ -25,6 +25,7 @@ import com.multirestro.app.manager_single_res_dash.adapter.DrawerMenuAdapter
 import com.multirestro.app.manager_single_res_dash.models.DrawerMenuItem
 import com.multirestro.app.manager_single_res_dash.uistate.DrawerUiState
 import com.multirestro.app.manager_single_res_dash.viewModel.DrawerViewModel
+import com.multirestro.app.manager_single_res_dash.views.OffersRewardsFragment
 import com.multirestro.app.manager_single_res_dash.views.PaidOrderHistoryFragment
 import com.multirestro.app.manager_single_res_dash.views.ReportsAnalyticsFragment
 import com.multirestro.app.staff_dash.history.views.StaffOrderHistoryFragment
@@ -86,12 +87,23 @@ class DrawerNavigationHelper(private val fragment: Fragment) {
      * Enforces subscription validity check for operational POS items when expired.
      */
     fun handleNavigation(item: DrawerMenuItem) {
-        if (item.isLogout) {
+        if (item.isLogout || item.id == 16 || item.title.equals("Logout", ignoreCase = true)) {
+            Log.i(TAG, "Logout item clicked: Triggering logout confirmation dialog")
             logoutManager.showLogoutConfirmation()
             return
         }
 
-        if (item.id == 13 || (item.fragmentClass == null && item.activityClass == null)) {
+        // Navigation for Refer & Earn / OffersRewardsFragment (item.id == 13 or fragmentClass == OffersRewardsFragment)
+        if (item.id == 13 || item.fragmentClass == OffersRewardsFragment::class.java || item.title.contains("Refer", ignoreCase = true) || item.title.contains("Offers", ignoreCase = true)) {
+            Log.i(TAG, "Navigating to Refer & Earn screen: ${item.title}")
+            val targetItem = if (item.fragmentClass == null) {
+                item.copy(fragmentClass = OffersRewardsFragment::class.java)
+            } else item
+            executeNavigation(targetItem)
+            return
+        }
+
+        if (item.fragmentClass == null && item.activityClass == null) {
             Log.i(TAG, "Clicked placeholder menu item: ${item.title}")
             Toast.makeText(context, "🎁 ${item.title} feature coming soon!", Toast.LENGTH_SHORT).show()
             return
