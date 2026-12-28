@@ -127,6 +127,8 @@ class SubscriptionRepository(private val context: Context) {
                         val daysLeft = if (expiry > now) kotlin.math.ceil((expiry - now).toDouble() / (1000 * 60 * 60 * 24)).toInt() else 0
                         val status = parseSubscriptionStatus(statusStr, daysLeft)
 
+                        val hasBonus = subDoc.getBoolean("hasEarnedSetupBonus") ?: false
+
                         val info = UserSubscriptionInfo(
                             status = status,
                             planId = planId,
@@ -134,7 +136,8 @@ class SubscriptionRepository(private val context: Context) {
                             trialDaysRemaining = daysLeft,
                             startDateTimestamp = start,
                             expiryDateTimestamp = expiry,
-                            autoRenew = autoRenew
+                            autoRenew = autoRenew,
+                            hasEarnedSetupBonus = hasBonus
                         )
                         cachedSubscriptionInfo = info
                         cachedRestaurantId = resId
@@ -165,6 +168,7 @@ class SubscriptionRepository(private val context: Context) {
                     }
 
                     val autoRenew = subMap["autoRenew"] as? Boolean ?: true
+                    val hasBonus = subMap["hasEarnedSetupBonus"] as? Boolean ?: false
                     val daysLeft = if (expiry > now) kotlin.math.ceil((expiry - now).toDouble() / (1000 * 60 * 60 * 24)).toInt() else 0
                     val status = parseSubscriptionStatus(statusStr, daysLeft)
 
@@ -175,7 +179,8 @@ class SubscriptionRepository(private val context: Context) {
                         trialDaysRemaining = daysLeft,
                         startDateTimestamp = start,
                         expiryDateTimestamp = expiry,
-                        autoRenew = autoRenew
+                        autoRenew = autoRenew,
+                        hasEarnedSetupBonus = hasBonus
                     )
                     cachedSubscriptionInfo = info
                     cachedRestaurantId = resId

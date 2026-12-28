@@ -112,6 +112,17 @@ class SubscriptionCardUiHelper(private val context: Context) {
         val isTrialActive = userSub.status == SubscriptionStatus.TRIAL && userSub.trialDaysRemaining > 0 && !userSub.isExpired()
         if (isTrialActive) {
             binding.cardBonusOffer.visibility = View.VISIBLE
+            if (userSub.hasEarnedSetupBonus) {
+                binding.btnClaimBonus.isEnabled = false
+                binding.btnClaimBonus.isClickable = false
+                binding.btnClaimBonus.text = "CLAIMED ✓"
+                binding.btnClaimBonus.alpha = 0.6f
+            } else {
+                binding.btnClaimBonus.isEnabled = true
+                binding.btnClaimBonus.isClickable = true
+                binding.btnClaimBonus.text = "CLAIM +15 DAYS"
+                binding.btnClaimBonus.alpha = 1.0f
+            }
         } else {
             // PRO Members (Paid Subscription) and Expired Trial users DO NOT see the +15 Days bonus card!
             binding.cardBonusOffer.visibility = View.GONE

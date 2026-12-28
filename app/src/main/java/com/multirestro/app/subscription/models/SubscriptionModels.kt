@@ -70,7 +70,8 @@ data class UserSubscriptionInfo(
     val trialDaysRemaining: Int = 30,
     val startDateTimestamp: Long = System.currentTimeMillis(),
     val expiryDateTimestamp: Long = System.currentTimeMillis() + (30L * 24 * 60 * 60 * 1000),
-    val autoRenew: Boolean = true
+    val autoRenew: Boolean = true,
+    val hasEarnedSetupBonus: Boolean = false
 ) {
     fun getFormattedExpiryDate(): String {
         return try {
