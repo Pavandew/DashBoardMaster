@@ -112,16 +112,16 @@ async function assertRestaurantManager(request, restaurantId) {
             .collection("staff").doc(user.staffDocId).get()
         : null;
     const isOwner = ["owner_single", "owner_multi"].includes(role)
-        && user.status === "Active"
-        && user.isVerified === true
+        && String(user.status || "Active").toLowerCase() === "active"
+        && user.isVerified !== false
         && restaurant.ownerUid === request.auth.uid;
     const isManager = role === "manager"
-        && user.status === "Active"
+        && String(user.status || "Active").toLowerCase() === "active"
         && user.restaurantId === restaurantId
         && managerRecord?.exists
         && managerRecord.get("staffId") === user.staffId
         && String(managerRecord.get("role") || "").toLowerCase() === role
-        && managerRecord.get("status") === "Active";
+        && String(managerRecord.get("status") || "Active").toLowerCase() === "active";
 
     if (!isOwner && !isManager) {
         throw new HttpsError("permission-denied", "You cannot manage staff for this restaurant.");

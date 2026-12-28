@@ -24,7 +24,7 @@ exports.registerUser = onAppCheckCall(async (request) => {
     }
 
     const uid = request.auth.uid;
-    const { mobile, password } = request.data || {};
+    const { mobile, password, referralCode } = request.data || {};
 
     if (!mobile || !password) {
         console.error("❌ [Register] Missing mobile or password.");
@@ -51,12 +51,26 @@ exports.registerUser = onAppCheckCall(async (request) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    await db.collection("authCredentials").doc(uid).set({
+    const credData = {
         uid: uid,
         mobile: cleanMobile,
         passwordHash: passwordHash,
         createdAt: Date.now()
-    });
+    };
+    if (referralCode && typeof referralCode === "string" && referralCode.trim()) {
+        credData.referredByCode = referralCode.trim().toUpperCase();
+        credData.referralStatus = "PENDING_SETUP";
+    }
+
+    await db.collection("authCredentials").doc(uid).set(credData);
+    await db.collection("users").doc(uid).set({
+        uid: uid,
+        mobile: cleanMobile,
+        status: "Active",
+        isVerified: true,
+        referredByCode: credData.referredByCode || null,
+        referralStatus: credData.referralStatus || null
+    }, { merge: true });
 
     await mappingRef.set({
         uid: uid,
@@ -185,14 +199,47 @@ exports.authenticateUser = onAppCheckCall(async (request) => {
             throw new HttpsError("permission-denied", "Manager and Staff accounts must log in via the Staff Login Portal using their Staff ID & PIN.");
         }
 
-        if (user.status !== "Active") {
+        const rawStatus = typeof user.status === "string" ? user.status.trim() : "";
+        const effectiveStatus = rawStatus ? rawStatus : "Active";
+        const isInactive = ["inactive", "suspended", "disabled"].includes(effectiveStatus.toLowerCase());
+
+        if (isInactive) {
             console.warn("❌ [Auth] Inactive user account for UID:", mappedUid, "Status:", user.status);
             throw new HttpsError("permission-denied", "Your account is currently inactive or suspended. Please contact support.");
         }
 
-        if (user.isVerified !== true) {
+        const effectiveIsVerified = user.isVerified !== undefined && user.isVerified !== null
+            ? user.isVerified === true
+            : true;
+
+        if (!effectiveIsVerified) {
             console.warn("❌ [Auth] Unverified user account for UID:", mappedUid);
             throw new HttpsError("permission-denied", "Account is not verified. Please complete verification.");
+        }
+
+        // Auto-heal status / isVerified in Firestore user document if missing
+        if (!userSnapshot.exists) {
+            console.log("🟢 [Auth] User profile missing for UID:", mappedUid, ". Auto-healing user profile document...");
+            await db.collection("users").doc(mappedUid).set({
+                uid: mappedUid,
+                mobile: cleanMobile,
+                role: "owner_single",
+                portalType: "restaurant_portal",
+                status: "Active",
+                isVerified: true,
+                isSetupComplete: false,
+                createdAt: Date.now()
+            }, { merge: true }).catch((healErr) => {
+                console.warn("⚠️ [Auth] Failed to auto-create user profile:", healErr.message);
+            });
+        } else if (user.status === undefined || user.isVerified === undefined) {
+            console.log("🟢 [Auth] Auto-healing status and isVerified for UID:", mappedUid);
+            await userSnapshot.ref.set({
+                status: effectiveStatus,
+                isVerified: effectiveIsVerified
+            }, { merge: true }).catch((healErr) => {
+                console.warn("⚠️ [Auth] Failed to auto-heal user status/isVerified:", healErr.message);
+            });
         }
 
         const storedHash = credentialSnapshot?.exists
@@ -251,14 +298,14 @@ exports.authenticateUser = onAppCheckCall(async (request) => {
         const userProfile = {
             uid: typeof user.uid === "string" && user.uid ? user.uid : mappedUid,
             fullName: typeof user.fullName === "string" ? user.fullName : "",
-            mobile: typeof user.mobile === "string" ? user.mobile : "",
+            mobile: typeof user.mobile === "string" && user.mobile ? user.mobile : cleanMobile,
             phone: typeof user.phone === "string" ? user.phone : "",
             role: typeof user.role === "string" ? user.role : "",
             portalType: typeof user.portalType === "string" ? user.portalType : "",
             isSetupComplete,
             restaurantId,
-            isVerified: user.isVerified === true,
-            status: typeof user.status === "string" ? user.status : "Active"
+            isVerified: effectiveIsVerified,
+            status: effectiveStatus
         };
 
         console.log("🟢 [Auth] Authentication successful! Custom token generated for UID:", mappedUid);

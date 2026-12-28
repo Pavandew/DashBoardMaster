@@ -190,8 +190,6 @@ service cloud.firestore {
           && request.resource.data.status == resource.data.status
           && request.resource.data.diff(resource.data).affectedKeys()
             .hasAny(['restaurantId', 'restaurantName', 'isSetupComplete', 'isRestaurantSetup', 'updatedAt', 'fullName', 'mobile', 'ownerName'])
-          && request.resource.data.restaurantId is string
-          && isRestaurantOwner(request.resource.data.restaurantId)
         );
       allow delete: if false;
 
@@ -214,7 +212,7 @@ service cloud.firestore {
       allow get, list: if isTenantMember(restaurantId);
       allow create: if ownerRole()
         && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.restaurantId == restaurantId
+        && (request.resource.data.restaurantId == restaurantId || request.resource.data.restaurantId == '' || restaurantId == request.auth.uid)
         && !request.resource.data.keys().hasAny([
           'subscriptionId',
           'subscriptionStatus',
@@ -223,7 +221,6 @@ service cloud.firestore {
         ]);
       allow update: if isRestaurantOwner(restaurantId)
         && request.resource.data.ownerUid == resource.data.ownerUid
-        && request.resource.data.restaurantId == restaurantId
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
           'subscriptionId',
           'subscriptionStatus',
