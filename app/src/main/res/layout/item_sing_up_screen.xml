@@ -228,6 +228,50 @@
                 android:inputType="textPassword" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Referral Code Field (Optional) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Referral Code (Optional)"
+            android:textColor="@color/text_form_primary"
+            android:textStyle="bold"
+            android:textSize="13sp" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/signup_referral_til"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:boxBackgroundMode="outline"
+            app:boxCornerRadiusTopStart="12dp"
+            app:boxCornerRadiusTopEnd="12dp"
+            app:boxCornerRadiusBottomStart="12dp"
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeWidth="1dp"
+            app:boxStrokeWidthFocused="2dp"
+            app:boxStrokeColor="#E3E5EF"
+            app:startIconTint="@color/white_neon_primary"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_discount_24dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/signup_referral_et"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:gravity="center_vertical"
+                android:hint="e.g. RESTRO-AB12CD"
+                android:textColor="@color/text_form_primary"
+                android:textColorHint="@color/text_form_secondary"
+                android:textSize="16sp"
+                android:textAllCaps="true"
+                android:inputType="textCapCharacters"
+                android:singleLine="true"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- Terms and Conditions & Privacy Policy -->
         <LinearLayout
             android:layout_width="match_parent"

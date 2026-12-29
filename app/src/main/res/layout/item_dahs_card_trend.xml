@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginVertical="8dp"
+    app:cardBackgroundColor="#12141C"
     app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
-    app:strokeColor="#E5E7EB"
-    app:strokeWidth="1dp">
+    app:cardElevation="4dp"
+    app:strokeColor="#222634"
+    app:strokeWidth="1.5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -15,20 +17,224 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView android:id="@+id/tvPeakHourTag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Today's Shift Sales" android:textSize="15sp" android:textStyle="bold" android:textColor="#111827"/>
+        <!-- Top Header: Title + Rush Badge -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp">
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
-            <TextView android:id="@+id/tvMorningSales" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Morning: ₹0" android:textSize="12sp" android:textColor="#6B7280"/>
-            <ProgressBar android:id="@+id/pbMorning" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0"/>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_toStartOf="@+id/tvPeakHourTag"
+                android:orientation="vertical">
 
-            <TextView android:id="@+id/tvLunchSales" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lunch: ₹0" android:textSize="12sp" android:textColor="#6B7280" android:layout_marginTop="8dp"/>
-            <ProgressBar android:id="@+id/pbLunch" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Today's Shift Sales Analytics"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15.5sp"
+                    android:textStyle="bold" />
 
-            <TextView android:id="@+id/tvEveningSales" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Evening: ₹0" android:textSize="12sp" android:textColor="#6B7280" android:layout_marginTop="8dp"/>
-            <ProgressBar android:id="@+id/pbEvening" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Sales breakdown by morning, lunch, evening &amp; dinner"
+                    android:textColor="#9CA3AF"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
-            <TextView android:id="@+id/tvDinnerSales" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dinner: ₹0" android:textSize="12sp" android:textColor="#6B7280" android:layout_marginTop="8dp"/>
-            <ProgressBar android:id="@+id/pbDinner" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="0"/>
+            <TextView
+                android:id="@+id/tvPeakHourTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_status_active"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="No Rush"
+                android:textColor="#10B981"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                tools:text="Lunch Rush 🔥" />
+        </RelativeLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginBottom="14dp"
+            android:background="#222634" />
+
+        <!-- 1. Morning Shift (8 AM - 12 PM) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🌅 Morning (8 AM - 12 PM)"
+                    android:textColor="#D1D5DB"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvMorningSales"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:textColor="#F3F4F6"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    tools:text="₹ 0 (0 orders)" />
+            </RelativeLayout>
+
+            <ProgressBar
+                android:id="@+id/pbMorning"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="7dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#6366F1"
+                android:progressBackgroundTint="#1F2937" />
         </LinearLayout>
+
+        <!-- 2. Lunch Shift (12 PM - 4 PM) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="☀️ Lunch Rush (12 PM - 4 PM)"
+                    android:textColor="#D1D5DB"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLunchSales"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:textColor="#F3F4F6"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    tools:text="₹ 0 (0 orders)" />
+            </RelativeLayout>
+
+            <ProgressBar
+                android:id="@+id/pbLunch"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="7dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#10B981"
+                android:progressBackgroundTint="#1F2937" />
+        </LinearLayout>
+
+        <!-- 3. Evening Shift (4 PM - 8 PM) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="12dp">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🌆 Evening (4 PM - 8 PM)"
+                    android:textColor="#D1D5DB"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvEveningSales"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:textColor="#F3F4F6"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    tools:text="₹ 0 (0 orders)" />
+            </RelativeLayout>
+
+            <ProgressBar
+                android:id="@+id/pbEvening"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="7dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#F59E0B"
+                android:progressBackgroundTint="#1F2937" />
+        </LinearLayout>
+
+        <!-- 4. Dinner Shift (8 PM - 12 AM) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🌙 Dinner Rush (8 PM - 12 AM)"
+                    android:textColor="#D1D5DB"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvDinnerSales"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:textColor="#F3F4F6"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    tools:text="₹ 0 (0 orders)" />
+            </RelativeLayout>
+
+            <ProgressBar
+                android:id="@+id/pbDinner"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="7dp"
+                android:max="100"
+                android:progress="0"
+                android:progressTint="#8B5CF6"
+                android:progressBackgroundTint="#1F2937" />
+        </LinearLayout>
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
