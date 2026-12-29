@@ -440,9 +440,9 @@ data class RegistrationDataModel(
     @get:PropertyName(AppConstants.FIELD_UID) @set:PropertyName(AppConstants.FIELD_UID)
     var ownerUid: String = "",
 
-    var restaurantId: String = ""
+    var restaurantId: String = "",
+    var referralCode: String = ""
 ) : Serializable {
-
     fun getEffectiveOwnerProfile(): OwnerProfile {
         return OwnerProfile(
             ownerFullName = getUnifiedFullName(),

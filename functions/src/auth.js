@@ -62,14 +62,26 @@ exports.registerUser = onAppCheckCall(async (request) => {
         credData.referralStatus = "PENDING_SETUP";
     }
 
+    const role = String(request.data?.role || "owner_single").toLowerCase();
+    const portalType = String(request.data?.portalType || (role === "owner_multi" ? "multi_restaurant" : "restaurant_portal"));
+    const fullName = String(request.data?.fullName || request.data?.name || "").trim();
+    const email = String(request.data?.email || "").trim().toLowerCase();
+
     await db.collection("authCredentials").doc(uid).set(credData);
     await db.collection("users").doc(uid).set({
         uid: uid,
         mobile: cleanMobile,
+        role: role,
+        portalType: portalType,
+        fullName: fullName,
+        email: email,
+        isSetupComplete: false,
+        restaurantId: "",
         status: "Active",
         isVerified: true,
         referredByCode: credData.referredByCode || null,
-        referralStatus: credData.referralStatus || null
+        referralStatus: credData.referralStatus || null,
+        createdAt: Date.now()
     }, { merge: true });
 
     await mappingRef.set({

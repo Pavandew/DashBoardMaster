@@ -74,7 +74,8 @@ class SignUpActivity : AppCompatActivity() {
             binding.loginItem.signupNameTil,
             binding.loginItem.signupPhoneTil,
             binding.loginItem.signupPasswordTil,
-            binding.loginItem.signupRePasswordTil
+            binding.loginItem.signupRePasswordTil,
+            binding.loginItem.signupReferralTil
         ).forEach { layout ->
             layout.boxStrokeColor = accentColor
             layout.setStartIconTintList(accentTint)
@@ -184,7 +185,14 @@ class SignUpActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            Log.i(TAG, "Calling viewModel.signUpUser with role=$role, portal=$selectedPortal")
+            val referralCode = binding.loginItem.signupReferralEt.text.toString().trim()
+            if (referralCode.isNotEmpty()) {
+                val draft = sessionManager.getRegistrationDraft() ?: com.multirestro.app.manager_single_res_dash.registration_form_screen.model.RegistrationDataModel()
+                draft.referralCode = referralCode
+                sessionManager.saveRegistrationDraft(draft)
+            }
+
+            Log.i(TAG, "Calling viewModel.signUpUser with role=$role, portal=$selectedPortal, referralCode=$referralCode")
             viewModel.signUpUser(
                 fullName = binding.loginItem.signupNameEt.text.toString().trim(),
                 phone = binding.loginItem.signupPhoneEt.text.toString().trim(),

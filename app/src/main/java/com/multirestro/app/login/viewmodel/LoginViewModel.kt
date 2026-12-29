@@ -118,18 +118,24 @@ class LoginViewModel: ViewModel() {
                     Log.e("LoginVM", "Authentication Cloud Function failed", error)
                     val errMsg = error.message ?: "Invalid mobile number or password"
                     val lowerMsg = errMsg.lowercase()
-                    val isCredentialFailure = lowerMsg.contains("invalid") ||
+                    val isNotRegistered = lowerMsg.contains("not registered") ||
+                        lowerMsg.contains("register") ||
+                        lowerMsg.contains("sign up") ||
+                        lowerMsg.contains("no account")
+
+                    val isCredentialFailure = !isNotRegistered && (
+                        lowerMsg.contains("invalid") ||
                         lowerMsg.contains("incorrect") ||
                         lowerMsg.contains("wrong") ||
-                        lowerMsg.contains("not found") ||
                         lowerMsg.contains("unauthorized") ||
                         lowerMsg.contains("credential")
+                    )
 
-                    val field = if (isCredentialFailure) {
+                    val field = if (isNotRegistered) {
+                        "PHONE"
+                    } else if (isCredentialFailure) {
                         "PASSWORD"
-                    } else if (lowerMsg.contains("profile") || lowerMsg.contains("mobile") ||
-                        lowerMsg.contains("phone") || lowerMsg.contains("register") ||
-                        lowerMsg.contains("sign up")) {
+                    } else if (lowerMsg.contains("profile") || lowerMsg.contains("mobile") || lowerMsg.contains("phone")) {
                         "PHONE"
                     } else {
                         ""
@@ -137,7 +143,7 @@ class LoginViewModel: ViewModel() {
 
                     _loginState.value = LoginUiState.Error(
                         field = field,
-                        message = if (isCredentialFailure) "Invalid mobile number or password" else errMsg
+                        message = if (isNotRegistered) errMsg else if (isCredentialFailure) "Invalid mobile number or password" else errMsg
                     )
                 }
             )

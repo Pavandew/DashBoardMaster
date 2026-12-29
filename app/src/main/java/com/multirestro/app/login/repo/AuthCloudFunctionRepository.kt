@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.functions.FirebaseFunctions
 import com.multirestro.app.login.models.UserModelData
 import com.multirestro.app.utils.AppRoleConstants
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 data class CloudAuthResult(
@@ -90,6 +91,7 @@ class AuthCloudFunctionRepository {
                 Result.failure(Exception("Custom token response was empty."))
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.w(TAG, "⚠️ [Auth] Cloud Function call exception: ${e.message}")
             val friendlyMsg = com.multirestro.app.utils.NetworkUtils.formatErrorMessage(e)
             Result.failure(Exception(friendlyMsg))
@@ -117,6 +119,7 @@ class AuthCloudFunctionRepository {
             Log.i(TAG, "🟢 [Register] Successfully registered user credentials server-side")
             Result.success(Unit)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.w(TAG, "⚠️ [Register] Cloud Function exception: ${e.message}")
             val friendlyMsg = com.multirestro.app.utils.NetworkUtils.formatErrorMessage(e)
             Result.failure(Exception(friendlyMsg))
@@ -141,6 +144,7 @@ class AuthCloudFunctionRepository {
             Log.i(TAG, "🟢 [Reset] User lookup successful via Cloud Function")
             Result.success(Unit)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.w(TAG, "⚠️ [Reset] Cloud Function exception: ${e.message}")
             val friendlyMsg = com.multirestro.app.utils.NetworkUtils.formatErrorMessage(e)
             Result.failure(Exception(friendlyMsg))
