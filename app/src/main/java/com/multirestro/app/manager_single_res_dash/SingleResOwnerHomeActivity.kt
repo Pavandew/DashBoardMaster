@@ -102,6 +102,20 @@ class SingleResOwnerHomeActivity : AppCompatActivity() {
             insets
         }
 
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (activityBinding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    activityBinding.drawerLayout.closeDrawer(GravityCompat.START)
+                } else if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
+                }
+            }
+        })
+
         loadRestaurantDetailsForm(startStep)
     }
 
@@ -124,14 +138,6 @@ class SingleResOwnerHomeActivity : AppCompatActivity() {
 
         // Disable Drawer for Setup Form to keep user focused
         activityBinding.drawerLayout.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
-    }
-
-    override fun onBackPressed() {
-        if (activityBinding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            activityBinding.drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            super.onBackPressed()
-        }
     }
 
     fun openNavigationDrawer() {

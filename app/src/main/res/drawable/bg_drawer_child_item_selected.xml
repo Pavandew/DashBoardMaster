@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Soft Light Blue Horizontal Gradient Background -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <gradient
+                android:angle="0"
+                android:startColor="#E6EFFD"
+                android:centerColor="#F1F6FE"
+                android:endColor="#FAFCFF" />
+        </shape>
+    </item>
+
+    <!-- Left Royal Blue Vertical Accent Bar -->
+    <item
+        android:width="4dp"
+        android:gravity="start|fill_vertical">
+        <shape android:shape="rectangle">
+            <corners
+                android:topLeftRadius="8dp"
+                android:bottomLeftRadius="8dp"
+                android:topRightRadius="0dp"
+                android:bottomRightRadius="0dp" />
+            <solid android:color="#0052FF" />
+        </shape>
+    </item>
+
+</layer-list>

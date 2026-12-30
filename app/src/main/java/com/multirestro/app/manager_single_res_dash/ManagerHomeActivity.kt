@@ -3,6 +3,7 @@ package com.multirestro.app.manager_single_res_dash
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
@@ -46,6 +47,27 @@ class ManagerHomeActivity : AppCompatActivity() {
             insets
         }
 
+        // Setup OnBackPressedDispatcher callback so fragment callbacks (like selection mode) run first
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                } else if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                } else {
+                    val currentFragment = supportFragmentManager.findFragmentById(R.id.manager_fragmentContainer)
+                    if (currentFragment != null && currentFragment !is ManagerDashboardFragment) {
+                        Log.i("ManagerHomeActivity", "Backpress from ${currentFragment.javaClass.simpleName}: Returning to ManagerDashboardFragment")
+                        supportFragmentManager.beginTransaction()
+                            .replace(R.id.manager_fragmentContainer, ManagerDashboardFragment())
+                            .commit()
+                    } else {
+                        finish()
+                    }
+                }
+            }
+        })
+
         // CRITICAL FIX: Instantiates and displays the dashboard fragment only on fresh launch
         if (savedInstanceState == null && supportFragmentManager.findFragmentById(R.id.manager_fragmentContainer) == null) {
             Log.d("ManagerHomeActivity", "onCreate: First time launch - adding dashboard")
@@ -61,24 +83,6 @@ class ManagerHomeActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         Log.d("ManagerHomeActivity", "onNewIntent: Activity brought to front")
         // No logic needed here to reset, singleTask handles bringing current state forward.
-    }
-
-    override fun onBackPressed() {
-        if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            binding.drawerLayout.closeDrawer(GravityCompat.START)
-        } else if (supportFragmentManager.backStackEntryCount > 0) {
-            supportFragmentManager.popBackStack()
-        } else {
-            val currentFragment = supportFragmentManager.findFragmentById(R.id.manager_fragmentContainer)
-            if (currentFragment != null && currentFragment !is ManagerDashboardFragment) {
-                Log.i("ManagerHomeActivity", "Backpress from ${currentFragment.javaClass.simpleName}: Returning to ManagerDashboardFragment")
-                supportFragmentManager.beginTransaction()
-                    .replace(R.id.manager_fragmentContainer, ManagerDashboardFragment())
-                    .commit()
-            } else {
-                super.onBackPressed()
-            }
-        }
     }
 
     fun openNavigationDrawer() {

@@ -42,14 +42,14 @@ object DrawerMenuFactory {
                     DrawerMenuItem(
                         id = 1,
                         title = "Take Orders",
-                        iconRes = R.drawable.waiter,
+                        iconRes = R.drawable.ic_waiter_24dp,
                         fragmentClass = WaiterTablesFragment::class.java,
                         parentHeaderId = 100
                     ),
                     DrawerMenuItem(
-                        id = 1,
+                        id = 2,
                         title = "Track Active Orders",
-                        iconRes = R.drawable.waiter,
+                        iconRes = R.drawable.ic_order_approve_24dp,
                         fragmentClass = WaiterActiveOrdersFragment::class.java,
                         parentHeaderId = 100
                     )
@@ -71,11 +71,11 @@ object DrawerMenuFactory {
                         parentHeaderId = 200
                     ),
                     DrawerMenuItem(
-                        id = 1,
+                        id = 5,
                         title = "Live Order Station",
-                        iconRes = R.drawable.waiter,
+                        iconRes = R.drawable.ic_chef_24dp,
                         fragmentClass = KitchenPreparationFragment::class.java,
-                        parentHeaderId = 100
+                        parentHeaderId = 200
                     ),
                     DrawerMenuItem(
                         id = 6,
@@ -102,9 +102,9 @@ object DrawerMenuFactory {
                         parentHeaderId = 300
                     ),
                     DrawerMenuItem(
-                        id = 1,
+                        id = 8,
                         title = "Quick Bill Counter",
-                        iconRes = R.drawable.waiter,
+                        iconRes = R.drawable.ic_receipt_24dp,
                         fragmentClass = CashierOrderFragment::class.java,
                         parentHeaderId = 300
                     )
@@ -130,7 +130,7 @@ object DrawerMenuFactory {
                         title = "Table Management",
                         iconRes = R.drawable.ic_table_24dp,
                         fragmentClass = TableManagementFragment::class.java,
-                        parentHeaderId = 100
+                        parentHeaderId = 400
                     ),
                     DrawerMenuItem(
                         id = 10,

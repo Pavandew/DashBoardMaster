@@ -21,10 +21,9 @@ class DrawerMenuAdapter(
         private const val TYPE_HEADER = 1
         private const val TYPE_CHILD = 2
 
-        private val COLOR_SELECTED_BG = Color.parseColor("#1E293B")
-        private val COLOR_SELECTED_ACCENT = Color.parseColor("#38BDF8")
-        private val COLOR_UNSELECTED_TEXT = Color.parseColor("#FFFFFF")
-        private val COLOR_UNSELECTED_ICON = Color.parseColor("#8E92A2")
+        private val COLOR_SELECTED_ACCENT = Color.parseColor("#0052FF")
+        private val COLOR_UNSELECTED_TEXT = Color.parseColor("#0F172A")
+        private val COLOR_UNSELECTED_ICON = Color.parseColor("#0F172A")
     }
 
     private var selectedItemId = 0
@@ -97,7 +96,10 @@ class DrawerMenuAdapter(
     inner class HeaderViewHolder(private val binding: ItemDrawerHeaderBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DrawerMenuItem) {
             binding.txtHeaderTitle.text = item.title
+            binding.txtHeaderTitle.setTextColor(COLOR_UNSELECTED_TEXT)
             binding.imgHeaderIcon.setImageResource(item.iconRes)
+            binding.imgHeaderIcon.setColorFilter(COLOR_UNSELECTED_ICON)
+            binding.imgExpandArrow.setColorFilter(COLOR_UNSELECTED_ICON)
 
             val isExpanded = expandedHeaderIds.contains(item.id)
             binding.imgExpandArrow.rotation = if (isExpanded) 180f else 0f
@@ -127,11 +129,13 @@ class DrawerMenuAdapter(
             }
 
             if (isSelected) {
-                binding.childMenuRowContainer.setCardBackgroundColor(COLOR_SELECTED_BG)
+                binding.childMenuRowContainer.setBackgroundResource(R.drawable.bg_drawer_child_item_selected)
+                binding.childMenuRowContainer.strokeWidth = 0
                 binding.imgChildMenuIcon.setColorFilter(COLOR_SELECTED_ACCENT)
                 binding.txtChildMenuTitle.setTextColor(COLOR_SELECTED_ACCENT)
             } else {
-                binding.childMenuRowContainer.setCardBackgroundColor(Color.TRANSPARENT)
+                binding.childMenuRowContainer.setBackgroundColor(Color.TRANSPARENT)
+                binding.childMenuRowContainer.strokeWidth = 0
                 binding.imgChildMenuIcon.setColorFilter(COLOR_UNSELECTED_ICON)
                 binding.txtChildMenuTitle.setTextColor(COLOR_UNSELECTED_TEXT)
             }
@@ -160,17 +164,20 @@ class DrawerMenuAdapter(
 
             when {
                 item.isLogout -> {
-                    binding.menuRowContainer.setCardBackgroundColor(Color.TRANSPARENT)
+                    binding.menuRowContainer.setBackgroundColor(Color.TRANSPARENT)
+                    binding.menuRowContainer.strokeWidth = 0
                     binding.imgMenuIcon.setColorFilter(context.getColor(R.color.red_alert))
                     binding.txtMenuTitle.setTextColor(context.getColor(R.color.red_alert))
                 }
                 isSelected -> {
-                    binding.menuRowContainer.setCardBackgroundColor(COLOR_SELECTED_BG)
+                    binding.menuRowContainer.setBackgroundResource(R.drawable.bg_drawer_item_selected)
+                    binding.menuRowContainer.strokeWidth = 0
                     binding.imgMenuIcon.setColorFilter(COLOR_SELECTED_ACCENT)
                     binding.txtMenuTitle.setTextColor(COLOR_SELECTED_ACCENT)
                 }
                 else -> {
-                    binding.menuRowContainer.setCardBackgroundColor(Color.TRANSPARENT)
+                    binding.menuRowContainer.setBackgroundColor(Color.TRANSPARENT)
+                    binding.menuRowContainer.strokeWidth = 0
                     binding.imgMenuIcon.setColorFilter(COLOR_UNSELECTED_ICON)
                     binding.txtMenuTitle.setTextColor(COLOR_UNSELECTED_TEXT)
                 }
