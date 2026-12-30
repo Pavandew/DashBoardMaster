@@ -24,6 +24,7 @@ import com.multirestro.app.manager_single_res_dash.models.MenuFoodItemsData
 import com.multirestro.app.manager_single_res_dash.registration_form_screen.uiState.RegistrationUiState
 import com.multirestro.app.utils.DocumentUploadManager
 import com.multirestro.app.utils.SessionManager
+import com.multirestro.app.popup_manager.MultiRestroLoadingDialog
 import kotlinx.coroutines.launch
 
 class AddMenuItemFragment : Fragment() {
@@ -35,6 +36,7 @@ class AddMenuItemFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: MenuItemViewModel by viewModels()
+    private val loadingDialog by lazy { MultiRestroLoadingDialog(requireContext()) }
     private val uploadManager = DocumentUploadManager(this)
     private var selectedImageUri: Uri? = null
 
@@ -84,18 +86,23 @@ class AddMenuItemFragment : Fragment() {
                     is RegistrationUiState.Loading -> {
                         binding.progressBar.visibility = View.VISIBLE
                         binding.btnSaveItem.isEnabled = false
+                        loadingDialog.show("Saving food item details...")
                     }
                     is RegistrationUiState.Success -> {
+                        loadingDialog.dismiss()
                         binding.progressBar.visibility = View.GONE
                         Toast.makeText(requireContext(), if (editingItem != null) "Item updated!" else "Item saved!", Toast.LENGTH_SHORT).show()
                         parentFragmentManager.popBackStack()
                     }
                     is RegistrationUiState.Error -> {
+                        loadingDialog.dismiss()
                         binding.progressBar.visibility = View.GONE
                         binding.btnSaveItem.isEnabled = true
                         Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
                     }
-                    else -> {}
+                    else -> {
+                        loadingDialog.dismiss()
+                    }
                 }
             }
         }

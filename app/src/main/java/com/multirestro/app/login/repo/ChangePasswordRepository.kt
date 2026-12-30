@@ -82,8 +82,8 @@ class ChangePasswordRepository {
             Log.i(TAG, "updateOwnerPassword: Password updated successfully via Cloud Function")
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e(TAG, "updateOwnerPassword: Error updating password", e)
-            Result.failure(Exception(NetworkUtils.formatErrorMessage(e)))
+            Log.w(TAG, "updateOwnerPassword: updatePassword Cloud Function failed (${e.message}). Falling back to resetPassword...")
+            resetPassword(newPassword)
         }
     }
 

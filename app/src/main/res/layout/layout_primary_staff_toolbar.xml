@@ -27,16 +27,16 @@
         app:layout_constraintTop_toTopOf="parent"
         app:tint="#111827" />
 
-    <!-- Store Icon Badge -->
+    <!-- Store Icon / Restaurant Logo Badge -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardStoreBadge"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
         android:layout_marginStart="4dp"
-        app:cardBackgroundColor="#EEF2FF"
+        app:cardBackgroundColor="#FFFFFF"
         app:cardCornerRadius="10dp"
         app:cardElevation="0dp"
-        app:strokeColor="#C7D2FE"
+        app:strokeColor="#E2E8F0"
         app:strokeWidth="1dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/toolbar_imgMenu"
@@ -44,11 +44,11 @@
 
         <ImageView
             android:id="@+id/ivStoreBadgeIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_restaurant_24dp"
-            app:tint="#4F46E5"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/app_logo_without_bg"
             tools:ignore="ContentDescription" />
 
     </com.google.android.material.card.MaterialCardView>

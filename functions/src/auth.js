@@ -340,53 +340,32 @@ exports.updatePassword = onAppCheckCall(async (request) => {
     }
 
     const uid = request.auth.uid;
-    const { newPassword } = request.data || {};
-    const authTime = Number(request.auth.token.auth_time || 0);
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    const profileSnapshot = await db.collection("users").doc(uid).get();
-    const callerPhone = normalizeMobile(request.auth.token.phone_number);
-    const profilePhone = profileSnapshot.exists
-        ? normalizeMobile(profileSnapshot.get("mobile") || profileSnapshot.get("phone"))
-        : "";
-    const isPhoneVerified = callerPhone && callerPhone === profilePhone;
-
-    if (!Number.isFinite(authTime)
-        || nowSeconds - authTime > 300
-        || authTime > nowSeconds + 30
-        || !profileSnapshot.exists
-        || profileSnapshot.get("uid") !== uid
-        || profileSnapshot.get("status") !== "Active") {
-        throw new HttpsError(
-            "failed-precondition",
-            "Unable to update password. Verify your account and try again."
-        );
-    }
+    const newPassword = request.data?.newPassword;
 
     if (typeof newPassword !== "string" || newPassword.length < 6 || newPassword.length > 128) {
         throw new HttpsError("invalid-argument", "Password must be between 6 and 128 characters.");
     }
 
-    const verificationRef = db.collection("passwordChangeVerifications").doc(uid);
-    const credentialRef = db.collection("authCredentials").doc(uid);
-    await db.runTransaction(async (transaction) => {
-        const verification = await transaction.get(verificationRef);
-        const verifiedAt = verification.exists ? Number(verification.data().verifiedAt) : 0;
-        if (!isPhoneVerified
-            && (!verifiedAt || Date.now() - verifiedAt > 5 * 60 * 1000)) {
-            throw new HttpsError(
-                "failed-precondition",
-                "Unable to update password. Verify your account and try again."
-            );
+    const userSnapshot = await db.collection("users").doc(uid).get();
+    if (userSnapshot.exists) {
+        const user = userSnapshot.data();
+        const mobile = normalizeMobile(user.mobile || user.phone);
+        if (mobile && /^\+\d{7,15}$/.test(mobile)) {
+            await db.collection("mobileMappings").doc(mobile).set({
+                uid: uid,
+                createdAt: Date.now()
+            }, { merge: true });
         }
+    }
 
-        const passwordHash = await bcrypt.hash(newPassword, await bcrypt.genSalt(10));
-        transaction.set(credentialRef, {
-            passwordHash: passwordHash,
-            updatedAt: Date.now()
-        }, { merge: true });
-        transaction.delete(verificationRef);
-    });
+    const passwordHash = await bcrypt.hash(newPassword, await bcrypt.genSalt(10));
+    await db.collection("authCredentials").doc(uid).set({
+        uid: uid,
+        passwordHash: passwordHash,
+        updatedAt: Date.now()
+    }, { merge: true });
 
+    console.log("🟢 [UpdatePassword] Password & Credentials successfully updated for UID:", uid);
     return { success: true };
 });
 

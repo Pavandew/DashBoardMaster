@@ -21,6 +21,7 @@ import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.AppRoleConstants
 import com.multirestro.app.utils.SessionManager
+import com.multirestro.app.popup_manager.MultiRestroLoadingDialog
 import kotlinx.coroutines.launch
 
 class OTPVerificationActivity : AppCompatActivity() {
@@ -32,6 +33,7 @@ class OTPVerificationActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOtpverificationBinding
 
     private val viewModel: OtpViewModel by viewModels()
+    private val loadingDialog by lazy { MultiRestroLoadingDialog(this) }
 
     private lateinit var sessionManager: SessionManager
 
@@ -169,6 +171,7 @@ class OTPVerificationActivity : AppCompatActivity() {
                             Log.i(TAG, "State -> Sending OTP to +91 $phone")
                             setInputsEnabled(false)
                             binding.btnVerify.text = "Sending OTP..."
+                            loadingDialog.show("Sending OTP code...")
                         }
 
                         is OtpUiState.Verifying, is OtpUiState.Loading -> {
@@ -177,9 +180,11 @@ class OTPVerificationActivity : AppCompatActivity() {
 
                             binding.btnVerify.text =
                                 "Verifying..."
+                            loadingDialog.show("Verifying OTP code...")
                         }
 
                         is OtpUiState.CodeSent -> {
+                            loadingDialog.dismiss()
                             Log.i(TAG, "State -> OTP Code Sent successfully via SMS")
                             setInputsEnabled(true)
 
@@ -188,6 +193,7 @@ class OTPVerificationActivity : AppCompatActivity() {
                         }
 
                         is OtpUiState.Verified -> {
+                            loadingDialog.dismiss()
                             Log.i(TAG, "State -> OTP Verified successfully for UID: ${state.uid}")
                             setInputsEnabled(false)
                             binding.btnVerify.text = "Verified!"
@@ -217,6 +223,7 @@ class OTPVerificationActivity : AppCompatActivity() {
                         }
 
                         is OtpUiState.Error -> {
+                            loadingDialog.dismiss()
                             Log.e(TAG, "State -> OTP Error: ${state.message}")
                             setInputsEnabled(true)
 

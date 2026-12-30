@@ -22,6 +22,7 @@ import com.multirestro.app.subscription.views.SubscriptionPlansFragment
 import com.multirestro.app.utils.NavigationUtils
 import com.multirestro.app.utils.NetworkUtils
 import com.multirestro.app.utils.SessionManager
+import com.multirestro.app.popup_manager.MultiRestroLoadingDialog
 import kotlinx.coroutines.launch
 
 class FormStep5Fragment : Fragment() {
@@ -34,6 +35,7 @@ class FormStep5Fragment : Fragment() {
 
     private var formAdapter: FormAdapter? = null
     private lateinit var sessionManager: SessionManager
+    private val loadingDialog by lazy { MultiRestroLoadingDialog(requireContext()) }
     private var isSaving = false
 
     override fun onCreateView(
@@ -131,6 +133,7 @@ class FormStep5Fragment : Fragment() {
             binding.btnContinue.isEnabled = false
             binding.btnBack.isEnabled = false
             binding.btnContinue.text = if (isEdit) "Saving Changes..." else "Creating Restaurant Profile..."
+            loadingDialog.show(if (isEdit) "Saving profile changes..." else "Creating your restaurant profile...")
 
             lifecycleScope.launch {
                 val repository = RegistrationRepository()
@@ -140,6 +143,7 @@ class FormStep5Fragment : Fragment() {
 
                 result.fold(
                     onSuccess = { restaurantId ->
+                        loadingDialog.dismiss()
                         isSaving = false
                         Log.i("FormStep5Fragment", "Success: Transaction Complete. ID: $restaurantId (isEditMode: $isEdit)")
                         sessionManager.setRestaurantSetup(true)
@@ -168,6 +172,7 @@ class FormStep5Fragment : Fragment() {
                         }
                     },
                     onFailure = { e ->
+                        loadingDialog.dismiss()
                         isSaving = false
                         _binding?.let { b ->
                             b.btnContinue.isEnabled = true

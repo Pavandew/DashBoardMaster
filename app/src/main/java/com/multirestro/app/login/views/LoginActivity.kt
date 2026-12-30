@@ -20,21 +20,20 @@ import com.multirestro.app.login.uistate.LoginUiState
 import com.multirestro.app.login.viewmodel.LoginViewModel
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
 import com.multirestro.app.manager_single_res_dash.SingleResOwnerHomeActivity
-import com.multirestro.app.staff_dash.waiter_screens.WaiterHomeActivity
 import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.SessionManager
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
-import com.multirestro.app.staff_dash.billing_screens.CashierHomeActivity
-import com.multirestro.app.staff_dash.kitchen_screens.KitchenHomeActivity
 import com.multirestro.app.utils.AppRoleConstants
 import com.multirestro.app.utils.NetworkUtils
+import com.multirestro.app.popup_manager.MultiRestroLoadingDialog
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: LoginViewModel by viewModels()
     private lateinit var sessionManager: SessionManager
+    private val loadingDialog by lazy { MultiRestroLoadingDialog(this) }
     private val TAG = "LoginActivity"
     private var portalAccentColor: Int = 0
 
@@ -185,16 +184,18 @@ class LoginActivity : AppCompatActivity() {
 
 
                         is LoginUiState.Idle -> {
+                            loadingDialog.dismiss()
                             setInputsEnabled(true)
                         }
 
                         is LoginUiState.Loading -> {
                             setInputsEnabled(false)
                             binding.loginItem.loginBtn.text = "Logging in... "
+                            loadingDialog.show("Logging into your restaurant portal...")
                         }
 
                         is LoginUiState.Success -> {
-
+                            loadingDialog.dismiss()
                             Log.i(TAG, "Login Successful: ${state.message}")
 
                             setInputsEnabled(true)
@@ -255,6 +256,7 @@ class LoginActivity : AppCompatActivity() {
                         }
 
                         is LoginUiState.ResetRequested -> {
+                            loadingDialog.dismiss()
                             setInputsEnabled(true)
                             binding.loginItem.loginBtn.text = "Login"
 
@@ -264,6 +266,7 @@ class LoginActivity : AppCompatActivity() {
                         }
 
                         is LoginUiState.Error -> {
+                            loadingDialog.dismiss()
                             Log.e(TAG, "Login Error: ${state.message}")
 
                             setInputsEnabled(true)

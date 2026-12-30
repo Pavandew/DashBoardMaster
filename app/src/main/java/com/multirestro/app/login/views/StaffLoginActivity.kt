@@ -24,6 +24,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
 import com.multirestro.app.utils.AppRoleConstants
 import com.multirestro.app.utils.NetworkUtils
+import com.multirestro.app.popup_manager.MultiRestroLoadingDialog
 import kotlinx.coroutines.launch
 
 class StaffLoginActivity : AppCompatActivity() {
@@ -34,6 +35,7 @@ class StaffLoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityStaffLoginBinding
     private val viewModel: StaffLoginViewModel by viewModels()
     private val sessionManager by lazy { SessionManager(this) }
+    private val loadingDialog by lazy { MultiRestroLoadingDialog(this) }
     private var isForgotFlow = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -119,6 +121,7 @@ class StaffLoginActivity : AppCompatActivity() {
 
                     when(state) {
                         is StaffLoginUiState.Idle -> {
+                            loadingDialog.dismiss()
                             setInputsEnabled(true)
                             binding.staffLoginBtn.text = "Login"
                         }
@@ -126,9 +129,11 @@ class StaffLoginActivity : AppCompatActivity() {
                         is StaffLoginUiState.Loading -> {
                             setInputsEnabled(false)
                             binding.staffLoginBtn.text = "Verifying..."
+                            loadingDialog.show("Verifying staff credentials...")
                         }
 
                         is StaffLoginUiState.ValidationError -> {
+                            loadingDialog.dismiss()
                             setInputsEnabled(true)
                             binding.staffLoginBtn.text = "Login"
 
@@ -140,6 +145,7 @@ class StaffLoginActivity : AppCompatActivity() {
                         }
 
                         is StaffLoginUiState.AuthError -> {
+                            loadingDialog.dismiss()
                             setInputsEnabled(true)
                             binding.staffLoginBtn.text = "Login"
 
@@ -151,6 +157,7 @@ class StaffLoginActivity : AppCompatActivity() {
                         }
 
                         is StaffLoginUiState.Success -> {
+                            loadingDialog.dismiss()
                             if (isForgotFlow) {
                                 isForgotFlow = false
                                 openResetPasswordFragment(state)

@@ -26,17 +26,18 @@ object StaffToolbarHelper {
         val cachedName = sessionManager.getRestaurantName()
         val logoUrl = sessionManager.getRestaurantLogoUrl()
 
-        if (logoUrl.isNotEmpty()) {
+        binding.ivStoreBadgeIcon.colorFilter = null
+
+        if (logoUrl.isNotEmpty() && (logoUrl.startsWith("http://") || logoUrl.startsWith("https://") || logoUrl.startsWith("content://") || logoUrl.startsWith("file://"))) {
             binding.ivStoreBadgeIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-            binding.ivStoreBadgeIcon.colorFilter = null
             binding.ivStoreBadgeIcon.load(logoUrl) {
                 crossfade(true)
-                placeholder(R.drawable.ic_restaurant_24dp)
-                error(R.drawable.ic_restaurant_24dp)
+                placeholder(R.drawable.app_logo_without_bg)
+                error(R.drawable.app_logo_without_bg)
             }
         } else {
-            binding.ivStoreBadgeIcon.setImageResource(R.drawable.ic_restaurant_24dp)
-            binding.ivStoreBadgeIcon.setColorFilter(Color.parseColor("#4F46E5"))
+            binding.ivStoreBadgeIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+            binding.ivStoreBadgeIcon.setImageResource(R.drawable.app_logo_without_bg)
         }
 
         if (cachedName.isNotEmpty()) {

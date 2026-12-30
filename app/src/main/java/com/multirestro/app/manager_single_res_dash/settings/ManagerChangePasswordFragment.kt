@@ -18,6 +18,7 @@ import com.multirestro.app.login.viewmodel.ChangePasswordViewModelFactory
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
 import com.multirestro.app.manager_single_res_dash.SingleResOwnerHomeActivity
 import com.multirestro.app.utils.SessionManager
+import com.multirestro.app.popup_manager.MultiRestroLoadingDialog
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -34,6 +35,7 @@ class ManagerChangePasswordFragment : Fragment() {
         ChangePasswordViewModelFactory(ChangePasswordRepository())
     }
     private val sessionManager by lazy { SessionManager(requireContext()) }
+    private val loadingDialog by lazy { MultiRestroLoadingDialog(requireContext()) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -212,6 +214,11 @@ class ManagerChangePasswordFragment : Fragment() {
         binding.btnSendOtp.isEnabled = !isLoading
         binding.btnVerifyOtp.isEnabled = !isLoading
         binding.btnChangePassword.isEnabled = !isLoading
+        if (isLoading) {
+            loadingDialog.show("Updating security credentials...")
+        } else {
+            loadingDialog.dismiss()
+        }
     }
 
     override fun onDestroyView() {

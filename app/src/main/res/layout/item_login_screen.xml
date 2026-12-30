@@ -47,21 +47,26 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_portal_badge"
-                        android:paddingHorizontal="12dp"
+                        android:paddingHorizontal="10dp"
                         android:paddingVertical="5dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
                         android:text="Single Restaurant Portal"
                         android:textColor="@color/white"
-                        android:textSize="12sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tv_portal_icon_hint"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:layout_marginStart="8dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
                         android:text="🏪 Single Outlet"
                         android:textColor="@color/white_neon_text_secondary"
-                        android:textSize="11sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -141,13 +146,14 @@
                     android:includeFontPadding="false"
                     android:text="+91"
                     android:textColor="#555B70"
-                    android:textSize="16sp" />
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
 
                 <View
                     android:layout_width="1dp"
                     android:layout_height="22dp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="8dp"
                     android:background="#D9DDE8" />
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -168,8 +174,8 @@
                     android:textAlignment="viewStart"
                     android:textColor="#000000"
                     android:textColorHint="#8A8FA3"
-                    android:textSize="16sp"
-                    android:hint="Enter 10-digit mobile number"
+                    android:textSize="15sp"
+                    android:hint="Enter mobile number"
                     android:inputType="phone"
                     android:digits="0123456789"
                     android:singleLine="true"
@@ -333,10 +339,10 @@
 
         <!-- Create Account -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
             android:layout_marginTop="14dp"
+            android:gravity="center"
             android:orientation="horizontal">
 
             <TextView
@@ -352,7 +358,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="2dp"
-                android:text="Create New Account"
+                android:text="Create Account"
                 android:textColor="@color/white_neon_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
