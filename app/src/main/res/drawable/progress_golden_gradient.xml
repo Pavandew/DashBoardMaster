@@ -4,19 +4,19 @@
     android:toDegrees="1080"
     android:pivotX="50%"
     android:pivotY="50%"
-    android:duration="850">
+    android:duration="750">
     <shape
         android:shape="ring"
         android:innerRadiusRatio="2.8"
-        android:thicknessRatio="7.0"
+        android:thicknessRatio="9.0"
         android:useLevel="false">
         <size
             android:width="48dp"
             android:height="48dp" />
         <gradient
             android:type="sweep"
-            android:startColor="#7928FF"
-            android:centerColor="#B66CFF"
-            android:endColor="#E9E2FA" />
+            android:startColor="#003CB3"
+            android:centerColor="#0066FF"
+            android:endColor="#D3F5FF" />
     </shape>
 </rotate>

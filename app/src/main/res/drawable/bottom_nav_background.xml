@@ -3,14 +3,13 @@
     <!-- Rounded top corners so the bottom nav looks elevated above content -->
     <corners android:topLeftRadius="16dp" android:topRightRadius="16dp" />
 
-    <!-- Colorful horizontal gradient (left -> right) -->
+    <!-- MultiRestro Brand Linear Gradient (#003CB3 -> #0066FF) -->
     <gradient
         android:angle="0"
-        android:startColor="#6A4DFF"
-        android:endColor="#3AA0FF"
+        android:startColor="#003CB3"
+        android:endColor="#0066FF"
         android:type="linear" />
 
     <!-- Slight inner padding via padding tag (visual spacing) -->
     <padding android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp" />
 </shape>
-

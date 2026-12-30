@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginVertical="8dp"
-    app:cardBackgroundColor="#12141C"
+    app:cardBackgroundColor="@color/white_neon_bg_primary"
     app:cardCornerRadius="16dp"
-    app:cardElevation="4dp"
-    app:strokeColor="#222634"
+    app:cardElevation="2dp"
+    app:strokeColor="@color/white_neon_border"
     app:strokeWidth="1.5dp">
 
     <LinearLayout
@@ -34,7 +34,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Today's Shift Sales Analytics"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="15.5sp"
                     android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Sales breakdown by morning, lunch, evening &amp; dinner"
-                    android:textColor="#9CA3AF"
+                    android:textColor="@color/white_neon_text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -57,7 +57,7 @@
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
                 android:text="No Rush"
-                android:textColor="#10B981"
+                android:textColor="#16A34A"
                 android:textSize="11.5sp"
                 android:textStyle="bold"
                 tools:text="Lunch Rush 🔥" />
@@ -67,7 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginBottom="14dp"
-            android:background="#222634" />
+            android:background="@color/white_neon_border" />
 
         <!-- 1. Morning Shift (8 AM - 12 PM) -->
         <LinearLayout
@@ -85,7 +85,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🌅 Morning (8 AM - 12 PM)"
-                    android:textColor="#D1D5DB"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
 
@@ -94,7 +94,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:textColor="#F3F4F6"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     tools:text="₹ 0 (0 orders)" />
@@ -107,8 +107,8 @@
                 android:layout_height="7dp"
                 android:max="100"
                 android:progress="0"
-                android:progressTint="#6366F1"
-                android:progressBackgroundTint="#1F2937" />
+                android:progressTint="#0066FF"
+                android:progressBackgroundTint="@color/white_neon_border" />
         </LinearLayout>
 
         <!-- 2. Lunch Shift (12 PM - 4 PM) -->
@@ -127,7 +127,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="☀️ Lunch Rush (12 PM - 4 PM)"
-                    android:textColor="#D1D5DB"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
 
@@ -136,7 +136,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:textColor="#F3F4F6"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     tools:text="₹ 0 (0 orders)" />
@@ -149,8 +149,8 @@
                 android:layout_height="7dp"
                 android:max="100"
                 android:progress="0"
-                android:progressTint="#10B981"
-                android:progressBackgroundTint="#1F2937" />
+                android:progressTint="#16A34A"
+                android:progressBackgroundTint="@color/white_neon_border" />
         </LinearLayout>
 
         <!-- 3. Evening Shift (4 PM - 8 PM) -->
@@ -169,7 +169,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🌆 Evening (4 PM - 8 PM)"
-                    android:textColor="#D1D5DB"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
 
@@ -178,7 +178,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:textColor="#F3F4F6"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     tools:text="₹ 0 (0 orders)" />
@@ -191,8 +191,8 @@
                 android:layout_height="7dp"
                 android:max="100"
                 android:progress="0"
-                android:progressTint="#F59E0B"
-                android:progressBackgroundTint="#1F2937" />
+                android:progressTint="#D97706"
+                android:progressBackgroundTint="@color/white_neon_border" />
         </LinearLayout>
 
         <!-- 4. Dinner Shift (8 PM - 12 AM) -->
@@ -210,7 +210,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="🌙 Dinner Rush (8 PM - 12 AM)"
-                    android:textColor="#D1D5DB"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold" />
 
@@ -219,7 +219,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:textColor="#F3F4F6"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="12.5sp"
                     android:textStyle="bold"
                     tools:text="₹ 0 (0 orders)" />
@@ -232,8 +232,8 @@
                 android:layout_height="7dp"
                 android:max="100"
                 android:progress="0"
-                android:progressTint="#8B5CF6"
-                android:progressBackgroundTint="#1F2937" />
+                android:progressTint="#00C4FF"
+                android:progressBackgroundTint="@color/white_neon_border" />
         </LinearLayout>
 
     </LinearLayout>

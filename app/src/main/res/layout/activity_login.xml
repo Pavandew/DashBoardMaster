@@ -28,9 +28,9 @@
             android:gravity="center">
 
             <ImageView
-                android:layout_width="112dp"
-                android:layout_height="112dp"
-                android:src="@drawable/app_logo_with_name"/>
+                android:layout_width="200dp"
+                android:layout_height="100dp"
+                android:src="@drawable/app_logo_side_name_without_bg"/>
 
             <include
                 android:id="@+id/login_item"

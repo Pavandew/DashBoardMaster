@@ -10,31 +10,56 @@
 
     <ImageView
         android:id="@+id/ivLogo"
-        android:layout_width="200dp"
+        android:layout_width="240dp"
         android:layout_height="200dp"
-        android:src="@drawable/app_logo_with_name"
-        app:layout_constraintBottom_toTopOf="@+id/layoutFooter"
+        android:src="@drawable/app_logo_with_bottom_name_without_bg"
+        app:layout_constraintBottom_toTopOf="@+id/tvTagline"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.428" />
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <TextView
+        android:id="@+id/tvTagline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="All-in-One Restaurant &amp; Hotel OS"
+        android:textColor="@color/white_neon_text_secondary"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@+id/pbSplashLoading"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/ivLogo" />
 
     <TextView
         android:id="@+id/tvAppName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="384dp"
-        android:text="Master Dashboard"
-        android:textColor="@android:color/black"
-        android:visibility="gone"
+        android:text="MultiRestro"
+        android:textColor="@color/white_neon_primary"
         android:textSize="24sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@+id/layoutFooter"
+        android:visibility="gone"
+        android:transformPivotX="10dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/ivLogo" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/pbSplashLoading"
+        android:layout_width="140dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="32dp"
+        android:indeterminate="true"
+        app:indicatorColor="@color/white_neon_primary"
+        app:trackColor="@color/white_neon_border"
+        app:trackCornerRadius="4dp"
+        app:trackThickness="3dp"
+        app:layout_constraintBottom_toTopOf="@+id/layoutFooter"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <LinearLayout
         android:id="@+id/layoutFooter"

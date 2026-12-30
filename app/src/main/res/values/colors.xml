@@ -1,170 +1,170 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- White Neon Royal Purple Brand Palette -->
+    <!-- MultiRestro Electric Royal Blue & Cyan Brand Palette (Matching Web App 1:1) -->
     <color name="white_neon_bg_primary">#FFFFFF</color>
-    <color name="white_neon_bg_secondary">#F8F7FF</color>
-    <color name="white_neon_primary">#7928FF</color>
-    <color name="white_neon_deep_purple">#4C16B8</color>
-    <color name="white_neon_lavender">#B66CFF</color>
-    <color name="white_neon_text_primary">#17132B</color>
-    <color name="white_neon_text_secondary">#6B6680</color>
-    <color name="white_neon_border">#E9E2FA</color>
+    <color name="white_neon_bg_secondary">#F4F8FF</color>
+    <color name="white_neon_primary">#0066FF</color>
+    <color name="white_neon_deep_purple">#003CB3</color>
+    <color name="white_neon_lavender">#00C4FF</color>
+    <color name="white_neon_text_primary">#0F172A</color>
+    <color name="white_neon_text_secondary">#52607A</color>
+    <color name="white_neon_border">#DFEAFC</color>
 
     <color name="light_golden">#FFF8DC</color>
     <color name="light_golden_border">#F0E6B8</color>
     <color name="black">#FF000000</color>
     <color name="de_selected">#424040</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="golden">#FDF6E9</color>
-    <color name="cream">#F2EEEE</color>
-    <color name="brown">#4C16B8</color>
-    <color name="green">#49E650</color>
-    <color name="dark_green">#088E10</color>
+    <color name="golden">#F4F8FF</color>
+    <color name="cream">#F4F8FF</color>
+    <color name="brown">#003CB3</color>
+    <color name="green">#16A34A</color>
+    <color name="dark_green">#15803D</color>
     <color name="red">#DC2626</color>
 
     <color name="gray">#202124</color>
 
-    <color name="dark_app_color">#075661</color>
-    <color name="light_app_color">#48D4E6</color>
-    <color name="super_light_app_color">#AFE4EB</color>
-    <color name="mid_dark_app_color">#059AAD</color>
-    <color name="mid_app_color">#21C7DC</color>
-    <color name="selected_color">#00BCD4</color>
-    <color name="unselected_color">#595652</color>
-    <color name="error_dark_red">#EB1111</color>
+    <color name="dark_app_color">#003CB3</color>
+    <color name="light_app_color">#00C4FF</color>
+    <color name="super_light_app_color">#DFEAFC</color>
+    <color name="mid_dark_app_color">#004DE6</color>
+    <color name="mid_app_color">#0066FF</color>
+    <color name="selected_color">#0066FF</color>
+    <color name="unselected_color">#52607A</color>
+    <color name="error_dark_red">#DC2626</color>
 
     <!-- Light colors -->
-    <color name="light_red">#FEE2E2</color>
-    <color name="light_green">#DCFCE7</color>
-    <color name="light_blue">#8897ED</color>
-    <color name="light_purple">#B66CFF</color>
-    <color name="light_orange">#F4C785</color>
+    <color name="light_red">#FEF2F2</color>
+    <color name="light_green">#ECFDF5</color>
+    <color name="light_blue">#EFF6FF</color>
+    <color name="light_purple">#00C4FF</color>
+    <color name="light_orange">#FFFBEB</color>
 
     <!-- Primary Colors -->
-    <color name="primary_blue">#5B67FF</color>
-    <color name="primary_green">#22A757</color>
-    <color name="primary_purple">#7928FF</color>
-    <color name="primary_orange">#FF8C42</color>
+    <color name="primary_blue">#0066FF</color>
+    <color name="primary_green">#16A34A</color>
+    <color name="primary_purple">#0066FF</color>
+    <color name="primary_orange">#D97706</color>
 
     <!-- Portal Specific Colors -->
-    <color name="portal_multi_primary">#7928FF</color>
-    <color name="portal_multi_bg_light">#F8F7FF</color>
+    <color name="portal_multi_primary">#0066FF</color>
+    <color name="portal_multi_bg_light">#F4F8FF</color>
 
-    <color name="portal_restaurant_primary">#4C16B8</color>
-    <color name="portal_restaurant_bg_light">#F8F7FF</color>
+    <color name="portal_restaurant_primary">#003CB3</color>
+    <color name="portal_restaurant_bg_light">#F4F8FF</color>
 
-    <color name="portal_staff_primary">#C05621</color>
-    <color name="portal_staff_bg_light">#FDF0E6</color>
+    <color name="portal_staff_primary">#D97706</color>
+    <color name="portal_staff_bg_light">#FFFBEB</color>
 
     <!-- Background Colors -->
-    <color name="bg_gradient_start">#F5F7FF</color>
-    <color name="bg_gradient_end">#E8ECFF</color>
+    <color name="bg_gradient_start">#F4F8FF</color>
+    <color name="bg_gradient_end">#DFEAFC</color>
 
     <!-- Text Colors -->
-    <color name="dark_text">#1A1A2E</color>
-    <color name="gray_text">#666666</color>
+    <color name="dark_text">#0F172A</color>
+    <color name="gray_text">#52607A</color>
 
     <!-- Light Background Colors -->
-    <color name="bg_light_blue">#F0F4FF</color>
-    <color name="bg_light_purple">#F5F0FF</color>
+    <color name="bg_light_blue">#F4F8FF</color>
+    <color name="bg_light_purple">#F4F8FF</color>
 
     <!-- Gradient Colors for Cards -->
-    <color name="blue_gradient_start">#7928FF</color>
-    <color name="blue_gradient_end">#4C16B8</color>
+    <color name="blue_gradient_start">#003CB3</color>
+    <color name="blue_gradient_end">#0066FF</color>
 
-    <color name="green_gradient_start">#22A757</color>
-    <color name="green_gradient_end">#1A8245</color>
+    <color name="green_gradient_start">#16A34A</color>
+    <color name="green_gradient_end">#15803D</color>
 
-    <color name="purple_gradient_start">#7928FF</color>
-    <color name="purple_gradient_end">#4C16B8</color>
+    <color name="purple_gradient_start">#003CB3</color>
+    <color name="purple_gradient_end">#0066FF</color>
 
-    <color name="orange_gradient_start">#FF8C42</color>
-    <color name="orange_gradient_end">#FF6B1A</color>
+    <color name="orange_gradient_start">#D97706</color>
+    <color name="orange_gradient_end">#B45309</color>
 
     <!-- Portal Title Golden Gradient -->
-    <color name="portal_title_start">#7928FF</color>
-    <color name="portal_title_end">#4C16B8</color>
-    <color name="golden_icon_tint">#7928FF</color>
-    <color name="golden_icon_bg">#F8F7FF</color>
+    <color name="portal_title_start">#003CB3</color>
+    <color name="portal_title_end">#0066FF</color>
+    <color name="golden_icon_tint">#0066FF</color>
+    <color name="golden_icon_bg">#F4F8FF</color>
 
     <!-- Status Colors -->
-    <color name="status_free">#178038</color>
-    <color name="status_paid">#065921</color>
-    <color name="status_free_bg">#E8F5E9</color>
-    <color name="status_occupied">#D32F2F</color>
-    <color name="status_occupied_bg">#FFF5F5</color>
-    <color name="status_occupied_label_bg">#FFEBEE</color>
-    <color name="status_reserved">#EF6C00</color>
-    <color name="status_reserved_bg">#FFF3E0</color>
-    <color name="status_billing">#283593</color>
-    <color name="status_billing_bg">#E8EAF6</color>
+    <color name="status_free">#16A34A</color>
+    <color name="status_paid">#15803D</color>
+    <color name="status_free_bg">#ECFDF5</color>
+    <color name="status_occupied">#DC2626</color>
+    <color name="status_occupied_bg">#FEF2F2</color>
+    <color name="status_occupied_label_bg">#FEE2E2</color>
+    <color name="status_reserved">#D97706</color>
+    <color name="status_reserved_bg">#FFFBEB</color>
+    <color name="status_billing">#0066FF</color>
+    <color name="status_billing_bg">#EFF6FF</color>
 
-    <color name="table_id_text">#222222</color>
-    <color name="table_seat_text">#666666</color>
+    <color name="table_id_text">#0F172A</color>
+    <color name="table_seat_text">#52607A</color>
 
     <!-- Chip Colors -->
-    <color name="chip_selected">#7928FF</color>
-    <color name="chip_unselected_text">#555555</color>
-    <color name="chip_border">#EAEAEA</color>
+    <color name="chip_selected">#0066FF</color>
+    <color name="chip_unselected_text">#52607A</color>
+    <color name="chip_border">#DFEAFC</color>
 
     <!-- Search Bar Colors -->
-    <color name="search_bar_bg">#F1F3F5</color>
-    <color name="search_bar_border">#DDE1E5</color>
-    <color name="search_bar_hint">#8A8A8A</color>
-    <color name="search_bar_text">#333333</color>
+    <color name="search_bar_bg">#F4F8FF</color>
+    <color name="search_bar_border">#DFEAFC</color>
+    <color name="search_bar_hint">#52607A</color>
+    <color name="search_bar_text">#0F172A</color>
 
     <!-- Alert Dash Colors -->
-    <color name="alert_icon_default_bg">#F2F3F8</color>
-    <color name="alert_title_text">#1A1C1E</color>
-    <color name="alert_message_text">#6C757D</color>
-    <color name="alert_btn_accept_bg">#00B660</color>
-    <color name="alert_btn_done_text">#495057</color>
-    <color name="alert_btn_done_stroke">#CED4DA</color>
+    <color name="alert_icon_default_bg">#F4F8FF</color>
+    <color name="alert_title_text">#0F172A</color>
+    <color name="alert_message_text">#52607A</color>
+    <color name="alert_btn_accept_bg">#16A34A</color>
+    <color name="alert_btn_done_text">#52607A</color>
+    <color name="alert_btn_done_stroke">#DFEAFC</color>
 
     <!-- Veg Switch Colors -->
     <color name="veg_switch_active_bg">#16A34A</color>
     <color name="veg_switch_active_stroke">#15803D</color>
     <color name="veg_switch_active_track">#86EFAC</color>
-    <color name="veg_switch_inactive_bg">#F8FAFC</color>
-    <color name="veg_switch_inactive_stroke">#E2E8F0</color>
-    <color name="veg_switch_inactive_text">#64748B</color>
+    <color name="veg_switch_inactive_bg">#F4F8FF</color>
+    <color name="veg_switch_inactive_stroke">#DFEAFC</color>
+    <color name="veg_switch_inactive_text">#52607A</color>
     <color name="veg_switch_inactive_thumb">#94A3B8</color>
 
     <!-- Order Dash Colors -->
-    <color name="order_table_text">#1A1D20</color>
-    <color name="order_ticket_text">#8A8A8A</color>
-    <color name="order_status_preparing">#F39C12</color>
-    <color name="order_items_text">#555555</color>
-    <color name="order_chevron_tint">#626262</color>
+    <color name="order_table_text">#0F172A</color>
+    <color name="order_ticket_text">#52607A</color>
+    <color name="order_status_preparing">#D97706</color>
+    <color name="order_items_text">#52607A</color>
+    <color name="order_chevron_tint">#52607A</color>
 
     <!-- Success Screen Colors -->
-    <color name="bg_success_light">#F8F9FA</color>
+    <color name="bg_success_light">#F4F8FF</color>
 
     <color name="bg_main">#0B0D13</color>
-    <color name="bg_form_light">#F8F9FD</color>
+    <color name="bg_form_light">#F4F8FF</color>
     <color name="bg_card">#1C1E28</color>
 
     <color name="text_primary">#FFFFFF</color>
-    <color name="text_form_primary">#111827</color>
-    <color name="text_secondary">#8E92A2</color>
-    <color name="text_form_secondary">#6B7280</color>
+    <color name="text_form_primary">#0F172A</color>
+    <color name="text_secondary">#52607A</color>
+    <color name="text_form_secondary">#52607A</color>
 
-    <color name="green_growth">#10B981</color>
-    <color name="red_alert">#EF4444</color>
+    <color name="green_growth">#16A34A</color>
+    <color name="red_alert">#DC2626</color>
 
-    <color name="accent_blue">#3B82F6</color>
-    <color name="accent_orange">#F59E0B</color>
+    <color name="accent_blue">#0066FF</color>
+    <color name="accent_orange">#D97706</color>
     <color name="accent_pink">#EC4899</color>
-    <color name="accent_purple">#8B5CF6</color>
+    <color name="accent_purple">#0066FF</color>
 
     <!-- Subscription Colors -->
-    <color name="sub_green_primary">#2E7D32</color>
-    <color name="sub_green_light_bg">#E8F5E9</color>
-    <color name="sub_purple_primary">#7B1FA2</color>
-    <color name="sub_purple_light_bg">#F3E5F5</color>
-    <color name="sub_gray_border">#E0E0E0</color>
-    <color name="sub_dark_text">#1F2937</color>
-    <color name="sub_muted_text">#9CA3AF</color>
-    <color name="sub_red_expired">#D32F2F</color>
-    <color name="progress_golden">#7928FF</color>
+    <color name="sub_green_primary">#16A34A</color>
+    <color name="sub_green_light_bg">#ECFDF5</color>
+    <color name="sub_purple_primary">#0066FF</color>
+    <color name="sub_purple_light_bg">#F4F8FF</color>
+    <color name="sub_gray_border">#DFEAFC</color>
+    <color name="sub_dark_text">#0F172A</color>
+    <color name="sub_muted_text">#52607A</color>
+    <color name="sub_red_expired">#DC2626</color>
+    <color name="progress_golden">#0066FF</color>
 </resources>

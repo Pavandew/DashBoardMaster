@@ -1,10 +1,14 @@
 package com.multirestro.app.login
 
+import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.multirestro.app.R
@@ -18,6 +22,8 @@ import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.SessionManager
 import com.multirestro.app.manager_single_res_dash.SingleResOwnerHomeActivity
 import com.multirestro.app.utils.AppRoleConstants
+import com.multirestro.app.utils.SplashAnimationHelper
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlin.jvm.java
@@ -26,6 +32,7 @@ class SplashActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "SplashActivity"
+        private const val MIN_SPLASH_DURATION_MS = 1500L
     }
 
     private lateinit var binding: ActivitySplashBinding
@@ -64,37 +71,22 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun startAnimation() {
-        binding.ivLogo.alpha = 0f
-        binding.tvAppName.alpha = 0f
-
-        ObjectAnimator.ofFloat(
-            binding.ivLogo,
-            View.ALPHA,
-            0f,
-            1f
-        ).apply {
-            duration = 1000
-            start()
-        }
-
-        ObjectAnimator.ofFloat(
-            binding.tvAppName,
-            View.ALPHA,
-            0f,
-            1f
-        ).apply {
-            duration = 1200
-            start()
-        }
+        SplashAnimationHelper.startChoreographedSplashEntrance(
+            logoView = binding.ivLogo,
+            taglineView = binding.tvTagline,
+            loadingView = binding.pbSplashLoading,
+            footerView = binding.layoutFooter
+        )
     }
 
     private fun checkLoginState() {
         lifecycleScope.launch {
+            val startTime = System.currentTimeMillis()
             val isLoggedIn = sessionManager.isLoggedIn()
             val role = sessionManager.getRole()
 
             if (isLoggedIn) {
-                Log.d(TAG, "SESSION ACTIVE: User logged in")
+                Log.d(TAG, "SESSION ACTIVE: User logged in as role: $role")
                 val cleanRole = role.lowercase().trim()
                 if (cleanRole == AppRoleConstants.ROLE_OWNER_SINGLE && sessionManager.isRestaurantSetup()) {
                     val resId = sessionManager.getRestaurantId()
@@ -115,9 +107,19 @@ class SplashActivity : AppCompatActivity() {
                         }
                     }
                 }
+
+                val elapsedTime = System.currentTimeMillis() - startTime
+                if (elapsedTime < MIN_SPLASH_DURATION_MS) {
+                    delay(MIN_SPLASH_DURATION_MS - elapsedTime)
+                }
+
                 navigateToDashboard(role)
             } else {
                 Log.w(TAG, "NO SESSION: No user logged in. Redirecting to Visitor Portal.")
+                val elapsedTime = System.currentTimeMillis() - startTime
+                if (elapsedTime < MIN_SPLASH_DURATION_MS) {
+                    delay(MIN_SPLASH_DURATION_MS - elapsedTime)
+                }
                 startActivity(Intent(this@SplashActivity, ActivityVisitorPortal::class.java))
                 finish()
             }
