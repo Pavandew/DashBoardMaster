@@ -24,6 +24,7 @@ class KitchenNotificationService : Service() {
     private val repository = KitchenOrderRepository()
     
     private var lastOrderIds = mutableSetOf<String>()
+    private var delayedAlertedOrderIds = mutableSetOf<String>()
     private var isFirstLoad = true
     private var listenerJob: Job? = null
 
@@ -107,6 +108,47 @@ class KitchenNotificationService : Service() {
                             "Order #${order.orderId} received. ${order.items.size} items."
                         )
                     }
+                }
+
+                // Check for delayed orders (15+ min in unfinished state)
+                val delayedOrders = orders.filter { order ->
+                    val s = order.status.uppercase()
+                    val isUnfinished = s != "COMPLETED" && s != "SERVED" && s != "PAID" && s != "REJECTED" && s != "CANCELLED"
+                    val ts = order.timestamp?.toDate()?.time ?: System.currentTimeMillis()
+                    val min = java.util.concurrent.TimeUnit.MILLISECONDS.toMinutes(System.currentTimeMillis() - ts)
+                    isUnfinished && min >= 15 && order.orderId !in delayedAlertedOrderIds
+                }
+
+                if (delayedOrders.isNotEmpty()) {
+                    val delayedOrder = delayedOrders.first()
+                    delayedAlertedOrderIds.add(delayedOrder.orderId)
+                    Log.w(TAG, "🔥 DELAYED ORDER DETECTED (>15 mins)! Showing urgent alert for Order #${delayedOrder.orderId}")
+                    playNotificationSound()
+
+                    val displayId = when {
+                        delayedOrder.orderId.contains("-") -> delayedOrder.orderId.substringAfter("-")
+                        delayedOrder.orderId.startsWith("#") -> delayedOrder.orderId.substring(1)
+                        else -> delayedOrder.orderId.takeLast(4)
+                    }
+
+                    val ts = delayedOrder.timestamp
+                    val durationMillis = if (ts != null) System.currentTimeMillis() - ts.toDate().time else 0L
+                    val min = java.util.concurrent.TimeUnit.MILLISECONDS.toMinutes(durationMillis)
+                    val hr = java.util.concurrent.TimeUnit.MILLISECONDS.toHours(durationMillis)
+                    val dy = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(durationMillis)
+                    val remMin = min % 60
+                    val remHr = hr % 24
+
+                    val timeStr = when {
+                        dy > 0 -> if (remHr > 0) "${dy}d ${remHr}h" else "${dy}d"
+                        hr > 0 -> if (remMin > 0) "${hr}h ${remMin}m" else "${hr}h"
+                        else -> "${min}m"
+                    }
+
+                    notificationHelper.showNotification(
+                        "🔥 URGENT: Delayed Kitchen Order!",
+                        "Order #$displayId for ${delayedOrder.tableName} is $timeStr late!"
+                    )
                 }
 
                 // Update the tracking set

@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -75,10 +76,29 @@ class NotificationFragment : Fragment() {
 
         setupToolbar()
         setupRecyclerView()
+        setupBackPressHandler()
         applyThemeBasedOnRole()
         observeViewModel()
 
         checkNotificationPermission()
+    }
+
+    private fun setupBackPressHandler() {
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (::notificationAdapter.isInitialized && notificationAdapter.isSelectionMode) {
+                        Log.d(TAG, "Back pressed during selection mode: exiting selection mode")
+                        notificationAdapter.exitSelectionMode()
+                    } else {
+                        isEnabled = false
+                        requireActivity().onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        )
     }
 
     private fun applyThemeBasedOnRole() {
@@ -92,21 +112,14 @@ class NotificationFragment : Fragment() {
 
         if (isManager) {
             val bgMain = ContextCompat.getColor(context, R.color.bg_main)
-            val whiteColor = ContextCompat.getColor(context, R.color.white)
 
             binding.root.setBackgroundColor(bgMain)
             toolbar.root.setBackgroundColor(bgMain)
-            toolbar.tvNotificationToolbarTitle.setTextColor(whiteColor)
-            toolbar.btnToolbarBack.setColorFilter(whiteColor)
             toolbar.tvMarkAllReadAction.setTextColor(ContextCompat.getColor(context, R.color.accent_blue))
-            binding.includeEmptyState.tvEmptyStateTitle.setTextColor(whiteColor)
             binding.includeEmptyState.tvEmptyStateMessage.setTextColor(ContextCompat.getColor(context, R.color.sub_dark_text))
         } else {
-            val whiteColor = ContextCompat.getColor(context, R.color.white)
             val darkText = ContextCompat.getColor(context, R.color.text_form_primary)
 
-            binding.root.setBackgroundColor(whiteColor)
-            toolbar.root.setBackgroundColor(whiteColor)
             toolbar.tvNotificationToolbarTitle.setTextColor(darkText)
             toolbar.btnToolbarBack.setColorFilter(darkText)
             binding.includeEmptyState.tvEmptyStateTitle.setTextColor(darkText)
@@ -183,7 +196,7 @@ class NotificationFragment : Fragment() {
 
         if (selectedCount > 0) {
             isInSelectionMode = true
-            val titleColor = if (isManager) ContextCompat.getColor(context, R.color.white) else ContextCompat.getColor(context, R.color.text_form_primary)
+            val titleColor = ContextCompat.getColor(context, R.color.black)
 
             toolbar.btnToolbarBack.visibility = View.VISIBLE
             toolbar.btnToolbarBack.setImageResource(R.drawable.ic_arrow_back_24dp)

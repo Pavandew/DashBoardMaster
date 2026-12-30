@@ -44,10 +44,13 @@ class KitchenOrderRepository(private val firestore: FirebaseFirestore = Firebase
             val combined = (activeOrdersList + completedOrdersList)
                 .filter { order ->
                     val status = order.status.uppercase()
-                    val isCompletedOrServed = status == "COMPLETED" || status == "SERVED" || status == "PAID"
+                    val rawStatus = order.orderStatus.uppercase()
+                    val isInactive = status == "COMPLETED" || status == "SERVED" || status == "PAID" ||
+                            status == "REJECTED" || status == "CANCELLED" ||
+                            rawStatus == "REJECTED" || rawStatus == "CANCELLED"
                     val docTime = order.timestamp?.toDate()?.time ?: 0L
                     val isWithin24Hours = docTime >= twentyFourHoursAgoMillis
-                    !isCompletedOrServed || isWithin24Hours
+                    !isInactive || isWithin24Hours
                 }
                 .distinctBy { if (it.orderId.isNotEmpty() && it.orderId != "N/A") it.orderId else it.docPath }
                 .sortedWith(compareBy<KitchenOrderDetailData> { order ->

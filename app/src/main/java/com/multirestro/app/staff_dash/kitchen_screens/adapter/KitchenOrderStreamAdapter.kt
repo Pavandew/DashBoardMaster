@@ -40,14 +40,55 @@ class KitchenOrderStreamAdapter(private val onItemClicked: (KitchenOrderDetailDa
             
             binding.tvOrderId.text = "Order #$displayId"
             binding.tvTicketTable.text = order.tableName
-
-            // Using centralized TimeUtils
-            binding.tvTicketTime.text = TimeUtils.getRelativeTime(order.timestamp)
-
             binding.tvOrderItemsSummary.text = "${order.items.size} Items"
-            
-            // Using centralized StatusUIUtils
-            StatusUIUtils.applyStatusUI(context, binding.tvTicketStatus, order.status, order.tableName, binding.statusBadge)
+
+            val ts = order.timestamp
+            val isUnfinished = !order.status.equals("COMPLETED", ignoreCase = true) &&
+                    !order.status.equals("SERVED", ignoreCase = true) &&
+                    !order.status.equals("PAID", ignoreCase = true) &&
+                    !order.status.equals("REJECTED", ignoreCase = true) &&
+                    !order.status.equals("CANCELLED", ignoreCase = true)
+
+            var isDelayed = false
+            if (ts != null) {
+                val durationMillis = System.currentTimeMillis() - ts.toDate().time
+                val min = java.util.concurrent.TimeUnit.MILLISECONDS.toMinutes(durationMillis)
+                val hr = java.util.concurrent.TimeUnit.MILLISECONDS.toHours(durationMillis)
+                val dy = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(durationMillis)
+
+                if (isUnfinished && min >= 15) {
+                    isDelayed = true
+                    val remMin = min % 60
+                    val remHr = hr % 24
+                    val timeStr = when {
+                        dy > 0 -> if (remHr > 0) "${dy}d ${remHr}h" else "${dy}d"
+                        hr > 0 -> if (remMin > 0) "${hr}h ${remMin}m" else "${hr}h"
+                        else -> "${min}m"
+                    }
+                    binding.tvTicketTime.text = "🔥 $timeStr LATE"
+                    binding.tvTicketTime.setTextColor(Color.parseColor("#DC2626"))
+                } else {
+                    binding.tvTicketTime.text = TimeUtils.getRelativeTime(order.timestamp)
+                    binding.tvTicketTime.setTextColor(context.getColor(R.color.dark_text))
+                }
+            } else {
+                binding.tvTicketTime.text = TimeUtils.getRelativeTime(order.timestamp)
+                binding.tvTicketTime.setTextColor(context.getColor(R.color.dark_text))
+            }
+
+            if (isDelayed) {
+                binding.root.strokeColor = Color.parseColor("#DC2626")
+                binding.root.strokeWidth = (2.5f * context.resources.displayMetrics.density).toInt()
+                binding.root.setCardBackgroundColor(Color.parseColor("#FEF2F2"))
+                binding.tvTicketStatus.text = "🔥 URGENT"
+                binding.tvTicketStatus.setTextColor(Color.parseColor("#DC2626"))
+                binding.statusBadge.setCardBackgroundColor(Color.parseColor("#FEE2E2"))
+            } else {
+                binding.root.strokeColor = Color.TRANSPARENT
+                binding.root.strokeWidth = 0
+                binding.root.setCardBackgroundColor(context.getColor(R.color.white))
+                StatusUIUtils.applyStatusUI(context, binding.tvTicketStatus, order.status, order.tableName, binding.statusBadge)
+            }
 
             binding.root.setOnClickListener { onItemClicked(order) }
         }

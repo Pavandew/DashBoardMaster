@@ -77,7 +77,18 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
                 val s = it.status.uppercase()
                 val os = it.orderStatus.uppercase()
                 s != "NEW" && s != "PENDING" && s != "REJECTED" && s != "CANCELLED" && os != "REJECTED" && os != "CANCELLED"
-            }
+            }.sortedWith(
+                compareByDescending<KitchenOrderDetailData> { order ->
+                    val isUnfinished = !order.status.equals("COMPLETED", ignoreCase = true) &&
+                            !order.status.equals("SERVED", ignoreCase = true) &&
+                            !order.status.equals("PAID", ignoreCase = true)
+                    val ts = order.timestamp?.toDate()?.time ?: System.currentTimeMillis()
+                    val min = java.util.concurrent.TimeUnit.MILLISECONDS.toMinutes(System.currentTimeMillis() - ts)
+                    if (isUnfinished && min >= 15) 1 else 0
+                }.thenByDescending {
+                    it.timestamp?.seconds ?: 0L
+                }
+            )
             
             val countAll = workstationBase.size
             val countPreparing = workstationBase.count { it.status.equals("Preparing", ignoreCase = true) }
@@ -111,7 +122,15 @@ class KitchenOrderViewModel(private val repository: KitchenOrderRepository = Kit
             val logBase = rawList.filter {
                 val s = it.status.uppercase()
                 s == "NEW" || s == "PENDING"
-            }
+            }.sortedWith(
+                compareByDescending<KitchenOrderDetailData> { order ->
+                    val ts = order.timestamp?.toDate()?.time ?: System.currentTimeMillis()
+                    val min = java.util.concurrent.TimeUnit.MILLISECONDS.toMinutes(System.currentTimeMillis() - ts)
+                    if (min >= 15) 1 else 0
+                }.thenByDescending {
+                    it.timestamp?.seconds ?: 0L
+                }
+            )
             
             val countAll = logBase.size
             val countTakeaway = logBase.count { 

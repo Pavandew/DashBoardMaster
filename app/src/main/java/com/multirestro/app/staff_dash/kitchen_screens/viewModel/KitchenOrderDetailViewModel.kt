@@ -69,6 +69,7 @@ class KitchenOrderDetailViewModel(
                     val restaurantId = (currentState as? KitchenOrderDetailUiState.Success)?.orderDetails?.restaurantId ?: ""
                     if (restaurantId.isNotEmpty()) {
                         AppNotificationHelper.notifyOrderRejected(restaurantId, docPath)
+                        freeTableIfRejected(docPath, restaurantId)
                     }
                 }
             } catch (e: Exception) {
@@ -100,10 +101,38 @@ class KitchenOrderDetailViewModel(
                 val restaurantId = (currentState as? KitchenOrderDetailUiState.Success)?.orderDetails?.restaurantId ?: ""
                 if (restaurantId.isNotEmpty()) {
                     AppNotificationHelper.notifyOrderRejected(restaurantId, docPath)
+                    if (remainingItems.isEmpty()) {
+                        freeTableIfRejected(docPath, restaurantId)
+                    }
                 }
             } catch (e: Exception) {
                 _statusUpdateAction.value = Result.failure(e)
             }
+        }
+    }
+
+    private fun freeTableIfRejected(docPath: String, restaurantId: String) {
+        if (docPath.isEmpty()) return
+        try {
+            val pathSegments = docPath.split("/")
+            val floorIdx = pathSegments.indexOf("res_floors")
+            val tableIdx = pathSegments.indexOf("floor_tables")
+            if (floorIdx != -1 && tableIdx != -1 && floorIdx + 1 < pathSegments.size && tableIdx + 1 < pathSegments.size) {
+                val floorId = pathSegments[floorIdx + 1]
+                val tableId = pathSegments[tableIdx + 1]
+                if (restaurantId.isNotEmpty() && floorId.isNotEmpty() && tableId.isNotEmpty()) {
+                    Log.i(TAG, "🧹 Auto-freeing table $tableId on floor $floorId because order $docPath was rejected/cancelled.")
+                    val tableRepo = com.multirestro.app.staff_dash.waiter_screens.table.repo.WaiterTableRepository()
+                    tableRepo.updateTableStatus(
+                        managerId = restaurantId,
+                        floorId = floorId,
+                        tableId = tableId,
+                        newStatus = com.multirestro.app.staff_dash.waiter_screens.table.models.TableStatus.FREE
+                    )
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "freeTableIfRejected: Error updating table status", e)
         }
     }
 

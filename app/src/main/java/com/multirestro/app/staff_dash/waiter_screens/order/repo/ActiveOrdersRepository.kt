@@ -102,13 +102,13 @@ class ActiveOrdersRepository {
                         else -> ActiveOrderStatus.PENDING
                     }
 
-                    // Strict 24-Hour Cutoff: Skip old paid/completed orders from weeks/months ago
+                    // Strict 24-Hour Cutoff: Skip old paid/completed/rejected orders from weeks/months ago
                     val twentyFourHoursAgoMillis = System.currentTimeMillis() - (24 * 60 * 60 * 1000L)
                     val docTimeMillis = orderModel.timestamp.toDate().time
                     val isWithin24Hours = docTimeMillis >= twentyFourHoursAgoMillis
 
-                    if (status == ActiveOrderStatus.PAID && !isWithin24Hours) {
-                        Log.d(TAG, "📦 [REPO] Skipping old paid active order $finalOrderId ($formattedTime)")
+                    if ((status == ActiveOrderStatus.PAID || status == ActiveOrderStatus.REJECTED) && !isWithin24Hours) {
+                        Log.d(TAG, "📦 [REPO] Skipping old paid/rejected active order $finalOrderId ($formattedTime)")
                         return@forEach
                     }
 

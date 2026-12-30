@@ -62,9 +62,9 @@ class CashierBillingRepository(
             val combined = (activeOrdersList + completedOrdersList)
                 .filter { order ->
                     val status = order.orderStatus.uppercase()
-                    val isPaidOrCompleted = status == "PAID" || status == "COMPLETED"
+                    val isInactive = status == "PAID" || status == "COMPLETED" || status == "REJECTED" || status == "CANCELLED"
                     val isWithin24Hours = (order.timestamp.toDate().time) >= twentyFourHoursAgoMillis
-                    !isPaidOrCompleted || isWithin24Hours
+                    !isInactive || isWithin24Hours
                 }
                 .distinctBy { if (it.orderId.isNotEmpty() && it.orderId != "N/A") it.orderId else it.docPath }
             trySend(combined)

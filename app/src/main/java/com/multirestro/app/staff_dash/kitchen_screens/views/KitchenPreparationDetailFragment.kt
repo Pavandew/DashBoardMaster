@@ -107,10 +107,9 @@ class KitchenPreparationDetailFragment : Fragment(R.layout.fragment_kitchen_prep
                     Toast.makeText(context, "Marking $count items as Ready...", Toast.LENGTH_SHORT).show()
                 } else {
                     val displayTitle = binding.tvDetailTitle.text.toString()
-                    Toast.makeText(context, "$displayTitle marked as Ready!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Marking $displayTitle as Ready...", Toast.LENGTH_SHORT).show()
 
                     viewModel.finalizeOrderToServe(currentDocPath)
-                    parentFragmentManager.popBackStack()
                 }
             }
         }
