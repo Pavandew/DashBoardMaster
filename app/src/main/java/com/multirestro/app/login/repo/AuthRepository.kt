@@ -162,8 +162,6 @@ class AuthRepository {
         callbacks: PhoneAuthProvider.OnVerificationStateChangedCallbacks
     ) {
         val formattedPhone = if (phone.startsWith("+91")) phone else "+91$phone"
-        
-        auth.firebaseAuthSettings.forceRecaptchaFlowForTesting(false)
 
         val options = PhoneAuthOptions.newBuilder(auth)
             .setPhoneNumber(formattedPhone)
@@ -185,8 +183,6 @@ class AuthRepository {
         token: PhoneAuthProvider.ForceResendingToken?
     ) {
         val formattedPhone = if (phone.startsWith("+91")) phone else "+91$phone"
-
-        auth.firebaseAuthSettings.forceRecaptchaFlowForTesting(false)
 
         val builder = PhoneAuthOptions.newBuilder(auth)
             .setPhoneNumber(formattedPhone)

@@ -18,6 +18,7 @@ object LegalNavigationUtils {
 
     private const val TAG = "LegalNavigationUtils"
 
+    const val SUPPORT_PHONE_NUMBER = "+916267057384"
     const val URL_TERMS = "https://multirestro.com/terms-and-conditions"
     const val URL_PRIVACY = "https://multirestro.com/privacy-policy"
     const val URL_REFUND = "https://multirestro.com/refund-policy"
@@ -61,8 +62,18 @@ object LegalNavigationUtils {
         openWebPage(context, URL_REFUND)
     }
 
+    fun openPhoneSupport(context: Context) {
+        try {
+            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$SUPPORT_PHONE_NUMBER"))
+            context.startActivity(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Phone dialer launch failed", e)
+            openWebPage(context, URL_SUPPORT)
+        }
+    }
+
     fun openHelpSupport(context: Context) {
-        openWebPage(context, URL_SUPPORT)
+        openPhoneSupport(context)
     }
 
     fun openAccountDeletion(context: Context) {
