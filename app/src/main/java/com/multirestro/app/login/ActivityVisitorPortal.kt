@@ -13,6 +13,7 @@ import com.multirestro.app.login.views.LoginActivity
 import com.multirestro.app.login.views.StaffLoginActivity
 import com.multirestro.app.utils.AppConstants
 import com.multirestro.app.utils.AppRoleConstants
+import com.multirestro.app.utils.LegalNavigationUtils
 import com.multirestro.app.utils.SessionManager
 
 class ActivityVisitorPortal : AppCompatActivity() {
@@ -44,25 +45,7 @@ class ActivityVisitorPortal : AppCompatActivity() {
 
     private fun setupAllPortals() {
 
-        // 1. Super Admin Panel (Software Owner & Enterprise Portal)
-        val master = PortalItem(
-            getString(R.string.portal_multi_title),
-            subTitle = getString(R.string.portal_multi_subtitle),
-            description = getString(R.string.portal_multi_description),
-            R.drawable.shield,
-            R.color.portal_multi_primary,
-            R.color.portal_multi_bg_light,
-            listOf(
-                PortalFeature(R.drawable.ic_restaurant_24dp, "Manage", R.color.portal_multi_primary),
-                PortalFeature(R.drawable.ic_analytics_24dp, "Reports", R.color.portal_multi_primary),
-                PortalFeature(R.drawable.ic_settings_24dp, "Settings", R.color.portal_multi_primary)
-            )
-        ) {
-            sessionManager.setSelectedPortal(AppRoleConstants.PORTAL_ADMIN_PANEL)
-            startActivity(Intent(this, LoginActivity::class.java))
-        }
-
-        // 2. Restaurant Portal (Single Restaurant Owner)
+        // 1. Restaurant Portal (Restaurant Owner & Manager)
         val manager = PortalItem(
             getString(R.string.portal_owner_title),
             subTitle = getString(R.string.portal_owner_subtitle),
@@ -92,7 +75,7 @@ class ActivityVisitorPortal : AppCompatActivity() {
             startActivity(Intent(this, LoginActivity::class.java))
         }
 
-        // 3. Staff Portal (Manager & Working Staffs)
+        // 2. Staff Portal (Manager & Working Staffs)
         val staff = PortalItem(
             getString(R.string.portal_staff_title),
             subTitle = getString(R.string.portal_staff_subtitle),
@@ -115,9 +98,13 @@ class ActivityVisitorPortal : AppCompatActivity() {
         }
 
         // Bind data using the manager
-        portalManager.bindCard(binding.cardMaster, master)
         portalManager.bindCard(binding.cardManager, manager)
         portalManager.bindCard(binding.cardWaiter, staff)
+
+        // Support Footer Click
+        binding.btnVisitorSupport.setOnClickListener {
+            LegalNavigationUtils.openHelpSupport(this)
+        }
     }
 
     private fun showComingSoonDialog() {
