@@ -19,7 +19,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Tax &amp; Settlement Summary"
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -34,14 +34,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Gross Subtotal Sales"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/light_black"
                 android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvGrossSubtotal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/white"
+                android:textColor="@color/black"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:text="₹ 44,637" />
@@ -58,14 +58,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Total GST Collected"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/light_black"
                 android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tvTotalGst"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/white"
+                android:textColor="@color/black"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:text="₹ 2,283" />
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Total Discounts Allowed"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/light_black"
                 android:textSize="13sp" />
 
             <TextView
@@ -111,7 +111,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Net Settlement Collection"
-                android:textColor="@color/white"
+                android:textColor="@color/black"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 

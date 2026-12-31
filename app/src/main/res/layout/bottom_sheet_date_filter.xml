@@ -21,7 +21,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Select Date Range"
-        android:textColor="@color/white"
+        android:textColor="@color/black"
         android:textSize="18sp"
         android:textStyle="bold" />
 
@@ -30,14 +30,14 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:text="Filter sales report by time period"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/light_black"
         android:textSize="12sp" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginVertical="16dp"
-        android:background="#2C2E3B" />
+        android:background="#32333E" />
 
     <!-- Option 1: Today -->
     <LinearLayout
@@ -62,7 +62,7 @@
             android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:text="Today (1 Day)"
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -100,7 +100,7 @@
             android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:text="This Week (Last 7 Days)"
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -137,7 +137,7 @@
             android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:text="This Month"
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -174,7 +174,7 @@
             android:layout_marginStart="16dp"
             android:layout_weight="1"
             android:text="Custom Date Range..."
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             android:textSize="15sp"
             android:textStyle="bold" />
 

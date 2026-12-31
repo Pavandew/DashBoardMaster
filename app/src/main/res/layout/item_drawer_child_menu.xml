@@ -26,7 +26,7 @@
             android:layout_height="18dp"
             android:layout_marginStart="16dp"
             android:contentDescription="Child Menu Icon"
-            app:tint="#8E92A2"
+            app:tint="@color/black"
             tools:src="@drawable/ic_dashboard_24dp" />
 
         <TextView
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:textColor="#8E92A2"
+            android:textColor="@color/black"
             android:textSize="14sp"
             tools:text="Sub Menu Title" />
 
@@ -53,4 +53,12 @@
             tools:text="3" />
 
     </LinearLayout>
+
+    <View
+        android:layout_width="wrap_content"
+        android:layout_height="1dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_gravity="bottom"
+        android:background="#D4D4D5" />
+
 </com.google.android.material.card.MaterialCardView>

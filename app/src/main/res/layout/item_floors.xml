@@ -6,8 +6,10 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardCornerRadius="16dp"
-    app:strokeWidth="0dp"
-    app:cardBackgroundColor="@color/bg_card">
+    app:strokeWidth="1.5dp"
+    app:strokeColor="@color/white_neon_border"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/white_neon_bg_primary">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -29,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             app:layout_constraintEnd_toStartOf="@id/chipStatus"
             app:layout_constraintStart_toEndOf="@id/imgFloorIcon"
             app:layout_constraintTop_toTopOf="parent" />
@@ -41,7 +43,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="4dp"
             android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="@color/cream"
+            android:textColor="#3D3F43"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/chipStatus"
             app:layout_constraintStart_toEndOf="@id/imgFloorIcon"
@@ -62,6 +64,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_arrow_forward_24dp"
+            app:tint="@color/white_neon_text_secondary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

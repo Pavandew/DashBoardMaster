@@ -14,9 +14,10 @@
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
     app:cardCornerRadius="16dp"
-    app:cardBackgroundColor="@color/bg_card"
+    app:cardBackgroundColor="@color/white_neon_bg_primary"
     app:cardElevation="2dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="@color/white_neon_border"
+    app:strokeWidth="1.5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -35,7 +36,7 @@
                 android:clickable="false"
                 android:focusable="false"
                 android:visibility="gone"
-                app:buttonTint="#10B981"
+                app:buttonTint="#16A34A"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -47,13 +48,13 @@
                 android:layout_height="44dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_circle_inactive"
-                android:backgroundTint="#232838"
+                android:backgroundTint="#EFF6FF"
                 android:padding="10dp"
                 android:src="@drawable/ic_notifications_24dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/cbAlertSelect"
                 app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/white" />
+                app:tint="@color/white_neon_primary" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -70,7 +71,7 @@
                     android:id="@+id/tvAlertTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/white"
+                    android:textColor="@color/white_neon_text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     tools:text="Payment Received: Counter (#ORD-6393)" />
@@ -80,7 +81,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:textColor="#94A3B8"
+                    android:textColor="@color/white_neon_text_secondary"
                     android:textSize="13sp"
                     tools:text="Bill of ₹430 for Counter (#ORD-6393) has been paid." />
             </LinearLayout>
@@ -98,7 +99,7 @@
                     android:id="@+id/tvAlertTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#667085"
+                    android:textColor="@color/white_neon_text_secondary"
                     android:textSize="11sp"
                     tools:text="14 hours ago" />
 
@@ -109,7 +110,7 @@
                     android:layout_gravity="end"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_circle_primary"
-                    android:backgroundTint="@color/red_alert"
+                    android:backgroundTint="@color/white_neon_primary"
                     tools:visibility="visible" />
             </LinearLayout>
 
@@ -142,8 +143,8 @@
                 android:layout_height="wrap_content"
                 android:text="Done"
                 android:layout_marginStart="12dp"
-                android:textColor="#8C96A5"
-                app:strokeColor="#2E3241"
+                android:textColor="@color/white_neon_text_secondary"
+                app:strokeColor="@color/white_neon_border"
                 app:cornerRadius="10dp" />
 
         </LinearLayout>

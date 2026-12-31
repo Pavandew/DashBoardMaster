@@ -7,10 +7,9 @@
     android:layout_marginHorizontal="4dp"
     android:layout_marginTop="8dp"
     android:layout_marginBottom="16dp"
-    app:cardBackgroundColor="#131826"
+    app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="16dp"
-    app:strokeColor="#222E45"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,7 +33,6 @@
                 android:background="@drawable/bg_circle_primary"
                 android:gravity="center"
                 android:text="1"
-                android:fontFamily="@font/poppins_bold"
                 android:textColor="@android:color/white"
                 android:textSize="14sp" />
 
@@ -44,8 +42,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:text="Staff Details"
-                android:fontFamily="@font/poppins_semibold"
-                android:textColor="#3B82F6"
+                android:textColor="@color/primary_blue"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -56,7 +53,7 @@
             android:layout_height="3dp"
             android:layout_weight="1"
             android:layout_marginHorizontal="12dp"
-            android:background="#222E45" />
+            android:background="@color/light_black" />
 
         <!-- STEP 2 -->
         <LinearLayout
@@ -72,7 +69,6 @@
                 android:background="@drawable/bg_circle_inactive"
                 android:gravity="center"
                 android:text="2"
-                android:fontFamily="@font/poppins_bold"
                 android:textColor="#64748B"
                 android:textSize="14sp" />
 
@@ -82,7 +78,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:text="Permissions &amp; Docs"
-                android:fontFamily="@font/poppins_medium"
                 android:textColor="#64748B"
                 android:textSize="13sp" />
         </LinearLayout>

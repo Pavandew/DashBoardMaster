@@ -5,10 +5,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
-    app:cardBackgroundColor="#131826"
+    app:cardBackgroundColor="@color/white_neon_bg_primary"
     app:cardCornerRadius="16dp"
-    app:strokeColor="#222E45"
-    app:strokeWidth="1dp">
+    app:cardElevation="2dp"
+    app:strokeColor="@color/white_neon_border"
+    app:strokeWidth="1.5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,16 +28,16 @@
             <View
                 android:layout_width="4dp"
                 android:layout_height="20dp"
-                android:background="#3B82F6"
+                android:background="@color/white_neon_primary"
                 android:layout_marginEnd="10dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Personal Details"
-                android:fontFamily="@font/poppins_bold"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp" />
+                android:textColor="@color/white_neon_text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- FULL NAME -->
@@ -44,15 +45,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Full Name *"
-            android:fontFamily="@font/poppins_medium"
-            android:textColor="#94A3B8"
-            android:textSize="13sp"/>
+            android:textColor="@color/white_neon_text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold"/>
 
         <EditText
             android:id="@+id/etFullName"
             style="@style/FormEditTextStyle"
             android:hint="Enter staff full name"
-            android:fontFamily="@font/poppins_regular"
             android:inputType="textPersonName"
             android:clickable="true" />
 
@@ -61,16 +61,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Mobile Number *"
-            android:fontFamily="@font/poppins_medium"
-            android:textColor="#94A3B8"
+            android:textColor="@color/white_neon_text_secondary"
             android:textSize="13sp"
+            android:textStyle="bold"
             android:layout_marginTop="4dp"/>
 
         <EditText
             android:id="@+id/etMobileNumber"
             style="@style/FormEditTextStyle"
             android:hint="10-digit mobile number"
-            android:fontFamily="@font/poppins_regular"
             android:clickable="true"
             android:inputType="phone"/>
 
@@ -79,16 +78,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Email Address (Optional)"
-            android:fontFamily="@font/poppins_medium"
-            android:textColor="#94A3B8"
+            android:textColor="@color/white_neon_text_secondary"
             android:textSize="13sp"
+            android:textStyle="bold"
             android:layout_marginTop="4dp"/>
 
         <EditText
             android:id="@+id/etEmailAddress"
             style="@style/FormEditTextStyle"
             android:hint="e.g. staff@restaurant.com"
-            android:fontFamily="@font/poppins_regular"
             android:clickable="true"
             android:inputType="textEmailAddress"/>
 
@@ -97,9 +95,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Gender"
-            android:fontFamily="@font/poppins_medium"
-            android:textColor="#94A3B8"
+            android:textColor="@color/white_neon_text_secondary"
             android:textSize="13sp"
+            android:textStyle="bold"
             android:layout_marginTop="4dp"/>
 
         <LinearLayout
@@ -115,8 +113,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:text="Male"
-                android:fontFamily="@font/poppins_semibold"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 android:gravity="center"
                 android:background="@drawable/bg_gender_tab"
                 android:textColor="@color/color_gender_text"
@@ -130,8 +128,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:text="Female"
-                android:fontFamily="@font/poppins_semibold"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 android:gravity="center"
                 android:background="@drawable/bg_gender_tab"
                 android:textColor="@color/color_gender_text"
@@ -145,8 +143,8 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:text="Other"
-                android:fontFamily="@font/poppins_semibold"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 android:gravity="center"
                 android:background="@drawable/bg_gender_tab"
                 android:textColor="@color/color_gender_text"

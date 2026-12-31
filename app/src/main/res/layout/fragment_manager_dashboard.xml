@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_main"
+    android:background="@color/white_neon_bg_secondary"
     tools:context=".manager_single_res_dash.home.views.ManagerDashboardFragment" >
 
     <include

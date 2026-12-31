@@ -44,7 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#1F1F2E"
+                app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="16dp"
                 app:strokeWidth="0dp">
 
@@ -69,7 +69,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:textColor="@android:color/white"
+                        android:textColor="@android:color/black"
                         android:textSize="22sp"
                         android:textStyle="bold"
                         android:text="Staff Member Name" />
@@ -79,7 +79,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:textColor="#A0A0B0"
+                        android:textColor="@color/light_black"
                         android:textSize="16sp"
                         android:text="Role Designation • ID: ----- " />
 
@@ -103,7 +103,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="Employment Record Information"
-                android:textColor="#A0A0B0"
+                android:textColor="@color/light_black"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -111,7 +111,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#1F1F2E"
+                app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="12dp"
                 app:strokeWidth="0dp">
 
@@ -124,12 +124,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Joining Date"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"  
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailJoinDate"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="--/--/----"/>
@@ -138,12 +138,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Department"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailDepartment"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="Kitchen/Floor"/>
@@ -152,12 +152,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Duty Shift"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailShift"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="Morning/Night"/>
@@ -166,12 +166,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Salary Structure"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailSalary"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="₹ 00,000"/>
@@ -180,13 +180,13 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Last Updated"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailLastUpdated"
-                            android:textColor="#FFB74D"
-                            android:textSize="16sp"
+                            android:textColor="@color/accent_orange"
+                            android:textSize="16sp" 
                             android:gravity="start"
                             android:textStyle="bold"
                             tools:text="04 Apr 2026, 02:30 PM"/>
@@ -199,7 +199,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="Contact Parameters &amp; Security Credentials"
-                android:textColor="#A0A0B0"
+                android:textColor="@color/light_black"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -207,7 +207,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#1F1F2E"
+                app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="12dp"
                 app:strokeWidth="0dp">
 
@@ -220,12 +220,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Mobile Number"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailMobile"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="+91 ------"/>
@@ -234,12 +234,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Email Identity"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailEmail"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="---@email.com"/>
@@ -248,12 +248,12 @@
                     <TableRow android:paddingVertical="8dp">
                         <TextView
                             android:text="Gender"
-                            android:textColor="#A0A0B0"
+                            android:textColor="@color/light_black"
                             android:paddingEnd="16dp"
                             android:textSize="16sp"/>
                         <TextView
                             android:id="@+id/tvDetailGender"
-                            android:textColor="@android:color/white"
+                            android:textColor="@android:color/black"
                             android:textSize="16sp"
                             android:gravity="start"
                             tools:text="Male/Female"/>
@@ -266,7 +266,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:text="KYC Verification Documents"
-                android:textColor="#A0A0B0"
+                android:textColor="@color/light_black"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -274,7 +274,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#1F1F2E"
+                app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="12dp"
                 app:strokeWidth="0dp">
 
@@ -292,12 +292,12 @@
                         <TableRow android:paddingVertical="8dp">
                             <TextView
                                 android:text="Document Type"
-                                android:textColor="#A0A0B0"
+                                android:textColor="@color/light_black"
                                 android:paddingEnd="16dp"
                                 android:textSize="16sp"/>
                             <TextView
                                 android:id="@+id/tvDetailDocType"
-                                android:textColor="@android:color/white"
+                                android:textColor="@android:color/black"
                                 android:textSize="16sp"
                                 android:gravity="start"
                                 tools:text="Aadhar/PAN"/>
@@ -306,12 +306,12 @@
                         <TableRow android:paddingVertical="8dp">
                             <TextView
                                 android:text="Document ID Number"
-                                android:textColor="#A0A0B0"
+                                android:textColor="@color/light_black"
                                 android:paddingEnd="16dp"
                                 android:textSize="16sp"/>
                             <TextView
                                 android:id="@+id/tvDetailDocNumber"
-                                android:textColor="@android:color/white"
+                                android:textColor="@android:color/black"
                                 android:textSize="16sp"
                                 android:gravity="start"
                                 tools:text="0000 0000 0000"/>

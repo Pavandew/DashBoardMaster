@@ -10,7 +10,6 @@
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
     android:gravity="center_vertical"
-    android:textColor="#FFFFFF"
-    android:fontFamily="@font/poppins_medium"
+    android:textColor="@color/white_neon_text_primary"
     android:background="?attr/selectableItemBackground"
     android:textSize="14sp" />

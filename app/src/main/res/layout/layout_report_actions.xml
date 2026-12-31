@@ -26,7 +26,7 @@
         android:layout_weight="1"
         android:backgroundTint="@color/bg_card"
         android:text="📥 Export PDF"
-        android:textColor="@color/white"
+        android:textColor="@color/black"
         android:textSize="13sp"
         android:textStyle="bold"
         app:cornerRadius="10dp"

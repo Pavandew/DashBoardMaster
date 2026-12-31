@@ -15,7 +15,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:tint="@color/white" />
+        app:tint="@color/white_neon_primary" />
 
     <LinearLayout
         android:id="@+id/llHeaderText"
@@ -34,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Good Morning, Manager 👋"
-            android:textColor="#9CA3AF"
+            android:textColor="@color/white_neon_text_secondary"
             android:maxLines="1"
             android:singleLine="true"
             android:ellipsize="end"
@@ -45,7 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Burger Hub ▾"
-            android:textColor="@color/white"
+            android:textColor="@color/white_neon_text_primary"
             android:maxLines="1"
             android:singleLine="true"
             android:ellipsize="end"

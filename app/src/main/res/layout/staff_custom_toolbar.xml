@@ -46,7 +46,7 @@
             android:ellipsize="end"
             android:gravity="center"
             android:maxLines="1"
-            android:textColor="#111827"
+            android:textColor="@color/black"
             android:textSize="17sp"
             android:textStyle="bold"
             tools:text="Screen Title" />

@@ -39,7 +39,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Select Time Period"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/light_black"
                     android:textSize="12sp" />
 
                 <com.google.android.material.card.MaterialCardView
@@ -74,7 +74,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:textColor="@color/white"
+                            android:textColor="@color/black"
                             android:textSize="13sp"
                             android:textStyle="bold"
                             tools:text="Today" />
@@ -97,7 +97,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/light_black"
                 android:textSize="12sp"
                 tools:text="Showing orders for: Today" />
 
@@ -125,7 +125,7 @@
                         android:layout_height="20dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_search_24dp"
-                        app:tint="@color/text_secondary" />
+                        app:tint="@color/light_black" />
 
                     <EditText
                         android:id="@+id/etSearchOrders"
@@ -136,8 +136,8 @@
                         android:hint="Search Order ID, Table, Mobile, Waiter, Cashier..."
                         android:inputType="text"
                         android:maxLines="1"
-                        android:textColor="@color/white"
-                        android:textColorHint="@color/text_secondary"
+                        android:textColor="@color/black"
+                        android:textColorHint="@color/light_black"
                         android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -166,14 +166,14 @@
                     android:layout_height="48dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_history_24dp"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/light_black" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="No Paid Orders Found"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/light_black"
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
@@ -182,7 +182,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="Try changing search or date filter"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/light_black"
                     android:textSize="12sp" />
             </LinearLayout>
 

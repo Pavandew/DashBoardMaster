@@ -23,8 +23,8 @@
             android:id="@+id/tvSectionTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/poppins_bold"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/black"
+            android:textStyle="bold"
             android:textSize="18sp" />
     </LinearLayout>
 
@@ -32,8 +32,7 @@
         android:id="@+id/tvSectionSubtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/poppins_regular"
-        android:textColor="#94A3B8"
+        android:textColor="@color/light_black"
         android:textSize="13sp"
         android:layout_marginStart="14dp"
         android:layout_marginTop="2dp" />

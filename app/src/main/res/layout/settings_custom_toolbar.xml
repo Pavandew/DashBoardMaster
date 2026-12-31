@@ -25,7 +25,7 @@
             android:focusable="true"
             android:padding="2dp"
             android:src="@drawable/ic_arrow_back_24dp"
-            app:tint="@color/white" />
+            app:tint="@color/black" />
 
         <TextView
             android:id="@+id/tvToolbarTitle"
@@ -35,7 +35,7 @@
             android:layout_marginStart="16dp"
             android:layout_toEndOf="@id/btnBack"
             android:text="Settings"
-            android:textColor="@color/white"
+            android:textColor="@color/black"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
             android:focusable="true"
             android:padding="2dp"
             android:src="@drawable/ic_drawer_menu_24dp"
-            app:tint="@color/white" />
+            app:tint="@color/black" />
 
     </RelativeLayout>
 

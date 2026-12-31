@@ -15,7 +15,7 @@
         android:layout_width="22dp"
         android:layout_height="22dp"
         android:contentDescription="Header Icon"
-        app:tint="#8E92A2"
+        app:tint="@color/black"
         tools:src="@drawable/ic_dashboard_24dp" />
 
     <TextView
@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_weight="1"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/black"
         android:textSize="15sp"
         android:textStyle="bold"
         tools:text="Header Title" />
@@ -34,6 +34,6 @@
         android:layout_width="20dp"
         android:layout_height="20dp"
         android:src="@drawable/ic_arrow_drop_down_24dp"
-        app:tint="#8E92A2" />
+        app:tint="@color/black" />
 
 </LinearLayout>

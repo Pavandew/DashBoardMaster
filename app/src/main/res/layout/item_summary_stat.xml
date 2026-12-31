@@ -18,14 +18,14 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:src="@drawable/ic_person_24dp"
-        app:tint="@color/accent_blue"/>
+        app:tint="@color/white_neon_primary"/>
 
     <TextView
         android:id="@+id/txtSummaryLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="New"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/white_neon_text_secondary"
         android:textSize="12sp"
         android:layout_marginTop="6dp"/>
 
@@ -34,7 +34,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="12"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/white_neon_text_primary"
         android:textSize="16sp"
         android:textStyle="bold"
         android:layout_marginTop="4dp"/>
@@ -44,5 +44,5 @@
         android:id="@+id/summaryDivider"
         android:layout_width="1dp"
         android:layout_height="35dp"
-        android:background="#222634"/>
+        android:background="@color/white_neon_border"/>
 </LinearLayout>

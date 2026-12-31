@@ -38,7 +38,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Financial Report Period"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="@color/black"
                     android:textSize="12sp" />
 
                 <com.google.android.material.card.MaterialCardView
@@ -73,7 +73,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
-                            android:textColor="@color/white"
+                            android:textColor="@color/black"
                             android:textSize="13sp"
                             android:textStyle="bold"
                             tools:text="Today (Sep 03, 2026)" />
@@ -96,7 +96,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/black"
                 android:textSize="12sp"
                 tools:text="Showing report for: Today (Sep 03, 2026)" />
 
