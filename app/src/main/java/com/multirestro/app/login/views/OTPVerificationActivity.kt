@@ -5,8 +5,13 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.doOnTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -45,12 +50,25 @@ class OTPVerificationActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
         Log.d(TAG, "onCreate: OTPVerificationActivity initialized")
 
         binding =
             ActivityOtpverificationBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
 
         sessionManager = SessionManager(this)
 
@@ -227,19 +245,37 @@ class OTPVerificationActivity : AppCompatActivity() {
                             Log.e(TAG, "State -> OTP Error: ${state.message}")
                             setInputsEnabled(true)
 
-                            binding.btnVerify.text =
-                                "Verify OTP"
+                            binding.btnVerify.text = "Verify OTP"
 
-                            Toast.makeText(
-                                this@OTPVerificationActivity,
-                                state.message,
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            if (state.message.contains("Too many", ignoreCase = true) ||
+                                state.message.contains("blocked", ignoreCase = true) ||
+                                state.message.contains("rate-limited", ignoreCase = true) ||
+                                state.message.contains("unusual activity", ignoreCase = true)) {
+                                showRateLimitDialog(state.message)
+                            } else {
+                                Toast.makeText(
+                                    this@OTPVerificationActivity,
+                                    state.message,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    private fun showRateLimitDialog(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle("SMS Rate Limit Exceeded ⚠️")
+            .setMessage("$message\n\n💡 Tip: If you are testing in development, add your phone number as a Test Phone Number in Firebase Auth Console to bypass SMS rate limits.")
+            .setPositiveButton("Got It") { dialog, _ -> dialog.dismiss() }
+            .setNeutralButton("Resend OTP") { dialog, _ ->
+                dialog.dismiss()
+                viewModel.resendOtp(this)
+            }
+            .show()
     }
 
     private fun navigateToDashboard(role: String) {

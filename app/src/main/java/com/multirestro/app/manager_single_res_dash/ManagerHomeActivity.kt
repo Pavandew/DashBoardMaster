@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.multirestro.app.R
 import com.multirestro.app.databinding.ActivityManagerHomeBinding
 import com.multirestro.app.manager_single_res_dash.views.ManagerDashboardFragment
@@ -26,6 +27,11 @@ class ManagerHomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         Log.d("ManagerHomeActivity", "onCreate: Instance created")
         enableEdgeToEdge()
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         _binding = ActivityManagerHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)

@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.multirestro.app.R
 import com.multirestro.app.databinding.ActivitySingleResOwnerHomeBinding
 import com.multirestro.app.utils.SessionManager
@@ -47,6 +48,11 @@ class SingleResOwnerHomeActivity : AppCompatActivity() {
         }
 
         enableEdgeToEdge()
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
 
         _binding = ActivitySingleResOwnerHomeBinding.inflate(layoutInflater)
         setContentView(activityBinding.root)
