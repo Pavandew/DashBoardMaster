@@ -13,6 +13,7 @@
     <color name="light_golden">#FFF8DC</color>
     <color name="light_golden_border">#F0E6B8</color>
     <color name="black">#FF000000</color>
+    <color name="light_black">#2F2F2F</color>
     <color name="de_selected">#424040</color>
     <color name="white">#FFFFFFFF</color>
     <color name="golden">#F4F8FF</color>
@@ -83,7 +84,7 @@
 
     <!-- Portal Title Golden Gradient -->
     <color name="portal_title_start">#003CB3</color>
-    <color name="portal_title_end">#0066FF</color>
+    <color name="portal_title_end">#699AE0</color>
     <color name="golden_icon_tint">#0066FF</color>
     <color name="golden_icon_bg">#F4F8FF</color>
 
@@ -140,11 +141,11 @@
     <!-- Success Screen Colors -->
     <color name="bg_success_light">#F4F8FF</color>
 
-    <color name="bg_main">#0B0D13</color>
+    <color name="bg_main">#F4F8FF</color>
     <color name="bg_form_light">#F4F8FF</color>
-    <color name="bg_card">#1C1E28</color>
+    <color name="bg_card">#FFFFFF</color>
 
-    <color name="text_primary">#FFFFFF</color>
+    <color name="text_primary">#0F172A</color>
     <color name="text_form_primary">#0F172A</color>
     <color name="text_secondary">#52607A</color>
     <color name="text_form_secondary">#52607A</color>
