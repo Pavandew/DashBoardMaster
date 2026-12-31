@@ -8,6 +8,8 @@ import android.widget.Toast
 import com.multirestro.app.databinding.BottomSheetManagerPinBinding
 import com.multirestro.app.utils.SessionManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.firebase.firestore.SetOptions
+import com.multirestro.app.utils.RestaurantPathHelper
 
 class ManagerPinSettingsBottomSheet : BottomSheetDialogFragment() {
 
@@ -49,8 +51,8 @@ class ManagerPinSettingsBottomSheet : BottomSheetDialogFragment() {
             // Save to Firestore restaurants/{restaurantId} doc
             val restaurantId = sessionManager.getRestaurantId().ifEmpty { sessionManager.getUid() }
             if (restaurantId.isNotEmpty()) {
-                val docRef = com.multirestro.app.utils.RestaurantPathHelper.getRestaurantDocRef(restaurantId)
-                docRef.set(mapOf("managerPin" to pin), com.google.firebase.firestore.SetOptions.merge())
+                val docRef = RestaurantPathHelper.getRestaurantDocRef(restaurantId)
+                docRef.set(mapOf("managerPin" to pin), SetOptions.merge())
             }
 
             Toast.makeText(requireContext(), "Manager Security PIN saved successfully!", Toast.LENGTH_SHORT).show()

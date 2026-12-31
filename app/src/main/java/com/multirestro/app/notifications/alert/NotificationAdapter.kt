@@ -90,63 +90,60 @@ class NotificationAdapter(
                 binding.cbAlertSelect.visibility = View.GONE
             }
 
-            // Theme-based Card Background & Text Colors
-            if (isDarkTheme) {
-                binding.cvAlertRoot.setCardBackgroundColor(Color.parseColor("#151824"))
-                binding.tvAlertTitle.setTextColor(Color.parseColor("#FFFFFF"))
-                binding.tvAlertMessage.setTextColor(Color.parseColor("#94A3B8"))
-            } else {
-                binding.cvAlertRoot.setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_form_light))
-                binding.tvAlertTitle.setTextColor(ContextCompat.getColor(context, R.color.text_form_primary))
-                binding.tvAlertMessage.setTextColor(ContextCompat.getColor(context, R.color.text_form_secondary))
-            }
+            // Clean Light Card Background & High-Contrast Slate Typography
+            binding.cvAlertRoot.setCardBackgroundColor(Color.parseColor("#FFFFFF"))
+            binding.tvAlertTitle.setTextColor(Color.parseColor("#0F172A"))
+            binding.tvAlertMessage.setTextColor(Color.parseColor("#52607A"))
+            binding.tvAlertTime.setTextColor(Color.parseColor("#52607A"))
 
             // Unread & Selection Stroke UI Styling
             if (isSelectionMode && isItemSelected) {
                 val strokePx = (2f * context.resources.displayMetrics.density).toInt()
                 binding.cvAlertRoot.strokeWidth = strokePx
-                binding.cvAlertRoot.strokeColor = Color.parseColor("#10B981") // Green highlight
+                binding.cvAlertRoot.strokeColor = Color.parseColor("#16A34A") // Green highlight
                 binding.viewUnreadDot.visibility = View.GONE
                 binding.tvAlertTitle.alpha = 1.0f
                 binding.tvAlertMessage.alpha = 1.0f
             } else if (item.isRead) {
                 binding.viewUnreadDot.visibility = View.GONE
-                binding.cvAlertRoot.strokeWidth = 0
+                val strokePx = (1f * context.resources.displayMetrics.density).toInt()
+                binding.cvAlertRoot.strokeWidth = strokePx
+                binding.cvAlertRoot.strokeColor = Color.parseColor("#DFEAFC") // Crisp Light Border
                 binding.tvAlertTitle.alpha = 0.85f
                 binding.tvAlertMessage.alpha = 0.85f
             } else {
                 binding.viewUnreadDot.visibility = View.VISIBLE
                 val strokePx = (1.5f * context.resources.displayMetrics.density).toInt()
                 binding.cvAlertRoot.strokeWidth = strokePx
-                binding.cvAlertRoot.strokeColor = Color.parseColor("#3B82F6") // Blue highlight
+                binding.cvAlertRoot.strokeColor = Color.parseColor("#0066FF") // Electric Royal Blue highlight
                 binding.tvAlertTitle.alpha = 1.0f
                 binding.tvAlertMessage.alpha = 1.0f
             }
 
-            // Context-based Icon & Circular Background Mapping
+            // Context-based Icon & Soft Light Background Mapping
             val titleLower = item.title.lowercase()
             val msgLower = item.message.lowercase()
 
             when {
                 titleLower.contains("payment") || msgLower.contains("paid") || titleLower.contains("free") -> {
                     binding.ivAlertIcon.setImageResource(R.drawable.ic_check_circle_24dp)
-                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#102A1F"))
-                    binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#10B981"))
+                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#ECFDF5"))
+                    binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
                 }
                 titleLower.contains("bill") || msgLower.contains("bill") -> {
                     binding.ivAlertIcon.setImageResource(R.drawable.ic_receipt_24dp)
-                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#17233D"))
-                    binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#3B82F6"))
+                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#EFF6FF"))
+                    binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#0066FF"))
                 }
                 titleLower.contains("inventory") -> {
                     binding.ivAlertIcon.setImageResource(R.drawable.ic_inventory_24dp)
-                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2F1A30"))
+                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#F5F3FF"))
                     binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#8B5CF6"))
                 }
                 else -> {
                     binding.ivAlertIcon.setImageResource(R.drawable.ic_notifications_24dp)
-                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#332215"))
-                    binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#F59E0B"))
+                    binding.ivAlertIcon.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFBEB"))
+                    binding.ivAlertIcon.imageTintList = ColorStateList.valueOf(Color.parseColor("#D97706"))
                 }
             }
 

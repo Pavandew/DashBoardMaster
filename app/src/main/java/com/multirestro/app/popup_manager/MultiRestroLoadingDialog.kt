@@ -1,5 +1,6 @@
 package com.multirestro.app.popup_manager
 
+import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
@@ -18,6 +19,11 @@ class MultiRestroLoadingDialog(private val context: Context) {
     private var binding: DialogMultirestroLoadingBinding? = null
 
     fun show(message: String = "Processing, please wait...") {
+        val act = context as? Activity
+        if (act != null && (act.isFinishing || act.isDestroyed)) {
+            return
+        }
+
         if (dialog?.isShowing == true) {
             binding?.tvLoadingMessage?.text = message
             return
@@ -35,7 +41,11 @@ class MultiRestroLoadingDialog(private val context: Context) {
 
         this.binding = newBinding
         this.dialog = newDialog
-        newDialog.show()
+        try {
+            newDialog.show()
+        } catch (e: Exception) {
+            // Ignored
+        }
     }
 
     fun dismiss() {

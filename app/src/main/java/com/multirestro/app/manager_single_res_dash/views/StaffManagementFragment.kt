@@ -123,13 +123,9 @@ class StaffManagementFragment : Fragment() {
     private fun setupToolbar() {
         val toolbar = binding.SMtoolbar
         val context = requireContext()
-        val whiteColor = ContextCompat.getColor(context, android.R.color.white)
 
         toolbar.customToolbar.setBackgroundColor(ContextCompat.getColor(context, R.color.bg_main))
         toolbar.tvToolbarTitle.text = getString(R.string.staff_management)
-        toolbar.tvToolbarTitle.setTextColor(whiteColor)
-
-        toolbar.toolbarImgMenu.setColorFilter(whiteColor)
         toolbar.llSubtitleContainer.visibility = View.GONE
         toolbar.toolbarImgNotification.visibility = View.GONE
         toolbar.toolbarImgMenu.setOnClickListener {
@@ -141,13 +137,8 @@ class StaffManagementFragment : Fragment() {
     private fun setupSearchBar() {
         val searchBar = binding.staffMmSearchBar
         val context = requireContext()
-        val whiteColor = ContextCompat.getColor(context, android.R.color.white)
 
-        searchBar.etSearch.setTextColor(whiteColor)
         searchBar.etSearch.setHintTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
-
-        val textInputLayout = searchBar.root.getChildAt(0) as? TextInputLayout
-        textInputLayout?.setStartIconTintList(ColorStateList.valueOf(whiteColor))
     }
 
     private fun setupRecyclerView() {

@@ -77,7 +77,7 @@ class AddStaffFormAdapter(
                 val roles = AppRoleConstants.STAFF_ASSIGNABLE_ROLES
                 val rolesAdapter = ArrayAdapter(context, R.layout.item_dropdown_menu_popup, roles)
                 b.etRole.setAdapter(rolesAdapter)
-                b.etRole.setDropDownBackgroundResource(R.drawable.bg_dark_dropdown_popup)
+                b.etRole.setDropDownBackgroundResource(R.drawable.bg_form_dropdown_popup)
 
                 if (!initialData?.role.isNullOrEmpty()) {
                     b.etRole.setText(initialData.role, false)
@@ -92,7 +92,7 @@ class AddStaffFormAdapter(
                 val shifts = listOf("Morning", "Evening", "Night")
                 val shiftsAdapter = ArrayAdapter(context, R.layout.item_dropdown_menu_popup, shifts)
                 b.etShift.setAdapter(shiftsAdapter)
-                b.etShift.setDropDownBackgroundResource(R.drawable.bg_dark_dropdown_popup)
+                b.etShift.setDropDownBackgroundResource(R.drawable.bg_form_dropdown_popup)
 
                 if (!initialData?.shift.isNullOrEmpty()) {
                     b.etShift.setText(initialData.shift, false)

@@ -26,6 +26,7 @@ import com.multirestro.app.manager_single_res_dash.viewModel.PaidOrderHistoryVie
 import com.multirestro.app.staff_dash.billing_screens.model.CashierBillingOrderModel
 import com.multirestro.app.staff_dash.billing_screens.repo.CashierBillingRepository
 import com.multirestro.app.staff_dash.billing_screens.views.CashierSettleBillFragment
+import com.multirestro.app.staff_dash.utils.StaffToolbarHelper
 import com.multirestro.app.staff_dash.waiter_screens.table.uistate.ResourceUiState
 import com.multirestro.app.utils.NavigationUtils
 import com.multirestro.app.utils.SessionManager
@@ -80,17 +81,14 @@ class PaidOrderHistoryFragment : Fragment() {
     private fun setupToolbar() {
         val toolbar = binding.paidOrdersToolbar
         val context = requireContext()
-        val whiteColor = ContextCompat.getColor(context, android.R.color.white)
 
         toolbar.customToolbar.setBackgroundColor(ContextCompat.getColor(context, R.color.bg_main))
-        com.multirestro.app.staff_dash.utils.StaffToolbarHelper.setupStandardStaffToolbar(
+        StaffToolbarHelper.setupStandardStaffToolbar(
             toolbar,
             "Paid Order History"
         )
-        toolbar.tvToolbarTitle.setTextColor(whiteColor)
 
         toolbar.toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
-        toolbar.toolbarImgMenu.setColorFilter(whiteColor)
         toolbar.toolbarImgNotification.visibility = View.GONE
 
         toolbar.toolbarImgMenu.setOnClickListener {

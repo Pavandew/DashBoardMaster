@@ -1,6 +1,7 @@
 package com.multirestro.app.manager_single_res_dash.adapter
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -114,11 +115,15 @@ class ManagerDashboardAdapter (
                 binding.cardStat4.root
             )
 
-            val colors = listOf(
-                Pair("#1D2D4B", "#121826"), // Blue
-                Pair("#44321A", "#1C1917"), // Orange
-                Pair("#461F33", "#1A1420"), // Pink
-                Pair("#2B204D", "#151426")  // Purple
+            val colorSchemes = listOf(
+                // 1. Blue Theme (Total Sales)
+                Triple("#BFDBFE", "#EFF6FF", "#0066FF"),
+                // 2. Amber Theme (Total Orders)
+                Triple("#FDE68A", "#FFFBEB", "#D97706"),
+                // 3. Pink Theme (Active Orders)
+                Triple("#FBCFE8", "#FDF2F8", "#EC4899"),
+                // 4. Cyan/Purple Theme (Avg Order Value)
+                Triple("#DDD6FE", "#F5F3FF", "#8B5CF6")
             )
 
             for (i in 0 until minOf(metrics.size, cards.size)) {
@@ -133,23 +138,18 @@ class ManagerDashboardAdapter (
                 value.text = metrics[i].value
                 trend.text = metrics[i].trend
 
-                val colorScheme = colors[i % colors.size]
-                cardView.strokeColor = colorScheme.first.toColorInt()
-                cardView.setCardBackgroundColor(colorScheme.second.toColorInt())
+                val scheme = colorSchemes[i % colorSchemes.size]
+                cardView.strokeColor = scheme.first.toColorInt()
+                cardView.setCardBackgroundColor(scheme.second.toColorInt())
+                icon.setColorFilter(scheme.third.toColorInt())
+                title.setTextColor(Color.parseColor("#52607A"))
+                value.setTextColor(Color.parseColor("#0F172A"))
 
                 val context = cardView.context
                 trend.setTextColor(
                     if (metrics[i].isPositiveTrend) context.getColor(R.color.green_growth)
                     else context.getColor(R.color.red_alert)
                 )
-
-                val tintColor = when(i % colors.size) {
-                    0 -> context.getColor(R.color.accent_blue)
-                    1 -> context.getColor(R.color.accent_orange)
-                    2 -> context.getColor(R.color.accent_pink)
-                    else -> context.getColor(R.color.accent_purple)
-                }
-                icon.setColorFilter(tintColor)
             }
         }
     }
@@ -230,33 +230,33 @@ class ManagerDashboardAdapter (
                     QuickActionType.BILLING_MAIN,
                     "Settlement Center",
                     R.drawable.ic_receipt_24dp,
-                    context.getColor(R.color.accent_blue),
-                    "#1D2D4B".toColorInt(),
-                    "#121826".toColorInt()
+                    "#0066FF".toColorInt(),
+                    "#BFDBFE".toColorInt(),
+                    "#EFF6FF".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.BILLING_ORDERS,
                     "Quick Bill Counter",
-                    R.drawable.ic_dashboard_24dp,
-                    context.getColor(R.color.accent_blue),
-                    "#1D2D4B".toColorInt(),
-                    "#121826".toColorInt()
+                    R.drawable.ic_receipt_24dp,
+                    "#0066FF".toColorInt(),
+                    "#BFDBFE".toColorInt(),
+                    "#EFF6FF".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.REPORTS,
                     "Report & History",
                     R.drawable.ic_sales_report_24dp,
-                    context.getColor(R.color.accent_blue),
-                    "#1D2D4B".toColorInt(),
-                    "#121826".toColorInt()
+                    "#0066FF".toColorInt(),
+                    "#BFDBFE".toColorInt(),
+                    "#EFF6FF".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.CUSTOMERS,
                     "Customer Insights",
                     R.drawable.ic_person_24dp,
-                    context.getColor(R.color.accent_blue),
-                    "#1D2D4B".toColorInt(),
-                    "#121826".toColorInt()
+                    "#0066FF".toColorInt(),
+                    "#BFDBFE".toColorInt(),
+                    "#EFF6FF".toColorInt()
                 ),
 
                 // Line 2: Management & Configuration
@@ -264,25 +264,25 @@ class ManagerDashboardAdapter (
                     QuickActionType.ADD_STAFF,
                     "Staff Management",
                     R.drawable.ic_staffs_24dp,
-                    context.getColor(R.color.accent_purple),
-                    "#2B204D".toColorInt(),
-                    "#151426".toColorInt()
+                    "#8B5CF6".toColorInt(),
+                    "#DDD6FE".toColorInt(),
+                    "#F5F3FF".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.MENU,
                     "Menu Management",
                     R.drawable.ic_menu_24dp,
-                    context.getColor(R.color.accent_orange),
-                    "#44321A".toColorInt(),
-                    "#1C1917".toColorInt()
+                    "#D97706".toColorInt(),
+                    "#FDE68A".toColorInt(),
+                    "#FFFBEB".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.FLOOR_TABLE,
                     "Table Management",
                     R.drawable.ic_table_24dp,
-                    context.getColor(R.color.green_growth),
-                    "#173B2C".toColorInt(),
-                    "#111818".toColorInt()
+                    "#16A34A".toColorInt(),
+                    "#A7F3D0".toColorInt(),
+                    "#ECFDF5".toColorInt()
                 ),
 
                 // Line 3: Operational Overviews (Less needed for Manager)
@@ -290,33 +290,33 @@ class ManagerDashboardAdapter (
                     QuickActionType.KITCHEN_ORDERS,
                     "Live Order Station",
                     R.drawable.ic_chef_24dp,
-                    context.getColor(R.color.accent_purple),
-                    "#2B204D".toColorInt(),
-                    "#151426".toColorInt()
+                    "#EC4899".toColorInt(),
+                    "#FBCFE8".toColorInt(),
+                    "#FDF2F8".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.KITCHEN_PREP,
                     "Cooking Workstation",
                     R.drawable.ic_chef_24dp,
-                    context.getColor(R.color.accent_purple),
-                    "#2B204D".toColorInt(),
-                    "#151426".toColorInt()
+                    "#EC4899".toColorInt(),
+                    "#FBCFE8".toColorInt(),
+                    "#FDF2F8".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.WAITER_ORDERS,
                     "Track Active Orders",
-                    R.drawable.ic_waiter_24dp,
-                    context.getColor(R.color.accent_pink),
-                    "#461F33".toColorInt(),
-                    "#1A1420".toColorInt()
+                    R.drawable.ic_order_approve_24dp,
+                    "#0066FF".toColorInt(),
+                    "#BFDBFE".toColorInt(),
+                    "#EFF6FF".toColorInt()
                 ),
                 QuickActionModel(
                     QuickActionType.WAITER_TABLES,
                     "Manage Floor Tables",
-                    R.drawable.waiter,
-                    context.getColor(R.color.accent_pink),
-                    "#461F33".toColorInt(),
-                    "#1A1420".toColorInt()
+                    R.drawable.ic_waiter_24dp,
+                    "#16A34A".toColorInt(),
+                    "#A7F3D0".toColorInt(),
+                    "#ECFDF5".toColorInt()
                 )
             )
 

@@ -76,10 +76,8 @@ class ReportsAnalyticsFragment : Fragment() {
 
         toolbar.customToolbar.setBackgroundColor(ContextCompat.getColor(context, R.color.bg_main))
         toolbar.tvToolbarTitle.text = "Report & History"
-        toolbar.tvToolbarTitle.setTextColor(whiteColor)
 
         toolbar.toolbarImgMenu.setImageResource(R.drawable.ic_arrow_back_24dp)
-        toolbar.toolbarImgMenu.setColorFilter(whiteColor)
         toolbar.llSubtitleContainer.visibility = View.GONE
         toolbar.toolbarImgNotification.visibility = View.GONE
 

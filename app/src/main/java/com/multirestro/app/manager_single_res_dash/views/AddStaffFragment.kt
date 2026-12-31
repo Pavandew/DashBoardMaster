@@ -59,17 +59,13 @@ class AddStaffFragment : Fragment() {
     private fun setupToolbar() {
         val toolbar = binding.addStaffToolbar
         val context = requireContext()
-        val whiteColor = ContextCompat.getColor(context, android.R.color.white)
 
         toolbar.customToolbar.setBackgroundColor(ContextCompat.getColor(context, R.color.bg_main))
         
         // Dynamically set title based on Edit Mode
         val isEditMode = sharedViewModel.isEditMode.value
         toolbar.tvToolbarTitle.text = if (isEditMode) "Edit Staff Profile" else getString(R.string.add_staff)
-        
-        toolbar.tvToolbarTitle.setTextColor(whiteColor)
 
-        toolbar.toolbarImgMenu.setColorFilter(whiteColor)
         toolbar.llSubtitleContainer.visibility = View.GONE
         toolbar.toolbarImgNotification.visibility = View.GONE
         toolbar.toolbarImgMenu.setOnClickListener {
