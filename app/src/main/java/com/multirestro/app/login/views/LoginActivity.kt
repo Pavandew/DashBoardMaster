@@ -19,7 +19,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.appcompat.app.AlertDialog
 import com.multirestro.app.databinding.ActivityLoginBinding
 import com.multirestro.app.databinding.DialogForgotPasswordCustomBinding
-import com.multirestro.app.admin_panel.AdminPanelHomeActivity
 import com.multirestro.app.login.uistate.LoginUiState
 import com.multirestro.app.login.viewmodel.LoginViewModel
 import com.multirestro.app.manager_single_res_dash.ManagerHomeActivity
@@ -416,14 +415,8 @@ class LoginActivity : AppCompatActivity() {
         }
     }
     private fun navigateToDashboard(role: String, isSetup: Boolean) {
-        val selectedPortal = sessionManager.getSelectedPortal()
-
         val intent = when {
-            selectedPortal == AppRoleConstants.PORTAL_ADMIN_PANEL || AppRoleConstants.isSuperAdminRole(role) -> {
-                Intent(this, AdminPanelHomeActivity::class.java)
-            }
-
-            role == AppRoleConstants.ROLE_OWNER_SINGLE || role == AppRoleConstants.ROLE_OWNER_MULTI -> {
+            role == AppRoleConstants.ROLE_OWNER_SINGLE || role == AppRoleConstants.ROLE_OWNER_MULTI || AppRoleConstants.isSuperAdminRole(role) -> {
                 if (isSetup) {
                     Intent(this, ManagerHomeActivity::class.java)
                 } else {

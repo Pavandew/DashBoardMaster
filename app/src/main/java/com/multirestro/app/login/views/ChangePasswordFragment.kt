@@ -13,7 +13,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.multirestro.app.R
 import com.multirestro.app.databinding.FragmentChangePasswordBinding
-import com.multirestro.app.admin_panel.AdminPanelHomeActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.multirestro.app.login.repo.ChangePasswordRepository
 import com.multirestro.app.login.viewmodel.ChangePasswordState
@@ -117,10 +116,7 @@ class ChangePasswordFragment : Fragment() {
 
         binding.settingsToolbar.toolbarImgMenu.setOnClickListener {
             Log.d(TAG, "Toolbar: Back/Menu icon clicked")
-            when (val act = activity) {
-                is AdminPanelHomeActivity -> act.openDrawer()
-                else -> act?.onBackPressedDispatcher?.onBackPressed()
-            }
+            activity?.onBackPressedDispatcher?.onBackPressed()
         }
     }
 

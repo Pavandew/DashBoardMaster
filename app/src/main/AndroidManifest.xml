@@ -91,11 +91,6 @@
             android:name=".login.views.OTPVerificationActivity"
             android:exported="false" />
         <activity
-            android:name=".admin_panel.AdminPanelHomeActivity"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustPan" />
-        <activity
             android:name=".login.views.SignUpActivity"
             android:exported="false" />
         <activity
