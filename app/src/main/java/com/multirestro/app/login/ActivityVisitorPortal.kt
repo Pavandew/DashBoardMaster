@@ -4,6 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.multirestro.app.utils.PortalManager
 import com.multirestro.app.R
 import com.multirestro.app.databinding.ActivityVisitorPortalBinding
@@ -30,8 +33,25 @@ class ActivityVisitorPortal : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
         binding = ActivityVisitorPortalBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.root.setPadding(0, 0, 0, 0)
+            binding.visitorContentContainer.setPadding(
+                binding.visitorContentContainer.paddingLeft,
+                systemBars.top + 12,
+                binding.visitorContentContainer.paddingRight,
+                systemBars.bottom + 24
+            )
+            insets
+        }
 
         portalManager = PortalManager(this)
         sessionManager = SessionManager(this)

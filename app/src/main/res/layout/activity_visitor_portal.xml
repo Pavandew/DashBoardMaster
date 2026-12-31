@@ -13,40 +13,48 @@
         android:fillViewport="true">
 
         <LinearLayout
+            android:id="@+id/visitorContentContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:orientation="vertical"
             android:paddingHorizontal="18dp"
-            android:paddingTop="24dp"
+            android:paddingTop="12dp"
             android:paddingBottom="24dp">
 
             <!-- Header Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="18dp"
+                android:layout_marginBottom="20dp"
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:layout_marginBottom="12dp"
-                    android:background="@drawable/bg_circle_golden">
+                <!-- Header Icon Badge -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#DFEAFC"
+                    app:strokeWidth="1.5dp">
 
                     <ImageView
                         android:layout_width="32dp"
                         android:layout_height="32dp"
                         android:layout_gravity="center"
                         android:contentDescription="Portal Lock"
-                        android:src="@drawable/ic_lock_24dp"
-                        app:tint="@color/black" />
-                </FrameLayout>
+                        android:src="@drawable/shield"
+                        app:tint="@color/white_neon_primary" />
+                </com.google.android.material.card.MaterialCardView>
 
+                <!-- Title Row -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <TextView
@@ -93,11 +101,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:cardBackgroundColor="@color/white_neon_bg_secondary"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#2C2E3B"
-                app:strokeWidth="1dp">
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="3dp"
+                app:strokeColor="#DFEAFC"
+                app:strokeWidth="1.5dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -122,29 +130,44 @@
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginEnd="4dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_portal_feature_chip"
                             android:gravity="center"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="7dp"
                             android:text="⚡ Real-Time KDS"
                             android:textColor="@color/white_neon_text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_portal_feature_chip"
                             android:gravity="center"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="7dp"
                             android:text="🖨️ Thermal Prints"
                             android:textColor="@color/white_neon_text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
                             android:layout_weight="1"
+                            android:background="@drawable/bg_portal_feature_chip"
                             android:gravity="center"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="7dp"
                             android:text="📊 Live Sales &amp; GST"
                             android:textColor="@color/white_neon_text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -153,27 +176,29 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical">
 
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/white_neon_bg_secondary"
-                    app:cardCornerRadius="12dp"
-                    app:cardElevation="0dp">
+                    app:cardBackgroundColor="#F4F8FF"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#DFEAFC"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
-                        android:padding="12dp">
+                        android:padding="14dp">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/all_systems_secured"
+                            android:text="🔒 All Systems Secured &amp; Monitored 256-Bit"
                             android:textColor="@color/white_neon_deep_purple"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -187,7 +212,7 @@
                             android:textColor="@color/white_neon_text_secondary"
                             android:textSize="11sp" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Help & Support Clickable Footer -->
                 <TextView
@@ -195,12 +220,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="16dp"
-                    android:background="?attr/selectableItemBackground"
-                    android:padding="8dp"
+                    android:layout_marginTop="18dp"
+                    android:background="@drawable/bg_portal_feature_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="10dp"
                     android:text="Need assistance? Contact Support 💬"
-                    android:textColor="@color/mid_app_color"
-                    android:textSize="12sp"
+                    android:textColor="@color/white_neon_primary"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
